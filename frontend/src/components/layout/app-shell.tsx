@@ -6,8 +6,8 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
-import { initial } from "@/components/layout/navigation";
 import { NativeButton } from "@/components/ui/native-button";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { useAuth } from "@/features/auth/auth-context";
 import { UpsellProvider } from "@/features/plan/upsell-provider";
 import { alertApi } from "@/services/gomo-api";
@@ -173,9 +173,7 @@ export function AppShell() {
                   aria-label={`Perfil de ${user.name}`}
                   title={user.name}
                 >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-display text-base font-semibold text-white" aria-hidden>
-                    {initial(user.name)}
-                  </span>
+                  <UserAvatar pictureUrl={user.pictureUrl} />
                 </Link>
                 {menuButton}
               </div>

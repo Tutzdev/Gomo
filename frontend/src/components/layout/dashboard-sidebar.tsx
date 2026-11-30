@@ -1,8 +1,9 @@
-import { ChevronLeft, ChevronRight, Headset, LogIn, LogOut, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, LogIn, LogOut, X } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
 import { isNavigationActive, visibleNavigation } from "@/components/layout/navigation";
 import { SUPPORT_WHATSAPP_NUMBER, SUPPORT_WHATSAPP_URL } from "@/components/layout/support";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/cn";
 import type { UserRole } from "@/types/api";
 
@@ -106,14 +107,11 @@ export function DashboardSidebar({
           target="_blank"
           rel="noopener noreferrer"
           onClick={onNavigate}
-          className={cn(
-            "dashboard-nav-action flex min-h-11 w-full items-center gap-3 rounded-lg bg-white/10 px-3 text-sm font-semibold text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
-            collapsed && "flex-col justify-center gap-1 px-1 py-2 text-xs",
-          )}
+          className={actionClass}
           aria-label={`Suporte no WhatsApp: ${SUPPORT_WHATSAPP_NUMBER}`}
           title={`Suporte no WhatsApp: ${SUPPORT_WHATSAPP_NUMBER}`}
         >
-          <Headset className="size-5 shrink-0" aria-hidden />
+          <WhatsAppIcon className="shrink-0" />
           <span>Suporte</span>
         </a>
       </div>

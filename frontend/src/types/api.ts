@@ -47,6 +47,7 @@ export interface User {
   trialAvailable: boolean;
   /** End of the paid period when Premium comes from a payment. */
   paidUntil: string | null;
+  pictureUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }
