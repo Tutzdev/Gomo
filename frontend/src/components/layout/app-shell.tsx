@@ -11,7 +11,6 @@ import { NativeButton } from "@/components/ui/native-button";
 import { useAuth } from "@/features/auth/auth-context";
 import { UpsellProvider } from "@/features/plan/upsell-provider";
 import { alertApi } from "@/services/gomo-api";
-import type { User } from "@/types/api";
 import { cn } from "@/lib/cn";
 import "@/components/ui/animated-icons.css";
 
@@ -170,13 +169,10 @@ export function AppShell() {
                 <NotificationBell />
                 <Link
                   to="/app/perfil"
-                  className="flex min-w-0 items-center gap-3 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   aria-label={`Perfil de ${user.name}`}
+                  title={user.name}
                 >
-                  <span className="hidden min-w-0 text-right md:block">
-                    <span className="block max-w-48 truncate text-sm font-semibold text-foreground">{user.name}</span>
-                    <span className="block text-xs text-muted">{planLabel(user)}</span>
-                  </span>
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-display text-base font-semibold text-white" aria-hidden>
                     {initial(user.name)}
                   </span>
@@ -222,16 +218,6 @@ function readCollapsed() {
   } catch {
     return false;
   }
-}
-
-function planLabel(user: User) {
-  if (user.role === "ADMIN") return "Administrador";
-  if (user.premiumSource === "BETA") return "Teste grátis: tudo liberado";
-  if (user.premiumSource === "TRIAL" && user.trialEndsAt) {
-    const endsAt = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit" }).format(new Date(user.trialEndsAt));
-    return `Teste Premium até ${endsAt}`;
-  }
-  return user.premium ? "Premium" : "Plano grátis";
 }
 
 /** The bell shows how many notifications are waiting; it checks again every few minutes. */
