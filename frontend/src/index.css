@@ -1120,6 +1120,20 @@ a {
   --app-bottom-inset: 0px;
 }
 
+.mobile-tab-bar {
+  display: none;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  border-top: 1px solid var(--border);
+  background: rgb(255 255 255 / 0.94);
+  padding: 0.375rem 0.5rem env(safe-area-inset-bottom);
+  box-shadow: 0 -12px 32px -24px rgb(32 33 36 / 0.45);
+  backdrop-filter: saturate(1.4) blur(12px);
+}
+
 @media (max-width: 63.999rem) {
   .app-shell {
     --app-bottom-inset: calc(4.25rem + env(safe-area-inset-bottom));
@@ -1136,20 +1150,6 @@ a {
   .app-main-with-tabs {
     padding-bottom: calc(var(--app-bottom-inset) + 1.5rem);
   }
-}
-
-.mobile-tab-bar {
-  display: none;
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 40;
-  border-top: 1px solid var(--border);
-  background: rgb(255 255 255 / 0.94);
-  padding: 0.375rem 0.5rem env(safe-area-inset-bottom);
-  box-shadow: 0 -12px 32px -24px rgb(32 33 36 / 0.45);
-  backdrop-filter: saturate(1.4) blur(12px);
 }
 
 .mobile-tab {

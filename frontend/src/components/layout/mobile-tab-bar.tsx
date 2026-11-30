@@ -8,7 +8,9 @@ import {
   visibleNavigation,
   type NavigationItem,
 } from "@/components/layout/navigation";
+import { SUPPORT_WHATSAPP_NUMBER, SUPPORT_WHATSAPP_URL } from "@/components/layout/support";
 import { Sheet } from "@/components/ui/sheet";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/cn";
 import { alertApi } from "@/services/gomo-api";
 import type { User } from "@/types/api";
@@ -19,12 +21,11 @@ const VISITOR_TABS = ["/app/produtos", "/app/ofertas", "/app/supermercados"];
 
 interface MobileTabBarProps {
   user: User | null;
-  planLabel: string | null;
   returnPath: string;
   onLogout: () => void;
 }
 
-export function MobileTabBar({ user, planLabel, returnPath, onLogout }: MobileTabBarProps) {
+export function MobileTabBar({ user, returnPath, onLogout }: MobileTabBarProps) {
   const { pathname } = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
   const items = visibleNavigation(user?.role ?? null);
@@ -85,13 +86,21 @@ export function MobileTabBar({ user, planLabel, returnPath, onLogout }: MobileTa
         <Sheet open={moreOpen} onOpenChange={setMoreOpen} title="Mais opções" side="bottom">
           <div className="space-y-5">
             <div className="flex items-center gap-3 rounded-2xl bg-surface-strong p-3">
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary font-display text-lg font-semibold text-white" aria-hidden>
-                {user.name.trim().charAt(0).toUpperCase() || "G"}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold text-foreground">{user.name}</p>
-                {planLabel ? <p className="text-xs text-muted">{planLabel}</p> : null}
-              </div>
+              <a
+                href={SUPPORT_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMoreOpen(false)}
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#25d366] text-white">
+                  <WhatsAppIcon className="size-6" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-semibold text-foreground">Suporte no WhatsApp</span>
+                  <span className="block text-xs text-muted tabular-nums">{SUPPORT_WHATSAPP_NUMBER}</span>
+                </span>
+              </a>
               {!user.premium ? (
                 <Link
                   to="/assinar?origem=menu-celular"

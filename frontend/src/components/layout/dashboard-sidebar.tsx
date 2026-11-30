@@ -1,7 +1,9 @@
 import { ChevronLeft, ChevronRight, LogIn, LogOut, X } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
-import { initial, isNavigationActive, visibleNavigation } from "@/components/layout/navigation";
+import { isNavigationActive, visibleNavigation } from "@/components/layout/navigation";
+import { SUPPORT_WHATSAPP_NUMBER, SUPPORT_WHATSAPP_URL } from "@/components/layout/support";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/cn";
 import type { UserRole } from "@/types/api";
 
@@ -9,8 +11,6 @@ interface DashboardSidebarProps {
   collapsed: boolean;
   /** `null` for a visitor, who sees only the open pages. */
   role: UserRole | null;
-  /** The signed-in person, shown above "Sair"; `null` for a visitor. */
-  account: { name: string; plan: string } | null;
   /** Where a visitor returns after signing in. */
   returnPath: string;
   /** Desktop: shrinks the bar to icons. */
@@ -25,7 +25,6 @@ interface DashboardSidebarProps {
 export function DashboardSidebar({
   collapsed,
   role,
-  account,
   returnPath,
   onToggle,
   onClose,
@@ -103,17 +102,24 @@ export function DashboardSidebar({
       </nav>
 
       <div className="shrink-0 border-t border-white/10 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-        {account && !collapsed ? (
-          <div className="mb-2 flex items-center gap-3 rounded-lg bg-white/8 px-3 py-2.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white font-display text-base font-semibold text-sidebar" aria-hidden>
-              {initial(account.name)}
+        <a
+          href={SUPPORT_WHATSAPP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onNavigate}
+          className={cn(actionClass, "mb-1")}
+          aria-label={`Suporte no WhatsApp: ${SUPPORT_WHATSAPP_NUMBER}`}
+        >
+          <WhatsAppIcon className="shrink-0" />
+          {collapsed ? (
+            <span>Suporte</span>
+          ) : (
+            <span className="min-w-0 leading-tight">
+              <span className="block">Suporte no WhatsApp</span>
+              <span className="block text-xs font-medium text-white/70 tabular-nums">{SUPPORT_WHATSAPP_NUMBER}</span>
             </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white">{account.name}</p>
-              <p className="text-xs text-white/80">{account.plan}</p>
-            </div>
-          </div>
-        ) : null}
+          )}
+        </a>
         {role === null ? (
           <NavLink to={`/entrar?depois=${returnPath}`} onClick={onNavigate} className={actionClass}>
             <LogIn className="size-5 shrink-0" aria-hidden />

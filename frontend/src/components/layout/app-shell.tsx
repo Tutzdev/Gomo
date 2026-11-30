@@ -41,7 +41,6 @@ export function AppShell() {
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(() => readCollapsed());
   const [menuOpen, setMenuOpen] = useState(false);
-  const account = user ? { name: user.name, plan: planLabel(user) } : null;
   // "No mercado" has its own bar at the bottom; the app's tabs step aside there.
   const showTabBar = !/^\/app\/listas\/[^/]+\/mercado\//.test(location.pathname);
 
@@ -110,7 +109,6 @@ export function AppShell() {
           <DashboardSidebar
             collapsed={collapsed}
             role={user?.role ?? null}
-            account={account}
             returnPath={returnPath}
             onToggle={toggleCollapsed}
             onLogout={() => void handleLogout()}
@@ -128,7 +126,6 @@ export function AppShell() {
               <DashboardSidebar
                 collapsed={false}
                 role={user?.role ?? null}
-                account={account}
                 returnPath={returnPath}
                 onClose={() => setMenuOpen(false)}
                 onNavigate={() => setMenuOpen(false)}
@@ -210,7 +207,6 @@ export function AppShell() {
         {showTabBar ? (
           <MobileTabBar
             user={user}
-            planLabel={user ? planLabel(user) : null}
             returnPath={returnPath}
             onLogout={() => void handleLogout()}
           />
