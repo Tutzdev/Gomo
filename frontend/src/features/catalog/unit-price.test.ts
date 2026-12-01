@@ -4,6 +4,8 @@ import { measureName, measureWords, priceByMeasure, unitPriceFromSize } from "./
 describe("unit price", () => {
   it("names the measure in words", () => {
     expect(measureName("L")).toBe("litro");
+    expect(measureName("m")).toBe("metro");
+    expect(measureName("100 g")).toBe("100 g");
     expect(measureWords("kg")).toBe("o quilo");
     expect(measureWords("L")).toBe("o litro");
     expect(measureWords("un")).toBe("a unidade");

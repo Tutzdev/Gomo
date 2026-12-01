@@ -63,7 +63,7 @@ function ComparisonResult({ comparison, cityName }: { comparison: Comparison; ci
             {pricedStores
               ? `Preço atual em ${pricedStores} de ${pricedStores + missingStores.length} mercados${cityName ? ` de ${cityName}` : ""}.`
               : "Nenhum mercado com preço atual agora."}{" "}
-            Em cada mercado mostramos a marca mais barata no preço do {measureName(item.measure)}, em embalagem perto de {item.typicalPackage}.
+            Em cada mercado mostramos a marca mais barata no preço por {measureName(item.measure)}, em embalagem perto de {item.typicalPackage}.
           </p>
         </div>
         <AddToList basicItem={item} />

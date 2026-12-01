@@ -10,6 +10,8 @@ export function measureName(measure: string) {
       return "litro";
     case "un":
       return "unidade";
+    case "m":
+      return "metro";
     default:
       return measure;
   }
