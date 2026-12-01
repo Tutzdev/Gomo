@@ -12,13 +12,13 @@
   <img src="https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot 4.1">
   <img src="https://img.shields.io/badge/PostgreSQL-52_migrações_Flyway-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL + Flyway">
   <img src="https://img.shields.io/badge/Spring_Security-tokens_opacos-6DB33F?logo=springsecurity&logoColor=white" alt="Spring Security">
-  <img src="https://img.shields.io/badge/testes-764-success" alt="764 testes">
+  <img src="https://img.shields.io/badge/testes-2044-success" alt="2.044 testes">
   <img src="https://img.shields.io/badge/deploy-GitHub_Actions_→_VPS-2088FF?logo=githubactions&logoColor=white" alt="Deploy contínuo">
 </p>
 
 ## O que é
 
-O Gomo é um **SaaS com backend em Java/Spring Boot**, do scraping ao deploy: **11 supermercados** com loja online em Volta Redonda e Barra Mansa, coletados **4 vezes por dia**, num catálogo de **~10 mil produtos comparáveis** (incluindo hortifrúti e açougue por kg). Tem contas com verificação de e-mail, plano gratuito com limites e trial do plano pago.
+O Gomo é um **SaaS com backend em Java/Spring Boot**, do scraping ao deploy: **14 lojas** com venda online integradas em Volta Redonda, Barra Mansa e Resende (7 delas sem preço atual desde 25/11/2026, veja [as fontes](docs/data-sources.md#vipcommerce-fora-do-ar-desde-25112026)), coletadas **4 vezes por dia**, num catálogo de **~10 mil produtos comparáveis** (incluindo hortifrúti e açougue por kg). Tem contas com verificação de e-mail, plano gratuito com limites e trial do plano pago.
 
 O valor do produto está numa regra simples e difícil de cumprir: **a busca devolve um produto genérico ("Coca-Cola 2 L"), nunca o anúncio de cada loja, e a comparação mostra só mercados com preço real e atual.** Nada de linha "indisponível" ou preço vencido.
 
@@ -41,7 +41,7 @@ O valor do produto está numa regra simples e difícil de cumprir: **a busca dev
 
 Detalhes em [`docs/generic-catalog.md`](docs/generic-catalog.md) e [`docs/product-equivalence.md`](docs/product-equivalence.md).
 
-**Qualquer marca.** O produto exato ("Pão de Hambúrguer Wickbold 200g") costuma estar em poucos mercados; o básico, em quase todos. Trinta itens do dia a dia (pão de hambúrguer, acém, arroz, feijão, leite, ovos...) são comparados pelo **preço por kg, litro ou unidade**, com a opção mais barata de cada mercado e uma embalagem perto do tamanho de referência. Em Volta Redonda, o pão de hambúrguer passou de 3 para 9 dos 9 mercados. Quando um mercado não tem o item, a tela diz qual e por quê. Detalhes em [`docs/basic-items.md`](docs/basic-items.md).
+**Qualquer marca.** O produto exato ("Pão de Hambúrguer Wickbold 200g") costuma estar em poucos mercados; o básico, em quase todos. Os 343 itens do dia a dia (pão de hambúrguer, acém, arroz, feijão, leite, ovos...) são comparados pelo **preço por kg, litro ou unidade**, com a opção mais barata de cada mercado e uma embalagem perto do tamanho de referência. Em Volta Redonda, o pão de hambúrguer passou de 3 para 9 dos 9 mercados. Quando um mercado não tem o item, a tela diz qual e por quê. Detalhes em [`docs/basic-items.md`](docs/basic-items.md).
 
 ### 2. Coletar preço de sites que não foram feitos para isso
 
@@ -108,7 +108,7 @@ A interface web (`frontend/`, em React) consome só a API `/api/v1` e é publica
 
 ## Qualidade e entrega
 
-- **764 testes**: 702 no backend (JUnit 5, Spring Boot Test e MockMvc) — parsers dos coletores com fixtures reais de cada site, regras do catálogo genérico, comparação de listas, limites do plano, autenticação e persistência — e 62 no frontend (Vitest) para as contas que envolvem dinheiro, a rota, a fila do modo "No mercado" e o celular dos avisos no WhatsApp.
+- **2.044 testes**: 1.982 no backend (JUnit 5, Spring Boot Test e MockMvc) — parsers dos coletores com fixtures reais de cada site, regras do catálogo genérico, comparação de listas, limites do plano, autenticação e persistência — e 62 no frontend (Vitest) para as contas que envolvem dinheiro, a rota, a fila do modo "No mercado" e o celular dos avisos no WhatsApp.
 - **52 migrações Flyway** versionadas, com o Hibernate só validando o schema.
 - **Deploy contínuo:** push na `main` → GitHub Actions (testes com PostgreSQL descartável, testes e build do frontend) → SSH com *forced command* na VPS → `deploy.sh <sha>`, que faz backup do banco antes das migrations. A chave do deploy só aceita esse comando.
 - **Docker Compose** com API, PostgreSQL e Mailpit para rodar o ambiente completo.
