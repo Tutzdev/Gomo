@@ -24,7 +24,6 @@ export const formatDate = (value: string | null | undefined) => {
   }).format(new Date(value));
 };
 
-/** "hoje às 11:09", "ontem às 21:35" or "em 23/11/2026 às 08:00": reads after "Atualizado", in one format everywhere. */
 export const formatUpdatedAt = (
   value: string | Date | null | undefined,
   now: Date = new Date(),

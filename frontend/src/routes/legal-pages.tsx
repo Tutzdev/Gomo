@@ -4,10 +4,8 @@ import { BrandLogo } from "@/components/brand-logo";
 import { analyticsSettings } from "@/lib/observability";
 
 const UPDATED_AT = "1º de dezembro de 2026";
-/** Quem responde pelo Gomo e o canal para pedidos sobre dados pessoais, definidos no build (frontend/.env). */
 const RESPONSIBLE = import.meta.env.VITE_LEGAL_RESPONSIBLE?.trim();
 const CONTACT_EMAIL = import.meta.env.VITE_LEGAL_CONTACT_EMAIL?.trim();
-/** A medição só existe quando o build a liga (frontend/.env); a política descreve o que está ligado. */
 const ANALYTICS = analyticsSettings();
 const ANALYTICS_NAME = ANALYTICS?.provider === "umami" ? "Umami" : "Plausible";
 const ERROR_REPORTING = Boolean(import.meta.env.VITE_SENTRY_DSN?.trim());

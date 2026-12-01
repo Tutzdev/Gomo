@@ -40,10 +40,6 @@ function missingNames(store: ShoppingStoreComparison) {
     .join(", ");
 }
 
-/**
- * The list in every market, best first: the total, how many of the items each one has and which are missing.
- * Splitting the purchase between markets stays one tap away, for whoever wants to save more.
- */
 export function ListComparison({
   id,
   cityId,

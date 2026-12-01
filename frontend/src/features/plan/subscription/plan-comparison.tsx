@@ -45,7 +45,6 @@ const rows: Array<{ feature: string; free: Cell; premium: Cell }> = [
   },
 ];
 
-/** Free and Premium side by side; on small screens each row keeps both plans next to each other. */
 export function PlanComparison() {
   return (
     <section aria-labelledby="plan-comparison-title">

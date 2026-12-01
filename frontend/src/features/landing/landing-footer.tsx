@@ -4,9 +4,7 @@ import { useAuth } from "@/features/auth/auth-context";
 
 interface FooterLink {
   label: string;
-  /** Âncora da própria landing. */
   href?: string;
-  /** Rota do app. */
   to?: string;
 }
 
@@ -16,7 +14,6 @@ const pageLinks: FooterLink[] = [
   { label: "Dúvidas", href: "/#duvidas" },
 ];
 
-/* Só o que abre sem conta: listas e alertas pediriam login a quem ainda está conhecendo o Gomo. */
 const appLinks: FooterLink[] = [
   { label: "Buscar preços", to: "/app/produtos" },
   { label: "Ofertas da semana", to: "/ofertas" },

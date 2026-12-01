@@ -24,7 +24,6 @@ const premiumItems: PlanItem[] = [
   { icon: PiggyBank, text: "Economia do mês compra por compra" },
 ];
 
-/** "R$ 14,90" vira "14,90": o símbolo da moeda é desenhado à parte, menor. */
 const amount = (value: number) => formatCurrency(value).replace("R$", "").trim();
 
 export function PricingSection({ signUpPath }: { signUpPath: string }) {

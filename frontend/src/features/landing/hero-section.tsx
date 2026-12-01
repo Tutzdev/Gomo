@@ -10,10 +10,6 @@ import { productSearchPath } from "./product-search-path";
 import { useHeroComparison, type HeroProduct } from "./use-hero-comparison";
 import "./hero.css";
 
-/*
- * A hero lê como uma frase do visitante: "Quero comprar [produto] e pagar [o menor preço], não [o maior]".
- * O produto é trocável e os preços são os de hoje na cidade; embaixo, o painel do Gomo com a mesma comparação.
- */
 export function HeroSection({ signUpPath }: { signUpPath: string }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const comparison = useHeroComparison(selectedId);
@@ -30,7 +26,6 @@ export function HeroSection({ signUpPath }: { signUpPath: string }) {
               onSelect={setSelectedId}
             />{" "}
             e pagar{" "}
-            {/* A vírgula anda junto com a pílula, para nunca começar uma linha sozinha. */}
             <span className="whitespace-nowrap">
               <span className="hero__pill hero__pill--price">{formatCurrency(comparison.lowest)}</span>,
             </span>{" "}
@@ -151,10 +146,6 @@ interface ProductPickerProps {
   onSelect: (id: string) => void;
 }
 
-/**
- * The product pill in the headline. A button opens a small listbox; while it is closed the heading reads as
- * plain text ("Quero comprar Coca-Cola 2 L e pagar…"), so search engines and screen readers get a clean title.
- */
 function ProductPicker({ products, current, onSelect }: ProductPickerProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);

@@ -39,7 +39,6 @@ const objections = (paymentOpen: boolean) => [
   },
 ];
 
-/** Plans page: savings first, then Free x Premium, the price and the 7-day trial. */
 export function SubscriptionPage() {
   const { user } = useAuth();
   const [cycle, setCycle] = useState<BillingCycle>("ANNUAL");
@@ -128,10 +127,7 @@ export function SubscriptionPage() {
 const CONFIRMATION_CHECKS = 10;
 const CONFIRMATION_INTERVAL_MS = 3000;
 
-/**
- * Back from the payment page. Premium starts when the provider's confirmation reaches the server, usually in
- * seconds, so the account is reloaded a few times instead of trusting the return link.
- */
+// Só a confirmação do provedor libera o Premium: a conta é recarregada algumas vezes, sem confiar no link de volta.
 function PaymentReturnNotice() {
   const { user, refreshUser } = useAuth();
   const queryClient = useQueryClient();
@@ -140,7 +136,6 @@ function PaymentReturnNotice() {
 
   useEffect(() => {
     if (confirmed) {
-      // Every cached comparison was computed for the free plan.
       void queryClient.invalidateQueries();
       return;
     }
@@ -162,7 +157,6 @@ function PaymentReturnNotice() {
   );
 }
 
-/** Real savings from the person's own list, computed from current prices. */
 function ValueProof({ value }: { value: PremiumValue }) {
   return (
     <section className="value-proof" aria-labelledby="value-proof-title">

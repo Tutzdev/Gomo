@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 
-/** Endereço público do site, definido no build; sem ele as tags que pedem URL absoluta ficam de fora. */
 const SITE_URL = import.meta.env.VITE_SITE_URL?.trim().replace(/\/+$/, "") || null;
 
 export function absoluteUrl(path: string) {
@@ -10,17 +9,11 @@ export function absoluteUrl(path: string) {
 interface PageMeta {
   title: string;
   description?: string;
-  /** Caminho da página (ex.: /precos/...); vira o link canônico quando o endereço do site é conhecido. */
   canonicalPath?: string;
-  /** Dados estruturados (schema.org) da página. */
   jsonLd?: object | null;
   noIndex?: boolean;
 }
 
-/**
- * Título, descrição, link canônico e JSON-LD de uma página pública. Ao sair dela, o head volta ao que era
- * (os valores padrão do index.html).
- */
 export function usePageMeta({ title, description, canonicalPath, jsonLd, noIndex = false }: PageMeta) {
   const canonical = canonicalPath ? absoluteUrl(canonicalPath) : null;
   const structuredData = jsonLd ? JSON.stringify(jsonLd) : null;
@@ -43,7 +36,6 @@ export function usePageMeta({ title, description, canonicalPath, jsonLd, noIndex
   }, [title, description, canonical, noIndex, structuredData]);
 }
 
-/** Cria ou atualiza um elemento do head e devolve como desfazer a mudança. */
 function setHeadElement(
   tag: "meta" | "link" | "script",
   key: Record<string, string>,

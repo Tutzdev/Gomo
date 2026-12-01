@@ -7,7 +7,6 @@ export function ClosingSection({ signUpPath }: { signUpPath: string }) {
     <section className="landing-section" aria-labelledby="closing-title">
       <div className="landing-wide">
         <div className="landing-closing">
-          {/* A marca do Gomo grande e apagada no fundo, para o vermelho não ser um bloco liso. */}
           <img src={gomoLogo} alt="" className="landing-closing__mark" aria-hidden />
           <h2 id="closing-title" className="landing-closing__title">Monte a próxima lista já sabendo onde comprar.</h2>
           <p className="landing-closing__text">Compare os supermercados da sua cidade antes de sair de casa.</p>

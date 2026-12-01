@@ -23,10 +23,6 @@ function productShareText(name: string, cheapest: number, cheapestStore: string,
   return `${name} está ${formatCurrency(cheapest)} no ${cheapestStore}${elsewhere}. Vi no Gomo:`;
 }
 
-/**
- * One product, every market that sells it at a real, current price, cheapest first.
- * Markets without a current price come last, by name, each with the reason.
- */
 export function CatalogItemComparison({
   itemId,
   cityId,
@@ -64,7 +60,6 @@ export function CatalogItemComparison({
 
 function ComparisonResult({ detail, cityName }: { detail: CatalogItemDetail; cityName?: string | null }) {
   const { item, offers, missingStores, access } = detail;
-  // Stores hidden by the plan still have a current price, so the headline counts them.
   const pricedStores = offers.length + access.lockedStores;
   const cheapest = offers[0]?.price.unitPrice ?? null;
   const priciest = offers.at(-1)?.price.unitPrice ?? null;

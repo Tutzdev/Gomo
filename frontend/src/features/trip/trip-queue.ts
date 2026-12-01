@@ -1,11 +1,6 @@
 import { ApiError } from "@/lib/api";
 
-/**
- * What the "No mercado" mode still has to tell the server. Inside a market the signal comes and goes, so every
- * change goes first into this queue (kept in localStorage) and is sent in order; whatever does not get through
- * waits for the next try. The server side of each operation is idempotent: a check sent twice, or the same
- * purchase id sent twice, changes nothing.
- */
+// O sinal cai dentro do mercado: cada mudança entra na fila antes do envio. No servidor, repetir uma operação não muda nada.
 export type TripOperation =
   | { kind: "check"; itemId: string }
   | { kind: "uncheck"; itemId: string }
@@ -21,7 +16,6 @@ interface QueueStorage {
   setItem(key: string, value: string): void;
 }
 
-/** The queue of one list, read and written as a whole. */
 interface QueueStore {
   load(): TripOperation[];
   save(queue: TripOperation[]): void;
@@ -44,16 +38,13 @@ export function listQueue(listId: string, storage: QueueStorage = safeStorage())
       try {
         storage.setItem(key, JSON.stringify(queue));
       } catch {
-        // Private windows and blocked storage: the queue lasts while the page is open.
+        // Sem localStorage, a fila dura só enquanto a página está aberta.
       }
     },
   };
 }
 
-/**
- * Adds an operation. A check followed by an uncheck of the same item (or the other way round) cancels out
- * instead of sending both. The first `inFlight` operations are being sent right now and are never touched.
- */
+// Marcar e desmarcar o mesmo item se anulam, menos nas primeiras `inFlight` operações, que já estão sendo enviadas.
 export function enqueue(queue: TripOperation[], operation: TripOperation, inFlight = 0): TripOperation[] {
   if (operation.kind === "check" || operation.kind === "uncheck") {
     const last = lastCheckOf(queue, operation.itemId);
@@ -63,16 +54,12 @@ export function enqueue(queue: TripOperation[], operation: TripOperation, inFlig
   return [...queue, operation];
 }
 
-/** No answer or a server error: worth trying again later. A 4xx will not change by resending. */
+// Um 4xx não muda se for reenviado; sem resposta ou com erro do servidor, vale tentar de novo.
 function isRetryable(error: unknown) {
   return !(error instanceof ApiError) || error.status === 0 || error.status >= 500;
 }
 
-/**
- * Sends the queue in order, one operation at a time, and stops at the first one that may succeed later, so a
- * purchase never reaches the server before the checks made before it. Operations the server refused are
- * dropped and returned. Whatever is added while it runs is sent too.
- */
+// Para na primeira falha temporária, para a compra nunca chegar ao servidor antes das marcações feitas antes dela.
 export async function flushQueue(
   store: QueueStore,
   send: (operation: TripOperation) => Promise<unknown>,
@@ -89,12 +76,11 @@ export async function flushQueue(
       if (isRetryable(error)) return { sent, dropped, waiting: store.load().length };
       dropped.push(head);
     }
-    // The head stays first while it is being sent: enqueue never touches an operation in flight.
+    // A operação em envio continua em primeiro: o enqueue nunca mexe nela.
     store.save(store.load().slice(1));
   }
 }
 
-/** The check state of an item once the operations still in the queue reach the server. */
 export function pendingCheck(queue: TripOperation[], itemId: string): boolean | null {
   const last = lastCheckOf(queue, itemId);
   return last < 0 ? null : queue[last].kind === "check";

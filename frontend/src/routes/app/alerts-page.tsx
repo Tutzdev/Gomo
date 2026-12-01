@@ -25,10 +25,6 @@ const alertKinds: Array<{ kind: PriceAlertKind; label: string; premium?: boolean
   { kind: "BELOW_AVERAGE", label: "Abaixo da média", premium: true },
 ];
 
-/**
- * `?produto=<id>&tipo=abaixo-da-media` opens the form already filled, for the links that lead here from a
- * product ("Criar um alerta para quando baixar").
- */
 export function AlertsPage() {
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();

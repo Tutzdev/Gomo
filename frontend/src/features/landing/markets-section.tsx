@@ -7,22 +7,14 @@ import { useMarquee } from "./use-marquee";
 import { useScrollReveal, type Reveals } from "./use-scroll-reveal";
 import "./markets.css";
 
-/** The section mounts after its data arrives, so it runs its own reveal instead of the page's. */
 const REVEALS: Reveals = [
   [".markets__head", "rise"],
   [".markets__viewport, .markets__static", "fade"],
 ];
 
-/** Slow enough to read a name while it passes. */
 const PIXELS_PER_SECOND = 38;
-/** Each copy of the row holds at least this many logos, so a city with few markets still fills the screen. */
 const MIN_ITEMS_PER_COPY = 12;
 
-/**
- * Right below the hero: every market the Gomo already compares, as a moving row of their logos in gray. Seeing
- * the stores they already shop at is the first proof that the comparison is real. The visitor's city comes
- * first, then the other cities' markets.
- */
 export function MarketsSection() {
   const cities = useCityMarkets();
   const defaultCityId = useDefaultCityId();
@@ -40,7 +32,6 @@ function MarketsContent({ chains }: { chains: CityMarkets["chains"] }) {
     <section ref={sectionRef} className="markets" aria-labelledby="markets-title">
       <div className="markets__head">
         <h2 id="markets-title" className="markets__title">
-          {/* Sem o número de mercados: uma conta pequena faria o Gomo parecer menor do que é para quem chega. */}
           Os <strong className="markets__count">mercados</strong> que já estão no Gomo
         </h2>
         <p className="markets__text">Do atacado ao mercado do bairro, com o preço de cada um lado a lado.</p>
@@ -50,7 +41,6 @@ function MarketsContent({ chains }: { chains: CityMarkets["chains"] }) {
   );
 }
 
-/** Each chain once across every city (Bramil in two cities shows one Bramil), the visitor's city first. */
 function allChains(cities: CityMarkets[], firstCityId: string) {
   const ordered = [...cities].sort((a, b) => Number(b.id === firstCityId) - Number(a.id === firstCityId));
   const seen = new Set<string>();
@@ -87,7 +77,6 @@ function MarketRow({ chains }: { chains: CityMarkets["chains"] }) {
     <ul className="markets__group" aria-hidden={hidden || undefined}>
       {Array.from({ length: copies }, (_, copy) =>
         chains.map((chain) => (
-          // Only the first pass is read by screen readers; the repeats exist for the loop.
           <li key={`${copy}-${chain.id}`} aria-hidden={copy > 0 || undefined}>
             <MarketLogoItem name={chain.name} />
           </li>
@@ -131,7 +120,6 @@ function MarketLogoItem({ name }: { name: string }) {
   );
 }
 
-/** "Royal Supermercados" and "MAX Supermercado" are called by the first word; "Mercado Bom Jesus" keeps it. */
 function displayName(chainName: string) {
   return chainName.replace(/\s+Supermercados?$/i, "");
 }

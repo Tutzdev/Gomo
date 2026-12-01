@@ -5,17 +5,10 @@ import { catalogApi } from "@/services/gomo-api";
 export type CityMarkets = {
   id: string;
   name: string;
-  /** Each chain once (two Bramil units show one Bramil). */
   chains: { id: string; name: string }[];
-  /** Active stores in the city, units of the same chain counted one by one. */
   storeCount: number;
 };
 
-/**
- * Cities with at least one active market, from the public lists, the city with more markets first (the better
- * first impression, and usually the visitor's). Empty while loading. Shared by the logo row, the "Como funciona"
- * note and the FAQ, so the landing never names a city the Gomo does not cover.
- */
 export function useCityMarkets(): CityMarkets[] {
   const stores = useQuery({ queryKey: ["stores", "landing"], queryFn: () => catalogApi.stores(undefined, 0, 100), staleTime: 10 * 60 * 1000 });
   const cities = useQuery({ queryKey: ["cities", "public"], queryFn: () => catalogApi.cities(undefined, 0, 100), staleTime: 10 * 60 * 1000 });
@@ -39,7 +32,6 @@ export function useCityMarkets(): CityMarkets[] {
   }, [stores.data, cities.data, chains.data]);
 }
 
-/** "Volta Redonda e Barra Mansa", "A, B e C". */
 export function joinNames(names: string[]) {
   if (names.length < 2) return names.join("");
   return `${names.slice(0, -1).join(", ")} e ${names.at(-1)}`;

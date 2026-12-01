@@ -16,7 +16,6 @@ interface ProductPickerProps {
   onSearchChange?: (search: string) => void;
   cityId?: string;
   storeIds?: string[];
-  /** Text the search starts with (the store-visit basket opens each item already searched). */
   initialSearch?: string;
   label?: string;
 }

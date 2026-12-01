@@ -86,7 +86,6 @@ function SecuritySection() {
   const logoutEverywhere = useMutation({
     mutationFn: authApi.logoutEverywhere,
     onSuccess: async () => {
-      // A sessão deste aparelho também acabou no servidor; aqui só limpa o navegador.
       await logout().catch(() => undefined);
       navigate("/entrar", { replace: true });
     },
@@ -125,7 +124,7 @@ function ExportDataSection() {
       link.href = URL.createObjectURL(file);
       link.download = `gomo-meus-dados-${new Date().toLocaleDateString("sv-SE")}.json`;
       link.click();
-      // Some browsers start the download only after click() returns.
+      // Alguns navegadores só começam o download depois que click() retorna.
       setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     },
   });
@@ -147,7 +146,6 @@ function DeleteAccountSection() {
   const deletion = useMutation({
     mutationFn: () => authApi.deleteAccount(password),
     onSuccess: async () => {
-      // The server already ended every session; this only clears the browser.
       await logout().catch(() => undefined);
       navigate("/", { replace: true });
     },

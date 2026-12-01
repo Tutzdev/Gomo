@@ -16,7 +16,6 @@ interface CatalogItemPickerProps {
   onChange: (item: CatalogItem | null) => void;
   cityId?: string;
   storeIds?: string[];
-  /** Catalog item IDs already chosen, shown as unavailable. */
   excludedIds?: string[];
   label?: string;
   anyBrand?: {
@@ -25,10 +24,6 @@ interface CatalogItemPickerProps {
   };
 }
 
-/**
- * Search for a product by its everyday name ("coca 2 litros", "monster") and choose the generic item,
- * not one store's listing. Each result says in how many markets it is sold and its lowest current price.
- */
 export function CatalogItemPicker({
   id,
   value,
@@ -50,7 +45,6 @@ export function CatalogItemPicker({
     const timer = window.setTimeout(() => setQuery(search.trim()), 250);
     return () => window.clearTimeout(timer);
   }, [search]);
-  // The parent clears the value after adding the item: reset the field for the next product.
   useEffect(() => {
     if (!value) setSearch((current) => (open ? current : ""));
   }, [value, open]);

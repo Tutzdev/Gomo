@@ -3,11 +3,6 @@ import { enqueue, flushQueue, listQueue, type TripOperation } from "./trip-queue
 
 export type SyncState = "idle" | "sending" | "waiting";
 
-/**
- * The queue of the "No mercado" mode as React state: `add` stores an operation and tries to send it right away;
- * what does not get through is sent again when the browser says it is back online, every 30 seconds while
- * something waits, and the next time the page opens.
- */
 export function useTripQueue(listId: string, send: (operation: TripOperation) => Promise<unknown>) {
   const store = useMemo(() => listQueue(listId), [listId]);
   const [queue, setQueue] = useState<TripOperation[]>(() => store.load());

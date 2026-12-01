@@ -17,11 +17,6 @@ import type { Purchase, Trip, TripItem } from "@/types/api";
 
 const formatQuantity = (value: number) => value.toLocaleString("pt-BR", { maximumFractionDigits: 3 });
 
-/**
- * "No mercado": the list as a big checklist at one market. Each item shows what it should cost there.
- * "Terminei a compra" records the purchase for the savings report. It keeps working when the signal drops:
- * changes wait in the phone and go out when it comes back.
- */
 export function TripPage() {
   const { id: listId = "", storeId = "" } = useParams();
   const { user } = useAuth();
@@ -38,7 +33,6 @@ export function TripPage() {
     },
     initialData: () => loadSnapshot(listId, storeId),
     initialDataUpdatedAt: 0,
-    // Someone else may be shopping with the same list.
     refetchInterval: 20_000,
   });
 
@@ -61,8 +55,7 @@ export function TripPage() {
           const updated = operation.kind === "check"
             ? await tripApi.check(listId, operation.itemId)
             : await tripApi.uncheck(listId, operation.itemId);
-          // Once the operation leaves the queue, the screen reads the trip again: it must already say what the
-          // server said, or the item would jump back out of the cart until the next refresh.
+          // Ao sair da fila, a tela lê a compra de novo; sem isso, o item voltaria do carrinho até a próxima atualização.
           queryClient.setQueryData<Trip>(["trip", listId, storeId], (current) => current && {
             ...current,
             items: current.items.map((item) => item.itemId === updated.id
@@ -81,7 +74,6 @@ export function TripPage() {
             clearSession(listId, storeId);
             setSession(EMPTY_SESSION);
           } else {
-            // The marks stay (the list continues at the next market), but these items are already bought.
             setSession((current) => {
               const next = {
                 boughtHere: [],
@@ -104,7 +96,6 @@ export function TripPage() {
     [listId, storeId, queryClient],
   );
   const { queue, state, add } = useTripQueue(listId, send);
-  // A purchase still in the queue after a reload is still on its way.
   const purchaseWaiting = queue.some((operation) => operation.kind === "purchase");
   useKeepScreenOn();
 
@@ -123,8 +114,6 @@ export function TripPage() {
 
   const toPick = items.filter((item) => !item.inCart);
   const inCart = items.filter((item) => item.inCart);
-  // What "Terminei a compra" sends: what went into the cart here (or, checked on another phone, everything in
-  // the cart), minus what an earlier purchase already recorded.
   const recordedHere = new Set(session.recorded);
   const boughtHere = new Set(session.boughtHere);
   const bought = inCart.filter((item) => !recordedHere.has(item.itemId)
@@ -137,7 +126,7 @@ export function TripPage() {
       boughtHere: item.inCart
         ? current.boughtHere.filter((itemId) => itemId !== item.itemId)
         : [...new Set([...current.boughtHere, item.itemId])],
-      // Taken out of the cart and put back: a new purchase of it, not the recorded one.
+      // Saiu do carrinho e voltou: é uma compra nova, não a que já foi registrada.
       recorded: current.recorded.filter((itemId) => itemId !== item.itemId),
     }));
   };
@@ -241,7 +230,6 @@ function TripRow({
 }: {
   item: TripItem & { inCart: boolean };
   onToggle: () => void;
-  /** The person using the phone: their own checks need no name. */
   me: string | undefined;
 }) {
   return (
@@ -328,7 +316,6 @@ function PurchaseRecorded({ result, listId }: { result: { purchase: Purchase; li
   );
 }
 
-/** A phone that locks every 30 seconds in the middle of the aisle is the main reason to give up on a checklist. */
 function useKeepScreenOn() {
   useEffect(() => {
     let lock: WakeLockSentinel | null = null;

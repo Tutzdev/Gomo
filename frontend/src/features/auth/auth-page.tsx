@@ -27,7 +27,7 @@ const registerSchema = z.object({
 type LoginValues = z.infer<typeof loginSchema>;
 type RegisterValues = z.infer<typeof registerSchema>;
 
-/** Only same-site paths are accepted as a return destination, never another origin. */
+// Só caminhos do próprio site: um endereço de fora viraria redirecionamento aberto.
 async function finishPendingListItem() {
   const added = await addPendingListItem(shoppingListApi).catch(() => null);
 
@@ -55,9 +55,7 @@ export function AuthPage() {
     navigate(destination, { replace: true });
   };
 
-  /** Returns false when the account did not sign in, so the form shows the "check your e-mail" message. */
   const handleRegister = async (values: RegisterValues) => {
-    // A conta nova entra em seguida; o aviso de verificar o e-mail aparece dentro do app.
     const created = await register(values.name, values.email, values.password);
     if (!created) return false;
     await finishPendingListItem();

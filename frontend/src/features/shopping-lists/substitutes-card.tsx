@@ -12,10 +12,6 @@ type Substitution = ListSubstitutes["items"][number];
 
 const MEASURE = { KG: "kg", L: "litro", UN: "unidade" } as const;
 
-/**
- * "Equivalente mais barato": the same kind of product from another brand or in another size, cheaper per kg,
- * litre or unit, with a button that swaps it in the list. Hidden when there is none.
- */
 export function SubstitutesCard({ listId, cityId, onChanged }: { listId: string; cityId: string; onChanged: () => Promise<void> }) {
   const { showUpsell } = useUpsell();
   const substitutes = useQuery({

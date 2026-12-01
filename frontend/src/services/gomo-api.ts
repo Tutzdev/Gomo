@@ -35,7 +35,6 @@ import type {
   ShoppingListItem,
   ShoppingRecommendation,
   ShoppingListSummary,
-  State,
   Store,
   StoreProduct,
   SubscriptionStatus,
@@ -73,14 +72,10 @@ export const authApi = {
       authenticated: false,
     }),
   logout: () => apiRequest<void>("/auth/logout", { method: "POST" }),
-  /** Encerra todas as sessões da conta, inclusive esta. */
   logoutEverywhere: () => apiRequest<void>("/auth/logout-all", { method: "POST" }),
-  /** Esta sessão continua; as dos outros aparelhos terminam. */
   changePassword: (currentPassword: string, newPassword: string) =>
     apiRequest<void>("/auth/password", { method: "POST", body: { currentPassword, newPassword } }),
-  /** Usuário da sessão atual, ou undefined (204) para quem não entrou. */
   session: () => apiRequest<User | undefined>("/auth/session", { authenticated: false }),
-  /** Troca o token antigo do localStorage por um cookie de sessão. */
   moveSessionToCookie: (legacyToken: string) =>
     apiRequest<User>("/auth/session", {
       method: "POST",
@@ -89,8 +84,6 @@ export const authApi = {
     }),
   deleteAccount: (password: string) =>
     apiRequest<void>("/users/me", { method: "DELETE", body: { password } }),
-  currentUser: () => apiRequest<User>("/users/me"),
-  /** Tudo o que o Gomo guarda sobre a conta, para baixar (LGPD). */
   exportData: () => apiRequest<Record<string, unknown>>("/users/me/export"),
   updateUser: (name: string) =>
     apiRequest<User>("/users/me", { method: "PATCH", body: { name } }),
@@ -139,12 +132,11 @@ export const catalogApi = {
       `/catalog/items?${queryString({ ...filters, storeIds: filters.storeIds?.join(",") })}`,
       { anonymous: true, signal },
     ),
-  // Sent with the session (when there is one) so the API can apply the account's plan.
+  // Vai com a sessão, quando existe, para a API aplicar o plano da conta.
   catalogItem: (id: string, cityId?: string, storeIds?: string[]) =>
     apiRequest<CatalogItemDetail>(
       `/catalog/items/${id}?${queryString({ cityId, storeIds: storeIds?.join(",") })}`,
     ),
-  // The public price page shows the same view to everyone and never spends an account's daily comparisons.
   publicCatalogItem: (id: string, cityId: string) =>
     apiRequest<CatalogItemDetail>(`/catalog/items/${id}?${queryString({ cityId })}`, { anonymous: true }),
   catalogItemHistory: (id: string, cityId: string, storeIds?: string[]) =>
@@ -156,10 +148,6 @@ export const catalogApi = {
       `/products/discovery?${queryString({ ...filters, storeIds: filters.storeIds?.join(",") })}`,
       { anonymous: true, signal },
     ),
-  states: (page = 0, size = 100) =>
-    apiRequest<PageResponse<State>>(`/states?${queryString({ page, size })}`, {
-      anonymous: true,
-    }),
   cities: (stateId?: string, page = 0, size = 100) =>
     apiRequest<PageResponse<City>>(
       `/cities?${queryString({ stateId, page, size })}`,
@@ -344,14 +332,12 @@ export const shoppingListApi = {
     apiRequest<ShoppingListComparison>(
       `/comparisons/shopping-lists/${id}?${queryString({ cityId, page, size, storeIds: storeIds.join(",") })}`,
     ),
-  /** Premium: cheaper equivalents per kg, litre or unit; the free plan gets only the count. */
   substitutes: (id: string, cityId: string) =>
     apiRequest<ListSubstitutes>(`/comparisons/shopping-lists/${id}/substitutes?${queryString({ cityId })}`),
   switchToAnyBrand: (id: string, itemId: string) =>
     apiRequest<ShoppingListItem>(`/shopping-lists/${id}/items/${itemId}/any-brand`, { method: "POST" }),
   replaceItem: (id: string, itemId: string, input: { catalogItemId: string; quantity: number }) =>
     apiRequest<ShoppingListItem>(`/shopping-lists/${id}/items/${itemId}/replacement`, { method: "POST", body: input }),
-  /** Premium: the items that are a good buy today; the free plan gets only the counts. */
   goodPrices: (id: string, cityId: string) =>
     apiRequest<ListGoodPrices>(`/comparisons/shopping-lists/${id}/good-prices?${queryString({ cityId })}`),
   recommendation: (id: string, cityId: string, storeIds: string[] = []) =>
@@ -407,7 +393,6 @@ export const adminApi = {
 };
 
 export const planApi = {
-  /** Public: what a new free account gets (during the open beta, everything). */
   offer: () => apiRequest<{ openBeta: boolean }>("/plans/offer", { anonymous: true }),
 };
 
@@ -428,7 +413,6 @@ interface DealFilters {
   storeId?: string;
   category?: string;
   query?: string;
-  /** Premium: only the products of the person's lists. Sent with the session; the rest is public. */
   onlyMyLists?: boolean;
   page?: number;
   size?: number;
@@ -443,7 +427,7 @@ export const dealApi = {
 };
 
 interface RecordPurchaseInput {
-  /** Chosen here, so sending the same purchase again records it once. */
+  /** Criado no aparelho: reenviar a mesma compra não a registra duas vezes. */
   id: string;
   storeId: string;
   items: Array<{ itemId: string }>;
@@ -456,7 +440,6 @@ export const tripApi = {
     apiRequest<ShoppingListItem>(`/shopping-lists/${listId}/items/${itemId}/check`, { method: "PUT" }),
   uncheck: (listId: string, itemId: string) =>
     apiRequest<ShoppingListItem>(`/shopping-lists/${listId}/items/${itemId}/check`, { method: "DELETE" }),
-  clearChecks: (listId: string) => apiRequest<void>(`/shopping-lists/${listId}/checks`, { method: "DELETE" }),
   recordPurchase: (listId: string, input: RecordPurchaseInput) =>
     apiRequest<{ purchase: Purchase; listRestarted: boolean }>(`/shopping-lists/${listId}/purchases`, {
       method: "POST",
@@ -465,17 +448,15 @@ export const tripApi = {
 };
 
 export const savingsApi = {
-  /** No month: this month. */
   month: (month?: string) => apiRequest<SavingsReport>(`/savings?${queryString({ month })}`),
   deletePurchase: (id: string) => apiRequest<void>(`/purchases/${id}`, { method: "DELETE" }),
 };
 
 export const recurringListApi = {
-  /** The person's weekly and monthly lists recalculated now in the city. */
   mine: (cityId: string) => apiRequest<RecurringList[]>(`/recurring-lists?${queryString({ cityId })}`),
 };
 
-/** The invite token goes in request bodies: never in an address the server or a proxy writes to its logs. */
+// O token do convite vai no corpo do pedido, nunca no endereço, para não ficar em logs.
 export const sharingApi = {
   invite: (listId: string) =>
     apiRequest<{ token: string; expiresAt: string }>(`/shopping-lists/${listId}/invites`, { method: "POST" }),

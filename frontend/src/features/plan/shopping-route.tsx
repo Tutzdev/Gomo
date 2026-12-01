@@ -16,7 +16,6 @@ type LocationState =
   | { status: "ready"; origin: GeoPoint }
   | { status: "failed"; message: string };
 
-/** One way of splitting the purchase, with what it saves against the reference single store. */
 interface RoutePlan {
   id: string;
   label: string;
@@ -24,7 +23,6 @@ interface RoutePlan {
   savings: number | null;
 }
 
-/** The best single store the split is compared with. */
 interface ReferenceStore {
   storeId: string;
   storeName: string;
@@ -33,12 +31,6 @@ interface ReferenceStore {
 const formatKm = (value: number) =>
   `${value.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
 
-/**
- * Premium: the order to visit the stores of the split purchase, from where the person is, and what the split
- * costs in distance compared with buying everything at the best single store. With more than one plan (two
- * stores or every store) the person switches between them. Distances are straight lines; the location stays in
- * the browser.
- */
 export function ShoppingRoute({
   cityId,
   plans,
@@ -49,7 +41,6 @@ export function ShoppingRoute({
   reference: ReferenceStore | null;
 }) {
   const [location, setLocation] = useState<LocationState>({ status: "idle" });
-  // Plans that need a trip to more than one store and are not the same stores as an earlier plan.
   const routable = plans.filter(
     (plan, index) =>
       plan.combination.stores.length >= 2 &&
@@ -209,7 +200,6 @@ function RouteResult({
             : `Dividir a compra economiza ${formatCurrency(savings)} sem aumentar a distância em relação a ir só ao ${reference.storeName}.`}
         </p>
       ) : null}
-      {/* Without every store on the map the trip would look shorter than it is: no estimate then. */}
       {reference && savings !== null && savings > 0 && singleStoreKm !== null && missingCoordinates === 0 ? (
         <TravelCostPanel
           savings={savings}

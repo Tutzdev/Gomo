@@ -12,11 +12,6 @@ const LIMIT_MESSAGES: Record<Exclude<PlanLimit, "PRICE_HISTORY">, string> = {
   SHARED_LISTS: "Compartilhar a lista faz parte do Premium. Quem recebe o convite não precisa assinar.",
 };
 
-/**
- * Handles an action the free plan blocked. The first time in the session it opens the contextual modal;
- * after that the screen shows `notice` inline, so the person always learns why nothing happened.
- * `block` returns whether the modal opened.
- */
 export function useLimitUpsell() {
   const { showUpsell } = useUpsell();
   const [notice, setNotice] = useState<string | null>(null);

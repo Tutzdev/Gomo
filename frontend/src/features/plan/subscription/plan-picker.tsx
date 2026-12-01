@@ -13,7 +13,6 @@ const ANNUAL_DISCOUNT = Math.round((1 - BRAND.annualPrice / (BRAND.monthlyPrice 
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long" }).format(new Date(value));
 
-/** The plan choice (annual selected by default) and the trial button. */
 export function PlanPicker({
   cycle,
   onCycleChange,
@@ -102,10 +101,6 @@ function PlanOption({
   );
 }
 
-/**
- * The plan buttons: paying, when the server takes payments, comes first; the trial stays as the free way in.
- * Someone whose trial was used sees only the payment.
- */
 export function PlanActions({
   action,
   checkout,

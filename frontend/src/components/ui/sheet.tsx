@@ -9,7 +9,6 @@ interface SheetProps {
   title: string;
   description?: string;
   children: ReactNode;
-  /** "bottom" is the phone's drawer: it rises from the tab bar and keeps the thumb close to the options. */
   side?: "left" | "right" | "bottom";
   onCloseAutoFocus?: (event: Event) => void;
   bodyClassName?: string;

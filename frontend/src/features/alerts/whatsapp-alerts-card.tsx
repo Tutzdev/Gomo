@@ -18,7 +18,6 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>;
 
-/** Hidden until the server has a WhatsApp Business number: nobody sees an option that cannot work yet. */
 export function WhatsAppAlertsCard() {
   const queryClient = useQueryClient();
   const contact = useQuery({ queryKey: ["whatsapp"], queryFn: whatsAppApi.get });

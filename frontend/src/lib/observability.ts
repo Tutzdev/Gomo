@@ -24,7 +24,6 @@ export function analyticsSettings(env: ImportMetaEnv = import.meta.env): Analyti
   return { provider, scriptUrl, siteId };
 }
 
-/** Plausible e Umami não usam cookie nem guardam IP; os dois acompanham sozinhos a troca de página do app. */
 function startAnalytics(settings: AnalyticsSettings) {
   const script = document.createElement("script");
   script.defer = true;

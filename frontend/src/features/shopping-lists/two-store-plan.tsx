@@ -5,10 +5,6 @@ import { useUpsell } from "@/features/plan/upsell-context";
 import { formatCurrency } from "@/lib/brand";
 import type { ShoppingCombination, ShoppingRecommendation } from "@/types/api";
 
-/**
- * The split people actually do: at most two stops. Shown next to the single store and the split in every store,
- * so the person sees what the second stop is worth and how little the other stops add.
- */
 export function TwoStorePlan({
   listId,
   pair,
@@ -18,7 +14,6 @@ export function TwoStorePlan({
   listId: string;
   pair: ShoppingCombination;
   everyStore: ShoppingCombination;
-  /** Against the best single store; exists also when no store has the whole list. */
   savings: ShoppingRecommendation["twoStoreSavings"];
 }) {
   const { showUpsell } = useUpsell();
@@ -37,7 +32,6 @@ export function TwoStorePlan({
     );
   }
 
-  // What the remaining stops of the full split add on top of the pair.
   const extraStops = everyStore.storeCount - pair.storeCount;
   const extraSavings =
     everyStore.subtotalKnown !== null && everyStore.pricedItems === pair.pricedItems

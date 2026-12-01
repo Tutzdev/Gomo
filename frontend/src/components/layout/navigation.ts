@@ -15,21 +15,14 @@ import type { UserRole } from "@/types/api";
 
 export type NavigationItem = {
   label: string;
-  /** Fits a tab of the installed app's bottom bar. */
   shortLabel?: string;
   to: string;
   icon: LucideIcon;
-  /** Other pages that belong to this item, so it stays highlighted on them. */
   alsoActiveOn?: string[];
   admin?: boolean;
-  /** Open to visitors without an account. */
   open?: boolean;
 };
 
-/**
- * Kept short on purpose: searching and comparing are one task, so they share one entry. Notifications live
- * behind the bell in the header.
- */
 export const navigation: NavigationItem[] = [
   { label: "Início", to: "/app", icon: House },
   { label: "Buscar preços", shortLabel: "Buscar", to: "/app/produtos", icon: Search, alsoActiveOn: ["/app/comparar"], open: true },
@@ -42,10 +35,8 @@ export const navigation: NavigationItem[] = [
   { label: "Administração", shortLabel: "Admin", to: "/app/admin", icon: ShieldCheck, admin: true },
 ];
 
-/** In the installed app the bell's page sits in the "Mais" drawer, with the same unread count. */
 export const notificationsItem: NavigationItem = { label: "Notificações", to: "/app/notificacoes", icon: Bell };
 
-/** The pages a visitor (`null`) or an account with this role can open. */
 export function visibleNavigation(role: UserRole | null) {
   return navigation.filter((item) => (role === null ? item.open : !item.admin || role === "ADMIN"));
 }

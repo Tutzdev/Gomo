@@ -73,10 +73,8 @@ export const router = createBrowserRouter([
     path: "/app",
     hydrateFallbackElement,
     lazy: () => import("@/app/route-guards").then(({ AppLayout }) => ({ Component: AppLayout })),
-    // Searching, comparing and the markets are open to visitors; everything else needs an account.
     children: [
       {
-        // Searching and comparing are one page now; old links without a product land on the search.
         path: "comparar",
         element: <Navigate to="/app/produtos" replace />,
       },

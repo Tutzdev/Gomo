@@ -1,6 +1,5 @@
 import type { CatalogItemHistory } from "@/types/api";
 
-/** One day of the chart: the city's cheapest and priciest store, plus the store the person picked. */
 export interface HistoryDay {
   day: string;
   lowest: number;

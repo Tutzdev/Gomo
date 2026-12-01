@@ -9,7 +9,6 @@ export function ComparisonItems({
   items: ShoppingComparisonItem[];
   bestTotals?: Map<string, number>;
 }) {
-  // Only real, current prices are compared; items this store lacks are named once by the caller.
   const priced = items.filter((item) => item.price.unitPrice !== null);
   return (
     <div className="overflow-x-auto">

@@ -15,7 +15,6 @@ import { cn } from "@/lib/cn";
 import { alertApi } from "@/services/gomo-api";
 import type { User } from "@/types/api";
 
-/** The tabs a thumb reaches without stretching; everything else sits one tap away in "Mais". */
 const ACCOUNT_TABS = ["/app", "/app/produtos", "/app/listas", "/app/ofertas"];
 const VISITOR_TABS = ["/app/produtos", "/app/ofertas", "/app/supermercados"];
 
@@ -35,7 +34,6 @@ export function MobileTabBar({ user, returnPath, onLogout }: MobileTabBarProps) 
     .filter((item): item is NavigationItem => Boolean(item));
   const moreItems = [...items.filter((item) => !tabPaths.includes(item.to)), notificationsItem];
   const moreActive = user ? moreItems.some((item) => isNavigationActive(item, pathname)) : false;
-  // The bell lives in the header on a computer; on the phone the "Mais" tab carries the same badge.
   const unread = useQuery({
     queryKey: ["notifications", "unread"],
     queryFn: alertApi.unreadNotifications,

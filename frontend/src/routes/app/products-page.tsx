@@ -51,11 +51,9 @@ export function ProductsPage() {
       catalogApi.catalogItems({ query, page, size: PAGE_SIZE, cityId, storeIds }, signal),
     enabled: !cities.isPending,
     staleTime: CATALOG_STALE_TIME,
-    // The cards already on screen stay while the next search or page loads, instead of blinking into a skeleton.
     placeholderData: keepPreviousData,
   });
   const totalPages = items.data?.totalPages ?? 0;
-  // The next page is usually the next tap: fetch it while the shopper is still reading this one.
   useEffect(() => {
     if (items.isPlaceholderData || page + 1 >= totalPages) return;
     void queryClient.prefetchQuery({

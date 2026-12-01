@@ -7,7 +7,6 @@ const STATUS: Record<StorePriceStatus, { label: string; tone: "success" | "dange
   NO_PRICES: { label: "Ainda sem preços", tone: "neutral" },
 };
 
-/** Badge and explanation for a market on the markets list and on its own page. */
 export function storeStatus(store: Store) {
   const status = STATUS[store.priceStatus ?? "NO_PRICES"];
   const updated = store.lastPriceCollectedAt ? formatUpdatedAt(store.lastPriceCollectedAt) : null;

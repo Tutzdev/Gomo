@@ -20,10 +20,6 @@ const modes: Array<{ mode: TravelMode; label: string; icon: LucideIcon }> = [
 const formatKm = (value: number) =>
   `${value.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
 
-/**
- * Whether the split still pays off once the trip is counted: "R$ 12 cheaper" can become R$ 4 after the fuel of a
- * detour across town, or nothing at all.
- */
 export function TravelCostPanel({
   savings,
   splitRoundTripKm,

@@ -2,7 +2,6 @@ import { useAuth } from "@/features/auth/auth-context";
 import { ApiError } from "@/lib/api";
 import type { PlanLimit } from "@/types/api";
 
-/** The signed-in person's plan as the app needs it. */
 export function usePlan() {
   const { user } = useAuth();
   return {
@@ -13,7 +12,6 @@ export function usePlan() {
   };
 }
 
-/** The free-plan limit behind an API error, if that is what blocked the request. */
 export function planLimitOf(error: unknown): PlanLimit | null {
   if (error instanceof ApiError && error.problem.code === "PLAN_LIMIT") {
     return error.problem.limit ?? null;

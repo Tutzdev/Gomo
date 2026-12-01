@@ -3,22 +3,11 @@ import { catalogApi } from "@/services/gomo-api";
 import type { CatalogItem, CatalogItemDetail } from "@/types/api";
 import { useLandingCatalog } from "./use-landing-catalog";
 
-/** Only products priced in several stores, so the example reflects the city and not one odd listing. */
 const MIN_PRICED_STORES = 5;
-/** How many products the visitor can pick in the hero. */
 const PRODUCT_OPTIONS = 5;
-/** The name has to fit the headline whole: a longer catalog name would need "…" in the biggest text of the page. */
 const MAX_NAME_LENGTH = 26;
-/**
- * Above this the gap stops looking real to a visitor (and is often two sizes matched as one product), so the
- * hero shows believable everyday savings instead of the single most extreme one.
- */
 const MAX_GAP_RATIO = 2;
 
-/*
- * O que todo mundo põe no carrinho: o exemplo do topo fala de produto do dia a dia, não de um item que o
- * visitante nunca comprou. Comparado com o começo de uma palavra do nome, sem acento.
- */
 const EVERYDAY_WORDS = [
   "arroz", "feijao", "cafe", "acucar", "oleo", "leite", "manteiga", "margarina", "macarrao", "farinha",
   "coca-cola", "guarana", "refrigerante", "cerveja", "sabao", "detergente", "amaciante", "papel higienico",
@@ -39,17 +28,13 @@ export interface HeroComparison {
   products: HeroProduct[];
   product: HeroProduct;
   cityName: string;
-  /** City-wide range, from the catalog (the public view may hide some markets). */
   lowest: number;
   highest: number;
   lowestStore: string;
   pricedStores: number;
-  /** The markets the public view shows, from the cheapest to the most expensive. */
   offers: HeroOffer[];
-  /** Markets priced but hidden in the public view. */
   lockedStores: number;
   collectedAt: Date | null;
-  /** False while showing the built-in example (API offline or city without data). */
   live: boolean;
 }
 
@@ -83,11 +68,6 @@ const fallback: HeroComparison = {
   live: false,
 };
 
-/**
- * The hero's example: everyday products whose price changes the most between markets of the same city, and the
- * current price of the chosen one in each market. Public endpoints only, so it never spends an account's
- * daily comparisons. Falls back to the built-in example while loading or without data.
- */
 export function useHeroComparison(selectedId: string | null): HeroComparison {
   const { cityId, catalog } = useLandingCatalog();
   const cities = useQuery({
@@ -104,7 +84,6 @@ export function useHeroComparison(selectedId: string | null): HeroComparison {
     queryFn: () => catalogApi.publicCatalogItem(selected!.id, cityId),
     enabled: Boolean(selected && cityId),
     staleTime: 10 * 60 * 1000,
-    // While the next product loads, the hero keeps showing the previous one instead of blinking.
     placeholderData: (previous) => previous,
   });
 
@@ -128,7 +107,6 @@ export function useHeroComparison(selectedId: string | null): HeroComparison {
   };
 }
 
-/** Everyday products with a believable gap first; other short names fill the list when the city has few of them. */
 function heroProducts(items: CatalogItem[]) {
   const candidates = items
     .filter(
@@ -150,7 +128,6 @@ function isEveryday(item: CatalogItem) {
   return EVERYDAY_WORDS.some((word) => name.includes(` ${word}`));
 }
 
-/** Some markets type the apostrophe as a backtick or an acute accent ("Hellmann`s"); the headline shows a real one. */
 function displayName(name: string) {
   return name.replace(/[`´']/g, "’");
 }

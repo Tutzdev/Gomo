@@ -21,7 +21,7 @@ function rememberInterruptiveShown() {
   try {
     window.sessionStorage.setItem(INTERRUPTIVE_SHOWN_KEY, "1");
   } catch {
-    // Without session storage the cap simply resets on reload.
+    // Sem sessionStorage, o limite de um aviso por sessão recomeça ao recarregar.
   }
 }
 

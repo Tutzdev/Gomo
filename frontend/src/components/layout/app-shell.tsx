@@ -30,20 +30,14 @@ const pageNames: Record<string, string> = {
 
 const COLLAPSED_KEY = "gomo.sidebar-collapsed";
 
-/**
- * The signed-in area as a website: on a computer the red bar stays on the left (and shrinks to icons); on a
- * tablet or phone the menu button in the header opens the same bar as a drawer.
- */
 export function AppShell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(() => readCollapsed());
   const [menuOpen, setMenuOpen] = useState(false);
-  // "No mercado" has its own bar at the bottom; the app's tabs step aside there.
   const showTabBar = !/^\/app\/listas\/[^/]+\/mercado\//.test(location.pathname);
 
-  // The drawer closes whenever the page changes: a link inside the page, the back button or the menu itself.
   useEffect(() => {
     setMenuOpen(false);
   }, [location.pathname]);
@@ -54,13 +48,12 @@ export function AppShell() {
       try {
         window.localStorage.setItem(COLLAPSED_KEY, String(next));
       } catch {
-        // Private mode: the choice lasts until the page closes.
+        // Sem localStorage (modo privado), a escolha vale só até fechar a página.
       }
       return next;
     });
   };
 
-  // Visitors come back to the page they were on after signing in.
   const returnPath = encodeURIComponent(location.pathname + location.search);
 
   const handleLogout = async () => {
@@ -78,7 +71,6 @@ export function AppShell() {
           ? "Produtos do mercado"
           : "Gomo");
 
-  // Tablet and phone: the logo takes the corner and the menu sits at the opposite end, after the account.
   const menuButton = (
     <div className="app-menu-button -mr-2 lg:hidden">
       <button
@@ -218,7 +210,6 @@ function readCollapsed() {
   }
 }
 
-/** The bell shows how many notifications are waiting; it checks again every few minutes. */
 function NotificationBell() {
   const unread = useQuery({
     queryKey: ["notifications", "unread"],

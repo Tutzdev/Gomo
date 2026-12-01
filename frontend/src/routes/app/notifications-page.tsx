@@ -45,7 +45,6 @@ export function NotificationsPage() {
   );
 }
 
-/** What the person asked for, so the notification says why it arrived. */
 function alertCondition(notification: AlertNotification) {
   if (notification.alertKind === "BELOW_AVERAGE") {
     return `Seu alerta: ${notification.discountPercent}% ou mais abaixo da média dos últimos 30 dias`;

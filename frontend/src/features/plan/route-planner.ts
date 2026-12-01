@@ -5,12 +5,10 @@ export interface GeoPoint {
 
 interface RouteStop<T> {
   stop: T;
-  /** Straight-line distance from the previous point (the person or the previous store), in km. */
   legKm: number;
 }
 
 const EARTH_RADIUS_KM = 6371;
-/** Above this many stores, trying every order gets slow; the nearest-neighbour order is used instead. */
 const MAX_STOPS_FOR_EXACT_ORDER = 7;
 
 export function distanceKm(from: GeoPoint, to: GeoPoint) {
@@ -23,10 +21,6 @@ export function distanceKm(from: GeoPoint, to: GeoPoint) {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
 }
 
-/**
- * The order of visits that covers the least straight-line distance starting from `origin` (one way, no return).
- * Small purchases are solved exactly; larger ones use the nearest store at each step.
- */
 export function planRoute<T extends GeoPoint>(origin: GeoPoint, stops: T[]): RouteStop<T>[] {
   const ordered = stops.length <= MAX_STOPS_FOR_EXACT_ORDER ? shortestOrder(origin, stops) : nearestNeighbourOrder(origin, stops);
   let previous: GeoPoint = origin;

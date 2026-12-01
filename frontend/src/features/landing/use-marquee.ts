@@ -1,13 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 
-/** Time for the carousel to slow down to a stop, or speed back up. */
 const SPEED_CHANGE_MS = 550;
 
-/**
- * Moves a track that holds its content twice by half of its own width, forever, so the loop has no seam.
- * `paused` eases the speed to zero instead of freezing at once. The duration follows the width, so the speed in
- * pixels per second stays the same however many items there are; `contentKey` restarts it when they change.
- */
 export function useMarquee(
   trackRef: RefObject<HTMLElement | null>,
   { pixelsPerSecond, paused, contentKey }: { pixelsPerSecond: number; paused: boolean; contentKey: string },

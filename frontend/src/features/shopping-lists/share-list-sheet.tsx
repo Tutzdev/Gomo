@@ -12,10 +12,7 @@ import { siteUrl } from "@/lib/site-url";
 import { sharingApi } from "@/services/gomo-api";
 import type { ShoppingList } from "@/types/api";
 
-/**
- * Who the list is shared with, and the invite link. The token goes in the address fragment (after #), which the
- * browser never sends to the server: the link cannot end up in a log.
- */
+// O token vai depois do #, que o navegador não manda ao servidor: o convite não fica em logs.
 export function ShareListSheet({ list, open, onOpenChange }: { list: ShoppingList; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { premium } = usePlan();
   const { showUpsell } = useUpsell();
@@ -36,7 +33,7 @@ export function ShareListSheet({ list, open, onOpenChange }: { list: ShoppingLis
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Without clipboard access the link is still on screen to select.
+      // Sem acesso à área de transferência, o link continua na tela para copiar à mão.
     }
   };
 

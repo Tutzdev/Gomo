@@ -8,10 +8,6 @@ import type { ListGoodPrices } from "@/types/api";
 
 type GoodPrice = ListGoodPrices["items"][number];
 
-/**
- * "Hora de estocar": the pantry items of the list at the lowest price of the last months, worth buying for the
- * next weeks too, and the other items under the usual price today. Hidden when nothing on the list is a good buy.
- */
 export function GoodPricesCard({ listId, cityId, onChanged }: { listId: string; cityId: string; onChanged: () => Promise<void> }) {
   const { showUpsell } = useUpsell();
   const goodPrices = useQuery({

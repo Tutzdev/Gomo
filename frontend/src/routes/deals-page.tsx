@@ -10,10 +10,6 @@ import { useDefaultCityId } from "@/lib/use-default-city";
 import { catalogApi } from "@/services/gomo-api";
 import "@/features/landing/landing.css";
 
-/**
- * Página pública (sem login) com as ofertas da cidade: o que está pelo menos 10% abaixo do preço de sempre em
- * cada mercado agora. Está no sitemap e é o link que dá para mandar no grupo da família.
- */
 export function DealsPage() {
   const cityId = useDefaultCityId();
   const cities = useQuery({

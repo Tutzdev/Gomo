@@ -7,7 +7,6 @@ import { formatDay } from "./price-history-data";
 
 type Tone = "success" | "neutral" | "warning";
 
-/** The history in one sentence: buy now, the usual price, or wait. */
 export function PriceVerdictBanner({ verdict, productId }: { verdict: PriceVerdict; productId: string }) {
   const copy = verdictCopy(verdict);
   if (!copy) return null;

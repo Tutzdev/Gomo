@@ -1,7 +1,6 @@
 import { BellRing, LineChart, ListPlus, Lock, PackagePlus, PiggyBank, Replace, Route, Store, Tag, TrendingDown, Users, type LucideIcon } from "lucide-react";
 import { formatCurrency } from "@/lib/brand";
 
-/** The moment that led to the upgrade message. Each one gets copy about what the person just tried to do. */
 export type UpsellTrigger =
   | "LIST_ITEMS"
   | "SHOPPING_LISTS"

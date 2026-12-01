@@ -3,10 +3,6 @@ import { formatCurrency } from "@/lib/brand";
 import type { ShoppingRecommendation } from "@/types/api";
 import { useUpsell } from "./upsell-context";
 
-/**
- * Shown after a successful list comparison on the free plan: the real amount the split purchase would save.
- * It sits in the page and never interrupts; the modal opens only when the person asks to see the split.
- */
 export function SplitSavingsBanner({ recommendation }: { recommendation: ShoppingRecommendation }) {
   const { showUpsell } = useUpsell();
   const { splitSavings, combination } = recommendation;

@@ -5,10 +5,7 @@ import { cn } from "@/lib/cn";
 import { useUpsell } from "./upsell-context";
 import { useVisitorOffer } from "./use-visitor-offer";
 
-/**
- * Stand-in rows for the stores the free plan hides. The rows are decorative placeholders, never real names or
- * prices, so nothing locked leaks into the page.
- */
+// Linhas decorativas: o nome e o preço dos mercados bloqueados nunca chegam à página.
 export function LockedStores({ count, className }: { count: number; className?: string }) {
   const { showUpsell } = useUpsell();
   const { user } = useAuth();
@@ -38,7 +35,6 @@ export function LockedStores({ count, className }: { count: number; className?: 
           <span>{more} {count === 1 ? "disponível" : "disponíveis"} no Premium</span>
         </button>
       ) : (
-        // A visitor has no plan to upgrade yet: the first step is the account.
         <Link to={signUpPath} className="locked-stores__cta">
           <Lock className="size-4" aria-hidden />
           <span>{openBeta ? `Crie sua conta grátis e veja ${more}` : `Crie sua conta para ver ${more}`}</span>
@@ -48,7 +44,6 @@ export function LockedStores({ count, className }: { count: number; className?: 
   );
 }
 
-/** Inline explanation of a limit, used when the session already showed its one interruptive upsell. */
 export function PlanLimitNotice({ children }: { children: string }) {
   return (
     <p role="status" className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-primary/20 bg-primary-soft px-3 py-2.5 text-sm">

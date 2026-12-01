@@ -1,11 +1,6 @@
 import type { Trip } from "@/types/api";
 
-/**
- * What one trip to one market remembers on this phone: the items put in the cart here (a list split between two
- * markets sends each purchase with its own items) and the items already in a recorded purchase, so a second tap
- * on "Terminei a compra" never records them again. Kept in localStorage so a reload in the middle of the market
- * loses nothing; cleared when the list starts over.
- */
+// Guarda o que já foi registrado, para um segundo toque em "Terminei a compra" não registrar de novo.
 export interface TripSession {
   boughtHere: string[];
   recorded: string[];
@@ -32,7 +27,7 @@ export function saveSession(listId: string, storeId: string, session: TripSessio
   try {
     localStorage.setItem(sessionKey(listId, storeId), JSON.stringify(session));
   } catch {
-    // Blocked storage: the trip is remembered while the page is open.
+    // Sem localStorage, a compra é lembrada só enquanto a página está aberta.
   }
 }
 
@@ -40,11 +35,10 @@ export function clearSession(listId: string, storeId: string) {
   try {
     localStorage.removeItem(sessionKey(listId, storeId));
   } catch {
-    // Nothing stored, nothing to clear.
+    // Sem localStorage, não há nada para apagar.
   }
 }
 
-/** The last trip loaded, so the page still opens with the list if the signal drops right at the door. */
 export function loadSnapshot(listId: string, storeId: string): Trip | undefined {
   try {
     return (JSON.parse(localStorage.getItem(snapshotKey(listId, storeId)) ?? "null") as Trip | null) ?? undefined;
@@ -57,6 +51,6 @@ export function saveSnapshot(trip: Trip) {
   try {
     localStorage.setItem(snapshotKey(trip.listId, trip.storeId), JSON.stringify(trip));
   } catch {
-    // The snapshot is a convenience.
+    // A cópia local é só uma conveniência.
   }
 }

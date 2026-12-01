@@ -27,7 +27,6 @@ export function StoreCatalogPage() {
     queryKey: ["store-products", id, query, page],
     queryFn: ({ signal }) => catalogApi.storeProducts(id, query, page, signal),
     staleTime: 2 * 60 * 1000,
-    // The products on screen stay while the next search or page loads, instead of blinking into a spinner.
     placeholderData: keepPreviousData,
   });
   useScrollToTopOnChange(page);

@@ -15,10 +15,6 @@ import type { Purchase } from "@/types/api";
 
 const MONTHS = recentMonths(6);
 
-/**
- * How much the purchases of a month cost less than the city average. The total is for everyone (it is the best
- * argument for the Premium); purchase by purchase, item by item, is Premium.
- */
 export function SavingsPage() {
   const [month, setMonth] = useState(MONTHS[0]);
   const [deleting, setDeleting] = useState<Purchase | null>(null);

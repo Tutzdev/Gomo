@@ -9,19 +9,14 @@ import type { UserRole } from "@/types/api";
 
 interface DashboardSidebarProps {
   collapsed: boolean;
-  /** `null` for a visitor, who sees only the open pages. */
   role: UserRole | null;
-  /** Where a visitor returns after signing in. */
   returnPath: string;
-  /** Desktop: shrinks the bar to icons. */
   onToggle?: () => void;
-  /** Drawer on smaller screens: closes it. */
   onClose?: () => void;
   onNavigate?: () => void;
   onLogout: () => void;
 }
 
-/** The red bar of the signed-in area: fixed on a computer, a drawer opened by the menu button on smaller screens. */
 export function DashboardSidebar({
   collapsed,
   role,

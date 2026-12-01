@@ -40,10 +40,6 @@ interface ItemToAdd {
   target: ListItemTarget;
 }
 
-/**
- * Adds a generic catalog item, or a specific product when the screen is about one store's listing. Lists belong
- * to an account: a visitor is told why before signing up, and the item is added when they come back.
- */
 export function AddToList(props: AddToListProps) {
   const { user } = useAuth();
   const item = itemToAdd(props);

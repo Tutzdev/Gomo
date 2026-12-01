@@ -1,7 +1,4 @@
-/**
- * Endereço público da página de preço de um produto: o nome legível seguido do id, como em
- * /precos/coca-cola-2-l-<id>. O sitemap do backend monta o mesmo slug (seo/ProductPagePath.java).
- */
+// O sitemap do backend monta o mesmo endereço (seo/ProductPagePath.java): mude os dois juntos.
 const MAXIMUM_SLUG_LENGTH = 80;
 const TRAILING_ID = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 

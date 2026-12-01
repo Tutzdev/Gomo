@@ -7,10 +7,7 @@ import { ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/brand";
 import { sharingApi } from "@/services/gomo-api";
 
-/**
- * /app/convite#<token>: an invite to a shared list. The token comes after the #, which the browser never sends to
- * the server, and goes to the API in a request body.
- */
+// O token vem depois do #, que o navegador não manda ao servidor, e segue para a API no corpo do pedido.
 export function InvitePage() {
   const { hash } = useLocation();
   const token = decodeURIComponent(hash.replace(/^#/, "")).trim();

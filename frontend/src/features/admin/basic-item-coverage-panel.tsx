@@ -7,7 +7,6 @@ import { SelectField } from "@/components/ui/form-field";
 import { useDefaultCityId } from "@/lib/use-default-city";
 import { adminApi, catalogApi } from "@/services/gomo-api";
 
-/** Which market has a current price for each everyday item: a gap here is a collector to look at. */
 export function BasicItemCoveragePanel() {
   const [cityId, setCityId] = useState("");
   const defaultCityId = useDefaultCityId();

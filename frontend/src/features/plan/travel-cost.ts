@@ -2,18 +2,12 @@ export type TravelMode = "CAR" | "BUS" | "WALK";
 
 export interface TravelSettings {
   mode: TravelMode;
-  /** Car consumption, km per liter. */
   kmPerLiter: number;
-  /** Fuel price, R$ per liter. */
   fuelPrice: number;
-  /** One bus ride, R$. */
   busFare: number;
 }
 
-/**
- * Streets are longer than the straight line between two points. 1.3 is the usual detour factor for city
- * driving; it keeps the estimate honest without a routing service that would receive the person's location.
- */
+// Fator usual entre a linha reta e as ruas: evita mandar a localização da pessoa a um serviço de rotas.
 export const ROAD_FACTOR = 1.3;
 
 export const DEFAULT_TRAVEL_SETTINGS: TravelSettings = {
@@ -25,7 +19,6 @@ export const DEFAULT_TRAVEL_SETTINGS: TravelSettings = {
 
 const STORAGE_KEY = "gomo:travel-settings";
 
-/** Kept only in this browser, like the location: a convenience, never sent to the server. */
 export function loadTravelSettings(): TravelSettings {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<TravelSettings> | null;
@@ -45,23 +38,16 @@ export function saveTravelSettings(settings: TravelSettings) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
   } catch {
-    // Private windows and blocked storage: the settings just last until the page closes.
+    // Sem localStorage, os ajustes valem só até fechar a página.
   }
 }
 
 interface TravelEstimate {
-  /** Extra street distance of the split, round trip, compared with going to the single store and back. */
   extraKm: number;
-  /** What the extra trip costs in fuel or fares. */
   extraCost: number;
-  /** The split savings minus the extra trip. */
   netSavings: number;
 }
 
-/**
- * The real saving of a split purchase once the trip is paid: round trip from home through every stop and back,
- * against a round trip to the single store. By bus, each extra stop is one more ride.
- */
 export function estimateTravel(
   settings: TravelSettings,
   savings: number,

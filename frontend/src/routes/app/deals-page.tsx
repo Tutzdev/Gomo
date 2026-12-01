@@ -6,7 +6,6 @@ import { DealsBoard } from "@/features/deals/deals-board";
 import { useDefaultCityId } from "@/lib/use-default-city";
 import { catalogApi } from "@/services/gomo-api";
 
-/** The deals of the city inside the app, open to visitors like the search. */
 export function AppDealsPage() {
   const defaultCityId = useDefaultCityId();
   const [cityId, setCityId] = useState("");

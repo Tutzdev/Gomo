@@ -3,10 +3,6 @@ import { AppShell } from "@/components/layout/app-shell";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
 import { useAuth } from "@/features/auth/auth-context";
 
-/**
- * The app area. Visitors share it with signed-in people: searching, comparing and the markets are open, so
- * someone who arrives from a product page on Google can keep comparing without an account.
- */
 export function AppLayout() {
   const { user, loading, sessionError } = useAuth();
 
@@ -21,7 +17,6 @@ export function AppLayout() {
   return <AppShell />;
 }
 
-/** Pages that belong to an account (lists, alerts, profile): visitors sign in first and come back here. */
 export function AccountGuard() {
   const { user, sessionError, refreshUser } = useAuth();
   const { pathname, search, hash } = useLocation();

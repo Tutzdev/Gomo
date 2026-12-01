@@ -3,7 +3,6 @@ import { useAuth } from "@/features/auth/auth-context";
 import { subscriptionApi } from "@/services/gomo-api";
 import type { BillingCycle } from "@/types/api";
 
-/** What the main button of the plans page does for this visitor. */
 export type TrialAction =
   | { kind: "sign-up"; to: string }
   | { kind: "start-trial"; start: () => void; loading: boolean; error: string | null }
@@ -16,7 +15,6 @@ export function useTrialAction(billingCycle: BillingCycle): TrialAction {
   const startTrial = useMutation({
     mutationFn: () => subscriptionApi.startTrial(billingCycle),
     onSuccess: async () => {
-      // Every cached comparison was computed for the free plan.
       await refreshUser();
       await queryClient.invalidateQueries();
     },

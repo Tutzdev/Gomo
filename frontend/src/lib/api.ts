@@ -7,7 +7,6 @@ import type { ApiProblem } from "@/types/api";
  */
 const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
-/** Endereço completo de um caminho da API, para o que o navegador busca sozinho (uma foto em <img>). */
 export function apiUrl(path: string) {
   return `${API_BASE_URL}${path}`;
 }
@@ -64,7 +63,6 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   /** false nas rotas de login e cadastro: um 401 nelas é senha errada, não sessão vencida. */
   authenticated?: boolean;
-  /** Dados públicos pedidos sem a sessão, como o visitante os veria. */
   anonymous?: boolean;
 }
 

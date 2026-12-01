@@ -14,10 +14,6 @@ import { useUpsell } from "./upsell-context";
 import { usePlan } from "./use-plan";
 import { useVisitorOffer } from "./use-visitor-offer";
 
-/**
- * How the price of a generic item moved in the city: the chart for Premium, a locked preview for free.
- * `productId` (the item's representative SKU) is what an alert created from here watches.
- */
 export function PriceHistoryPanel({ itemId, productId, cityId, storeIds }: { itemId: string; productId: string; cityId: string; storeIds?: string[] }) {
   const { premium } = usePlan();
   const { user } = useAuth();
@@ -118,7 +114,6 @@ function PremiumHistory({ itemId, productId, cityId, storeIds }: { itemId: strin
   );
 }
 
-/** A decorative, blurred chart: no real prices are loaded for free accounts. */
 export function LockedPriceHistory() {
   const { showUpsell } = useUpsell();
   const { user } = useAuth();

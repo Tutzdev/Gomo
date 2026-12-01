@@ -34,7 +34,6 @@ export function ShoppingListsPage() {
   const lists = useQuery({ queryKey: ["shopping-lists", page], queryFn: () => shoppingListApi.list(page, 20) });
   const { premium } = usePlan();
   const listLimit = useLimitUpsell();
-  // The free plan keeps one list; trying to start a second one is the moment to explain Premium.
   const reachedListLimit = !premium && (lists.data?.totalElements ?? 0) >= 1;
   const openNewListForm = () => {
     if (reachedListLimit) {

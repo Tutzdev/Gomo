@@ -28,7 +28,6 @@ export function StoresPage() {
   const preferences = useQuery({
     queryKey: ["preferences"],
     queryFn: preferenceApi.get,
-    // Favorites belong to an account; visitors see the markets without the heart.
     enabled: Boolean(user),
   });
   const favoriteMutation = useMutation({
@@ -44,7 +43,6 @@ export function StoresPage() {
         : preferenceApi.addFavoriteStore(storeId),
     onSuccess: (data) => queryClient.setQueryData(["preferences"], data),
   });
-  // Markets with current prices first; the API keeps the name order inside each group.
   const filtered =
     stores.data?.content
       .filter((store) =>

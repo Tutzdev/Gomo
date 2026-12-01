@@ -2,10 +2,8 @@ export type UserRole = "USER" | "ADMIN";
 export type ShoppingType = "DAILY" | "WEEKLY" | "MONTHLY" | "CUSTOM";
 export type StockAvailability = "AVAILABLE" | "UNAVAILABLE" | "UNKNOWN";
 export type RecommendationStatus = "COMPLETE_STORE_FOUND" | "NO_COMPLETE_STORE";
-/** BETA: the open beta, while there is no charging, gives every account the whole Premium. */
 export type PremiumSource = "SUBSCRIPTION" | "TRIAL" | "ADMIN" | "BETA" | "NONE";
 export type BillingCycle = "MONTHLY" | "ANNUAL";
-/** Free-plan limits the API reports in a PLAN_LIMIT problem. */
 export type PlanLimit =
   | "SHOPPING_LISTS"
   | "LIST_ITEMS"
@@ -45,14 +43,13 @@ export interface User {
   premiumSource: PremiumSource;
   trialEndsAt: string | null;
   trialAvailable: boolean;
-  /** End of the paid period when Premium comes from a payment. */
   paidUntil: string | null;
   pictureUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
-/** How much of a comparison the plan shows. `visibleStoreLimit` null means every store. */
+/** Com `visibleStoreLimit` null, todos os mercados aparecem. */
 export interface ComparisonAccess {
   premium: boolean;
   visibleStoreLimit: number | null;
@@ -66,9 +63,7 @@ export interface SubscriptionStatus {
   trialAvailable: boolean;
   preferredBillingCycle: BillingCycle | null;
   paidUntil: string | null;
-  /** A paid subscription will charge the next cycle; false once it is cancelled. */
   renews: boolean;
-  /** Online payment is configured on the server. */
   checkoutAvailable: boolean;
   freeLimits: {
     shoppingLists: number;
@@ -79,7 +74,6 @@ export interface SubscriptionStatus {
   usage: { shoppingLists: number; activeAlerts: number };
 }
 
-/** Savings from splitting one of the person's lists between stores; fields are null when there is none. */
 export interface PremiumValue {
   listName: string | null;
   savings: number | null;
@@ -97,22 +91,15 @@ export interface CatalogItemHistory {
   verdict: PriceVerdict;
 }
 
-/**
- * The cheapest current offer read against the usual price (average of the daily lowest price over the 30 days
- * before today, the same reference as the alerts) and the lowest price of the history.
- */
 export interface PriceVerdict {
   kind: "LOWEST_IN_PERIOD" | "BELOW_AVERAGE" | "USUAL" | "ABOVE_AVERAGE" | "NOT_ENOUGH_DATA";
   currentPrice: number | null;
-  /** The usual price. */
   averagePrice: number | null;
   lowestPrice: number | null;
   lowestDay: string | null;
-  /** Negative is cheaper than the usual price. */
+  /** Negativo: mais barato que o preço de sempre. */
   differencePercent: number | null;
-  /** Days with a price behind the usual price. */
   days: number;
-  /** Calendar days from the first price of the history to today. */
   periodDays: number;
 }
 
@@ -122,12 +109,6 @@ export interface AuthResponse {
   tokenType: "Bearer" | "Cookie";
   expiresAt: string;
   user: User;
-}
-
-export interface State {
-  id: string;
-  name: string;
-  code: string;
 }
 
 export interface City {
@@ -156,7 +137,6 @@ export interface Product {
 
 export type StorePriceStatus = "CURRENT" | "OUTDATED" | "NO_PRICES";
 
-/** A supermarket brand; each Store belongs to one. */
 export interface SupermarketChain {
   id: string;
   name: string;
@@ -177,7 +157,7 @@ export interface Store {
   updatedAt: string;
   lastPriceCollectedAt: string | null;
   priceSourceNote: string | null;
-  /** Only filled by /stores and /stores/{id}; null in comparison responses. */
+  /** Só vem em /stores e /stores/{id}; nas comparações é null. */
   priceStatus?: StorePriceStatus | null;
 }
 
@@ -256,11 +236,8 @@ export interface ShoppingListSummary {
   createdAt: string;
   updatedAt: string;
   version: number;
-  /** The person owns it; otherwise someone shared it with them. */
   owned: boolean;
-  /** Who shared it, for a list shared with the person. */
   ownerName: string | null;
-  /** How many people the owner shared it with. */
   memberCount: number;
 }
 
@@ -271,18 +248,13 @@ export interface ShoppingListItem {
   quantity: number;
   catalogItemId: string | null;
   imageUrl: string | null;
-  /** In the cart, in the "No mercado" mode. */
   checkedAt: string | null;
   checkedBy: string | null;
-  /** Who put it in the cart: on a shared list, someone else may be at the market. */
   checkedByName: string | null;
-  /** Set when the item is "qualquer marca": each market gets its cheapest pack per kg of this basic item. */
   basicItem: string | null;
-  /** Set when this exact product is also an everyday item the list could compare by any brand. */
   anyBrandSuggestion: { basicItem: string; name: string } | null;
 }
 
-/** A real-world product ("Coca-Cola 2 L") grouped across every store that sells it. */
 export interface CatalogItem {
   id: string;
   name: string;
@@ -309,7 +281,6 @@ export interface CatalogItemDetail {
     originUrl: string | null;
     price: PriceQuote;
   }[];
-  /** Stores in the comparison without a current price for this item. */
   storesWithoutPrice: number;
   missingStores: MissingStore[];
   access: ComparisonAccess;
@@ -324,7 +295,6 @@ export interface MissingStore {
   lastPriceCollectedAt: string | null;
 }
 
-/** An everyday item of any brand ("pão de hambúrguer"), compared by price per kg, L or unit. */
 export interface BasicItem {
   slug: string;
   name: string;
@@ -365,7 +335,6 @@ export interface BasicItemCoverage {
 
 export interface ShoppingList extends Omit<ShoppingListSummary, "memberCount"> {
   items: ShoppingListItem[];
-  /** The people the owner shared the list with. */
   members: Array<{ userId: string; name: string; joinedAt: string }>;
 }
 
@@ -422,16 +391,13 @@ export interface ShoppingRecommendation {
   recommendation: StoreRecommendationCandidate | null;
   closestMatches: StoreRecommendationCandidate[];
   combination: ShoppingCombination;
-  /** Buying each item where it is cheapest versus everything at the best single store. */
   splitSavings: {
     storeId: string;
     storeName: string;
     comparedItems: number;
     savings: number;
   } | null;
-  /** The best split with at most two stops; a single store when a second stop saves less than R$ 5. */
   twoStoreCombination: ShoppingCombination;
-  /** What the two-store split saves against the same store as `splitSavings`. */
   twoStoreSavings: ShoppingRecommendation["splitSavings"];
 }
 
@@ -455,7 +421,6 @@ export interface ShoppingCombination {
     subtotal: number;
     items: ShoppingComparisonItem[];
   }>;
-  /** On the free plan the stores are hidden; only totals and `storeCount` remain. */
   locked: boolean;
   storeCount: number;
 }
@@ -465,7 +430,6 @@ export interface StoreProduct {
   price: PriceQuote;
 }
 
-/** TARGET_PRICE: a price the person chose. BELOW_AVERAGE: a percentage below the 30-day usual price. */
 export type PriceAlertKind = "TARGET_PRICE" | "BELOW_AVERAGE";
 
 export type CreatePriceAlertInput =
@@ -496,14 +460,12 @@ export interface AlertNotification {
   productId: string;
   productName: string;
   storeName: string;
-  /** The condition of the alert that fired: `targetPrice` or `discountPercent`, by kind. */
   alertKind: PriceAlertKind;
   targetPrice: number | null;
   discountPercent: number | null;
 }
 
 export interface WhatsAppContact {
-  /** False until the WhatsApp Business account is configured on the server. */
   available: boolean;
   phoneNumber: string | null;
   consentedAt: string | null;
@@ -559,7 +521,6 @@ export interface AdminAudit {
   occurredAt: string;
 }
 
-/** A product cheaper than usual at one store, against the usual price of the city. */
 export interface Deal {
   itemId: string;
   name: string;
@@ -572,7 +533,6 @@ export interface Deal {
   price: number;
   usualPrice: number;
   discountPercent: number;
-  /** The store's own promotion. */
   promotion: boolean;
   lowestIn90Days: boolean;
   collectedAt: string;
@@ -588,7 +548,6 @@ export interface DealsPage {
   onlyMyLists: boolean;
 }
 
-/** A list at the market the person chose, for the "No mercado" mode. */
 export interface Trip {
   listId: string;
   listName: string;
@@ -607,17 +566,15 @@ export interface TripItem {
   quantity: number;
   catalogItemId: string | null;
   imageUrl: string | null;
-  /** null when Gomo has no current price for it at this market. */
+  /** null: o Gomo não tem preço atual deste item neste mercado. */
   unitPrice: number | null;
   lineTotal: number | null;
   promotion: boolean;
   checkedAt: string | null;
   checkedBy: string | null;
-  /** Who put it in the cart, when someone else shops with the same list. */
   checkedByName: string | null;
 }
 
-/** A purchase marked as done, against the average of the city's markets at that moment. */
 export interface Purchase {
   id: string;
   listId: string | null;
@@ -626,11 +583,10 @@ export interface Purchase {
   storeName: string;
   purchasedAt: string;
   totalPaid: number;
-  /** Items with a price in at least two markets of the city: the ones the savings count. */
   comparedItems: number;
   comparedPaid: number;
   comparedCityAverage: number;
-  /** Negative when the person paid more than the average. */
+  /** Negativo: a pessoa pagou mais que a média. */
   savings: number;
   itemsWithoutPrice: number;
   items: Array<{
@@ -652,16 +608,13 @@ export interface SavingsReport {
   totalPaid: number;
   savings: number;
   comparedItems: number;
-  /** Free plan: the total shows, each purchase is Premium. */
   locked: boolean;
   details: Purchase[];
 }
 
-/** The items of a list that are a good buy today ("Hora de estocar" and "abaixo do preço de sempre"). */
 export interface ListGoodPrices {
   listId: string;
   cityId: string;
-  /** Free plan: only the counts. */
   locked: boolean;
   stockUpItems: number;
   belowAverageItems: number;
@@ -679,16 +632,13 @@ export interface ListGoodPrices {
     differencePercent: number;
     lowestPrice: number;
     periodDays: number;
-    /** Pantry item at the lowest price of the period: worth buying for the next weeks too. */
     stockUp: boolean;
   }>;
 }
 
-/** Cheaper equivalents of the items of a list, per kilogram, litre or unit. */
 export interface ListSubstitutes {
   listId: string;
   cityId: string;
-  /** Free plan: only the count. */
   locked: boolean;
   substitutes: number;
   items: Array<{
@@ -707,13 +657,11 @@ export interface ListSubstitutes {
     substitutePricePerMeasure: number;
     substituteStoreId: string;
     substituteStoreName: string;
-    /** How many packages of the substitute buy about as much as the list asks for. */
     suggestedQuantity: number;
     savingsPercent: number;
   }>;
 }
 
-/** A weekly or monthly list at its best single market today, next to about a week ago. */
 export interface RecurringList {
   listId: string;
   name: string;
@@ -722,14 +670,14 @@ export interface RecurringList {
   storeId: string | null;
   storeName: string | null;
   total: number | null;
-  /** The market has every item; otherwise `total` is what it has. */
+  /** Quando false, `total` soma só os itens que o mercado tem. */
   complete: boolean;
   pricedItems: number;
   requestedItems: number;
   previousDay: string | null;
   previousTotal: number | null;
   previousStoreName: string | null;
-  /** total − previousTotal: negative is cheaper today. null without a week to compare or when the list changed. */
+  /** total − previousTotal: negativo é mais barato hoje; null sem base de comparação ou com a lista alterada. */
   difference: number | null;
   listChanged: boolean;
 }

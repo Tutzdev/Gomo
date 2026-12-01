@@ -22,10 +22,6 @@ import type { Deal } from "@/types/api";
 const PAGE_SIZE = 24;
 const SEARCH_DELAY_MS = 300;
 
-/**
- * What is cheaper than usual in the city right now. One bar filters by word, market and aisle; the same board is
- * the public page (/ofertas) and a page of the app, where a Premium account can narrow it to their lists.
- */
 export function DealsBoard({ cityId, cityName, inApp }: { cityId: string; cityName: string | null; inApp: boolean }) {
   const { user } = useAuth();
   const { premium } = usePlan();

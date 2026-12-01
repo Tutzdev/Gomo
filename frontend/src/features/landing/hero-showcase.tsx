@@ -19,7 +19,6 @@ import { formatCurrency } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { FALLBACK_COLLECTED_ON, type HeroComparison } from "./use-hero-comparison";
 
-/* O menu lateral do dashboard, com os mesmos nomes, ícones e ordem. */
 const sidebar: { label: string; icon: LucideIcon; active?: boolean }[] = [
   { label: "Início", icon: House },
   { label: "Buscar preços", icon: Search, active: true },
@@ -30,14 +29,8 @@ const sidebar: { label: string; icon: LucideIcon; active?: boolean }[] = [
   { label: "Perfil", icon: Settings },
 ];
 
-/** Rows shown in the ranking; the panel crops the bottom anyway. */
 const VISIBLE_ROWS = 6;
 
-/*
- * O painel do Gomo desenhado em código (nítido em qualquer tela), com a mesma comparação da frase de cima.
- * O miolo é a tela de comparação do app: o produto, quanto dá para economizar e o ranking dos mercados.
- * É uma figura: o leitor de tela ouve a legenda, não cada número da tela.
- */
 export function HeroShowcase({ comparison }: { comparison: HeroComparison }) {
   const { product, offers, lowest, highest, cityName } = comparison;
   const rows = offers.slice(0, VISIBLE_ROWS);
@@ -71,7 +64,6 @@ export function HeroShowcase({ comparison }: { comparison: HeroComparison }) {
             </ul>
           </aside>
 
-          {/* A troca de produto refaz a entrada do painel, como quando o app carrega uma busca nova. */}
           <div key={product.id} className="hero-board__main">
             <div className="hero-board__toolbar">
               <span className="hero-board__search">

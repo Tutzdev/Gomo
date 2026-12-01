@@ -21,10 +21,6 @@ import { catalogApi } from "@/services/gomo-api";
 import type { CatalogItemDetail } from "@/types/api";
 import "@/features/landing/landing.css";
 
-/**
- * Página pública (sem login) com o preço atual de um produto em cada mercado da cidade, para quem chega
- * pelo Google. O sitemap do backend lista uma destas páginas por produto ativo do catálogo.
- */
 export function ProductPricePage() {
   const { slug = "" } = useParams();
   const itemId = productIdFromSlug(slug);
@@ -47,7 +43,6 @@ export function ProductPricePage() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
-    // Um nome antigo ou digitado errado no endereço leva ao endereço atual do produto.
     if (canonicalPath && pathname !== canonicalPath) navigate(canonicalPath, { replace: true });
   }, [canonicalPath, pathname, navigate]);
 
@@ -136,7 +131,6 @@ function ProductPrices({ detail, cityName }: { detail: CatalogItemDetail; cityNa
                   url={siteUrl(productPagePath(item.id, item.name))}
                 />
               ) : null}
-              {/* Searching is open without an account: the visitor can keep comparing other products. */}
               <NativeButton to="/app/produtos" variant="secondary" size="sm">
                 <Search className="size-4" aria-hidden />
                 Comparar outros produtos
@@ -276,7 +270,6 @@ function productMeta({ item, offers, access }: CatalogItemDetail, cityName: stri
       ...(item.brand ? { brand: { "@type": "Brand", name: item.brand } } : {}),
       ...(item.category ? { category: item.category } : {}),
       ...(url ? { url } : {}),
-      // Sem preço atual não há oferta para descrever.
       ...(item.lowestPrice !== null && item.highestPrice !== null
         ? {
             offers: {

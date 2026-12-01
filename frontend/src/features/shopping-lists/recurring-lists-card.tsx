@@ -5,10 +5,6 @@ import { formatCurrency } from "@/lib/brand";
 import { recurringListApi } from "@/services/gomo-api";
 import type { RecurringList } from "@/types/api";
 
-/**
- * "Sua compra do mês hoje sai R$ 412 no Bramil (R$ 18 a menos que semana passada)": the weekly and monthly lists,
- * recalculated whenever the home page opens. Hidden when the person has none.
- */
 export function RecurringListsCard({ cityId }: { cityId: string }) {
   const lists = useQuery({
     queryKey: ["recurring-lists", cityId],

@@ -6,7 +6,6 @@ import { NativeButton } from "@/components/ui/native-button";
 import { Sheet } from "@/components/ui/sheet";
 import { useAuth } from "@/features/auth/auth-context";
 
-// Searching is open without an account, so the search sits next to the landing sections.
 const navigation = [
   { label: "Buscar preços", href: "/app/produtos" },
   { label: "Ofertas", href: "/ofertas" },
@@ -29,7 +28,6 @@ export function PublicNavbar() {
           <BrandLogo />
         </Link>
 
-        {/* Cinco links e dois botões só cabem numa linha a partir de 1280 px; abaixo disso, o menu de três traços. */}
         <nav aria-label="Navegação principal" className="hidden items-center gap-1 xl:flex">
           {navigation.map((item) => (
             <a

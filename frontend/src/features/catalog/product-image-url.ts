@@ -2,18 +2,12 @@ import { useEffect, useState } from "react";
 
 import { apiUrl } from "@/lib/api";
 
-/**
- * VTEX stores (Hortifruti, Atacadão…) resize on their own CDN: `/arquivos/ids/{id}-{w}-{h}/`. The catalog shows
- * photos at 40–112 px, and the originals reach 1200 px and 200 KB, so asking for the size on screen turns a
- * search page of ~1 MB of photos into a few dozen KB. Mercafacil publishes only originals (PNGs of up to 220 KB),
- * so the Gomo API scales those and keeps the copy (ProductImageService). Other hosts already send small files.
- */
+// A VTEX redimensiona pelo endereço (/arquivos/ids/{id}-{w}-{h}/). O Mercafacil só publica a original, e a API do Gomo reduz.
 const VTEX_IMAGE = /^(https:\/\/[^/]+\.(?:vtexassets\.com|vteximg\.com\.br)\/arquivos\/ids\/)(\d+)(?:-\d+-\d+)?\//;
 
 const RESIZED_BY_THE_API = new Set(["phygital-files.mercafacil.com"]);
 
 export function productImageUrl(url: string, displayPixels: number) {
-  // Twice the CSS size keeps the photo sharp on phone screens.
   const pixels = Math.ceil(displayPixels * 2);
   if (VTEX_IMAGE.test(url)) {
     return url.replace(VTEX_IMAGE, (_, prefix: string, id: string) => `${prefix}${id}-${pixels}-${pixels}/`);
@@ -32,10 +26,6 @@ function hostOf(url: string) {
   }
 }
 
-/**
- * The photo at the size it is shown; if the resized copy fails it tries the original once, and only then the
- * caller shows its placeholder (`src` becomes null).
- */
 export function useProductImage(url: string | null | undefined, displayPixels: number) {
   const [failed, setFailed] = useState<{ url: string; original: boolean } | null>(null);
   if (!url) return { src: null, onError: () => {} };
@@ -46,12 +36,7 @@ export function useProductImage(url: string | null | undefined, displayPixels: n
   return { src, onError };
 }
 
-/**
- * True once the element comes within a short distance of the screen. The browser's own `loading="lazy"` starts
- * up to 2500 px early on a slow connection, which on a search page means every photo of the page at once; the
- * photos come from the markets' sites at up to 200 KB each and cannot be resized, so they wait until they are
- * about to be seen.
- */
+// O loading="lazy" do navegador começa até 2500 px antes e baixaria todas as fotos da busca de uma vez.
 export function useNearViewport<T extends Element>(rootMargin = "300px") {
   const [element, setElement] = useState<T | null>(null);
   const [near, setNear] = useState(false);

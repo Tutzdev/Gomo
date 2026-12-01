@@ -18,7 +18,6 @@ function useElementWidth<T extends HTMLElement>() {
   return { ref, width };
 }
 
-/** Round price steps (R$ 0,50, R$ 1, R$ 2...) inside the visible range, so the axis reads like money. */
 function niceTicks(min: number, max: number, count = 4) {
   const rawStep = (max - min) / (count - 1);
   const magnitude = 10 ** Math.floor(Math.log10(rawStep));

@@ -56,7 +56,6 @@ export function ShoppingListDetailPage() {
     queryKey: ["shopping-list", id],
     queryFn: () => shoppingListApi.get(id),
     enabled: Boolean(id),
-    // A shared list changes in other hands too.
     refetchInterval: (query) => (query.state.data && (!query.state.data.owned || query.state.data.members.length) ? 15_000 : false),
   });
   const { user } = useAuth();
