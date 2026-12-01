@@ -1,8 +1,11 @@
 import { ChevronRight, Tags } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { BasicItem } from "@/types/api";
 import { basicItemCoverage, perMeasure } from "./basic-item-format";
 import { useBasicItemSuggestions } from "./use-basic-item-suggestions";
+
+const FIRST_SUGGESTIONS = 3;
 
 /**
  * "Pão de hambúrguer" of any brand, shown above the exact products: the exact one is often sold in few markets,
@@ -25,9 +28,15 @@ export function BasicItemSuggestions({
   disabled?: boolean;
 }) {
   const suggestions = useBasicItemSuggestions(query, cityId);
-  const items = suggestions.data ?? [];
-  if (!items.length) return null;
+  const [expandedQuery, setExpandedQuery] = useState<string | null>(null);
+  const found = suggestions.data ?? [];
+  const items = expandedQuery === query ? found : found.slice(0, FIRST_SUGGESTIONS);
+  const hidden = found.length - items.length;
+
+  if (!found.length) return null;
+
   return (
+    <>
     <ul className={stacked ? "grid gap-2" : "grid gap-2 sm:grid-cols-2 lg:grid-cols-3"} aria-label="Qualquer marca">
       {items.map((item) => {
         const excluded = excludedSlugs.includes(item.slug);
@@ -65,5 +74,15 @@ export function BasicItemSuggestions({
         );
       })}
     </ul>
+    {hidden > 0 ? (
+      <button
+        type="button"
+        className="mt-2 min-h-11 px-2 text-sm font-semibold text-primary hover:underline"
+        onClick={() => setExpandedQuery(query)}
+      >
+        {hidden === 1 ? "Ver mais 1 opção" : `Ver mais ${hidden} opções`}
+      </button>
+    ) : null}
+    </>
   );
 }
