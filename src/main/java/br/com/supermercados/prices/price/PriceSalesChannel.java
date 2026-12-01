@@ -16,7 +16,8 @@ public enum PriceSalesChannel {
 
         if (reference.startsWith("atacadao:online:product:") || reference.startsWith("nagumo:product:")
                 || reference.startsWith("royal:product:") || reference.startsWith("vip:")
-                || reference.startsWith("mercafacil:") || reference.startsWith("hortifruti:product:")) {
+                || reference.startsWith("mercafacil:") || reference.startsWith("hortifruti:product:")
+                || reference.startsWith("olaclick:")) {
             return ONLINE;
         }
 
