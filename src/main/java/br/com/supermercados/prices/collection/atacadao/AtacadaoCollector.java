@@ -42,7 +42,8 @@ final class AtacadaoCollector implements SupermarketCollector {
         PublicCatalogHttp http = new PublicCatalogHttp(Duration.ofSeconds(1));
 
         JsonNode stores = mapper.readTree(http.get(URI.create(
-                "https://bff-frontend-api.cloud.carrefour.com.br/api/v1/store-info?accountName=" + definition.seller() + "&type=loja")));
+            "https://bff-frontend-api.cloud.carrefour.com.br/api/v1/store-info?accountName="
+                    + definition.seller() + "&type=loja")));
 
         if (!stores.isArray() || stores.size() != 1) {
             throw new IllegalStateException("Unidade Atacadão não confirmada");
@@ -71,22 +72,18 @@ final class AtacadaoCollector implements SupermarketCollector {
 
         if (!menu.isArray() || menu.isEmpty()) {throw new IllegalStateException("Departamentos Atacadão ausentes");}
 
-        List<Map<String, String>> facets;
-
-        if (regionId != null) {
-            facets = List.of(
-                Map.of("key", "region-id", "value", regionId),
-                Map.of("key", "channel", "value", mapper.writeValueAsString(Map.of("salesChannel", "1", "seller", definition.seller(), "regionId", regionId))),
-                Map.of("key", "locale", "value", "pt-BR"));
-        } else {
+        if (regionId == null) {
             LOGGER.info("{}: região do CEP sem o vendedor; consulta pelo vendedor", definition.name());
-
-            facets = List.of(
-                Map.of("key", "channel", "value", mapper.writeValueAsString(Map.of("salesChannel", "1", "seller", definition.seller()))),
-                Map.of("key", "locale", "value", "pt-BR"));
         }
 
         CatalogCheckpoint checkpoint = new CatalogCheckpoint(metadata().code(), clock, mapper);
+
+        AtacadaoCategoryReader categories = new AtacadaoCategoryReader(
+            definition,
+            new AtacadaoPageReader(http, mapper, WEBSITE),
+            checkpoint,
+            regionFacets(regionId));
+
         Map<String, CollectedProduct> products = new LinkedHashMap<>();
         List<String> warnings = new ArrayList<>();
         boolean complete = true;
@@ -96,8 +93,10 @@ final class AtacadaoCollector implements SupermarketCollector {
             String path = category.path("href").asString().strip();
 
             try {
-                var result = checkpoint.category("complete-pages-v3:" + path, CatalogCheckpoint.Category.class,
-                        () -> collectCategory(http, facets, category, checkpoint));
+                var result = checkpoint.category(
+                    "complete-pages-v4:" + path,
+                    CatalogCheckpoint.Category.class,
+                    () -> categories.read(category));
 
                 result.products().forEach(product -> products.putIfAbsent(product.sourceReference(), product));
                 warnings.addAll(result.warnings());
@@ -132,84 +131,20 @@ final class AtacadaoCollector implements SupermarketCollector {
         }
     }
 
-    private CatalogCheckpoint.Category collectCategory(
-        PublicCatalogHttp http,
-        List<Map<String, String>> region,
-        JsonNode category,
-        CatalogCheckpoint checkpoint) {
+    private List<Map<String, String>> regionFacets(String regionId) {
+        Map<String, String> channel = new LinkedHashMap<>();
+        channel.put("salesChannel", "1");
+        channel.put("seller", definition.seller());
 
-        String path = URI.create(category.path("href").asString().strip()).getPath();
-
-        if (!path.matches("/[a-z0-9/-]+")) {throw new IllegalStateException("Categoria inválida");}
+        if (regionId != null) {channel.put("regionId", regionId);}
 
         List<Map<String, String>> facets = new ArrayList<>();
-        String[] parts = path.substring(1).split("/");
 
-        for (int index = 0; index < parts.length; index++) {
-            facets.add(Map.of("key", "category-" + (index + 1), "value", parts[index]));
-        }
+        if (regionId != null) {facets.add(Map.of("key", "region-id", "value", regionId));}
 
-        facets.addAll(region);
-        List<CollectedProduct> products = new ArrayList<>();
-        List<String> warnings = new ArrayList<>();
-        AtacadaoProductParser parser = new AtacadaoProductParser();
-        AtacadaoPageReader reader = new AtacadaoPageReader(http, mapper, WEBSITE);
-        int total = -1;
-        int received = 0;
+        facets.add(Map.of("key", "channel", "value", mapper.writeValueAsString(channel)));
+        facets.add(Map.of("key", "locale", "value", "pt-BR"));
 
-        for (int offset = 0; offset < 1000 && (total < 0 || offset < total); offset += 20) {
-            int pageOffset = offset;
-            AtacadaoPageReader.Page result;
-
-            try {
-                result = checkpoint.category(path + ":recovered-page:" + offset, AtacadaoPageReader.Page.class,
-                        () -> reader.read(facets, pageOffset, 20));
-            } catch (RuntimeException exception) {
-                warnings.add("Categoria " + path + " interrompida na posição " + offset + ": " + exception.getMessage());
-                break;
-            }
-
-            if (offset == 0 && (result.total() > 1000 || !result.warnings().isEmpty())
-                    && !category.path("subCategories").isEmpty()) {
-                for (JsonNode child : category.path("subCategories")) {
-                    try {
-                        var subcategory = collectCategory(http, region, child, checkpoint);
-                        products.addAll(subcategory.products());
-                        warnings.addAll(subcategory.warnings());
-                        received += subcategory.found();
-                    } catch (RuntimeException exception) {
-                        warnings.add("Subcategoria " + child.path("href").asString() + ": " + exception.getMessage());
-                    }
-                }
-
-                return new CatalogCheckpoint.Category(products, received, warnings);
-            }
-
-            if (total >= 0 && result.total() >= 0 && total != result.total()) {
-                warnings.add("Total de " + path + " mudou durante a coleta; ofertas já recebidas preservadas.");
-                break;
-            }
-
-            if (result.total() >= 0) {total = result.total();}
-
-            warnings.addAll(result.warnings().stream().map(warning -> path + ": " + warning).toList());
-            received += result.edges().size();
-
-            if (offset % 400 == 0) {LOGGER.info("{}: {} página em {}, total {}", definition.name(), path, offset, total);}
-
-            for (JsonNode edge : result.edges()) {
-                try {
-                    products.add(parser.parse(edge.path("node"), definition.seller()));
-                } catch (RuntimeException exception) {
-                    warnings.add("Produto Atacadão " + edge.path("node").path("sku").asString() + ": " + exception.getMessage());
-                }
-            }
-        }
-
-        if (total > 1000) {
-            warnings.add("Categoria " + path + " excede as 50 páginas públicas e não tem subdivisão disponível.");
-        }
-
-        return new CatalogCheckpoint.Category(products, received, warnings);
+        return List.copyOf(facets);
     }
 }

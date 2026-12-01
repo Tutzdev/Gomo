@@ -36,8 +36,9 @@ final class AtacadaoPageReader {
             "selectedFacets",
             facets));
 
-        JsonNode response = mapper.readTree(http.get(website.resolve("/api/graphql?operationName=ProductsQuery&variables="
-                + URLEncoder.encode(variables, StandardCharsets.UTF_8))));
+        JsonNode response = mapper.readTree(http.get(website.resolve(
+            "/api/graphql?operationName=ProductsQuery&variables="
+                    + URLEncoder.encode(variables, StandardCharsets.UTF_8))));
 
         if (response.has("errors")) {
             String error = response.path("errors").toString();

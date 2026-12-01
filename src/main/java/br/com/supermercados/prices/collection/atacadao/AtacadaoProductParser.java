@@ -53,7 +53,8 @@ final class AtacadaoProductParser {
                 regular = regular == null ? price : regular.min(price);
             } else if (minimum > 1 && (promotion == null || price.compareTo(promotion) < 0)) {
                 promotion = price;
-                condition = "Preço por unidade ao comprar no mínimo " + minimum + " unidades. Não aplicado ao total.";
+                condition = "Preço por unidade ao comprar no mínimo " + minimum
+                        + " unidades. Não aplicado ao total.";
             }
         }
 
