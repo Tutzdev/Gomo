@@ -122,7 +122,8 @@ public class HortifrutiCollector implements SupermarketCollector {
 
         for (String path : List.of("/hortifruti-variedades", "/nossos-organicos", "/acougue-e-peixaria",
                 "/nossos-prontinhos", "/nossa-padaria", "/bebidas", "/nossa-mercearia", "/matinais",
-                "/frios-queijos-e-laticinios", "/emporio", "/congelados", "/nao-alimentar", "/suplementos-e-vitaminas")) {
+                "/frios-queijos-e-laticinios", "/emporio", "/congelados", "/nao-alimentar",
+                "/suplementos-e-vitaminas")) {
             try {
                 var document = Jsoup.parse(http.get(website.resolve(path)));
                 var script = document.selectFirst("script#__NEXT_DATA__");
@@ -191,7 +192,12 @@ public class HortifrutiCollector implements SupermarketCollector {
 
         for (int offset = 0; total < 0 || offset < total; offset += 20) {
             JsonNode result = query(http, "ClientManyProductsQuery",
-                    Map.of("first", 20, "after", String.valueOf(offset), "sort", "score_desc", "term", "", "selectedFacets", facets))
+                    Map.of(
+                        "first", 20,
+                        "after", String.valueOf(offset),
+                        "sort", "score_desc",
+                        "term", "",
+                        "selectedFacets", facets))
                     .path("search").path("products");
 
             int count = result.path("pageInfo").path("totalCount").asInt(-1);
@@ -210,7 +216,8 @@ public class HortifrutiCollector implements SupermarketCollector {
                     CollectedProduct parsed = parser.parse(product);
                     products.putIfAbsent(parsed.sourceReference(), parsed);
                 } catch (IllegalArgumentException exception) {
-                    warnings.add("Produto Hortifruti " + product.path("sku").asString() + ": " + exception.getMessage());
+                    warnings.add("Produto Hortifruti " + product.path("sku").asString()
+                            + ": " + exception.getMessage());
                 }
             }
         }
@@ -230,7 +237,8 @@ public class HortifrutiCollector implements SupermarketCollector {
     }
 
     private JsonNode queryOnce(PublicCatalogHttp http, String operation, Object variables) {
-        String path = "/api/graphql?operationName=" + operation + "&operationHash=" + HortifrutiOperations.hash(operation)
+        String path = "/api/graphql?operationName=" + operation
+                + "&operationHash=" + HortifrutiOperations.hash(operation)
                 + "&variables=" + URLEncoder.encode(mapper.writeValueAsString(variables), StandardCharsets.UTF_8);
 
         JsonNode response = mapper.readTree(http.get(website.resolve(path)));

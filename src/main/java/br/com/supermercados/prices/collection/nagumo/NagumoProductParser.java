@@ -39,7 +39,8 @@ class NagumoProductParser {
                 CollectedProduct product = parseProduct(externalProduct, catalog.categoryName(), validUntil);
 
                 if (products.putIfAbsent(product.sourceReference(), product) != null) {
-                    warnings.add("Produto Nagumo " + product.sourceReference() + " ignorado: duplicado na resposta da Nagumo");
+                    warnings.add("Produto Nagumo " + product.sourceReference()
+                            + " ignorado: duplicado na resposta da Nagumo");
                 }
             } catch (RuntimeException exception) {
                 String id = externalProduct.path("id").asString("sem identificador");
@@ -66,7 +67,9 @@ class NagumoProductParser {
             BigDecimal portionPrice = requiredPrice(product.path("price").path("quantityValue"));
 
             if (averageWeight.signum() <= 0
-                    || salesPrice.multiply(averageWeight).setScale(2, RoundingMode.HALF_UP).compareTo(portionPrice) != 0) {
+                    || salesPrice.multiply(averageWeight)
+                            .setScale(2, RoundingMode.HALF_UP)
+                            .compareTo(portionPrice) != 0) {
                 throw new IllegalArgumentException("preço por peso sem base de cálculo confirmada");
             }
 

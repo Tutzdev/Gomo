@@ -20,7 +20,8 @@ public class MercafacilConfiguration {
         return new MercafacilCollector(new MercafacilStoreDefinition("pame_santo_agostinho", "Pame",
                 "Pame Santo Agostinho", URI.create("https://www.pamesupermercados.com.br"), "loja-01",
                 "6647c2d35aa7f3f538ab875b", "26185052000173",
-                "Rua Mil e Cinquenta e Seis, 9 - Santo Agostinho - Volta Redonda/RJ"), mapper, clock, Duration.ofSeconds(1));
+                "Rua Mil e Cinquenta e Seis, 9 - Santo Agostinho - Volta Redonda/RJ"),
+                mapper, clock, Duration.ofSeconds(1));
     }
 
     @Bean

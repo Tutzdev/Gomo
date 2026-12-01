@@ -132,8 +132,12 @@ public class VipProductParser {
 
         String slug = entry.path("link").asString("");
 
-        String origin = website != null && "https".equals(website.getScheme()) && id.matches("[0-9]+") && slug.matches("[a-z0-9-]+")
-                ? website.resolve("/produto/" + id + "/" + slug).toString() : null;
+        boolean publicPage = website != null
+                && "https".equals(website.getScheme())
+                && id.matches("[0-9]+")
+                && slug.matches("[a-z0-9-]+");
+
+        String origin = publicPage ? website.resolve("/produto/" + id + "/" + slug).toString() : null;
 
         return new CollectedProduct(
             sourcePrefix + ":product:" + id,
@@ -191,7 +195,9 @@ public class VipProductParser {
         BigDecimal grams = kilograms.multiply(THOUSAND);
         List<BigDecimal> written = writtenWeights(name);
 
-        if (written.stream().anyMatch(weight -> weight.subtract(grams).abs().compareTo(grams.multiply(WEIGHT_TOLERANCE)) > 0)) {
+        BigDecimal tolerance = grams.multiply(WEIGHT_TOLERANCE);
+
+        if (written.stream().anyMatch(weight -> weight.subtract(grams).abs().compareTo(tolerance) > 0)) {
             throw new IllegalArgumentException("peso do nome diverge do peso vendido");
         }
 
@@ -247,7 +253,9 @@ public class VipProductParser {
 
     private record Weighed(String name, BigDecimal divisor) {
         BigDecimal price(BigDecimal published) {
-            return divisor.compareTo(BigDecimal.ONE) == 0 ? published : published.divide(divisor, 2, RoundingMode.HALF_UP);
+            return divisor.compareTo(BigDecimal.ONE) == 0
+                    ? published
+                    : published.divide(divisor, 2, RoundingMode.HALF_UP);
         }
     }
 

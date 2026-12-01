@@ -43,7 +43,10 @@ final class HortifrutiOperations {
         Function<URI, String> fetch) {
 
         String html = fetch.apply(website.resolve(page));
-        Pattern declaration = Pattern.compile("operationName:\"" + Pattern.quote(operation) + "\",operationHash:\"([0-9a-f]{40})\"");
+
+        Pattern declaration = Pattern.compile(
+            "operationName:\"" + Pattern.quote(operation) + "\",operationHash:\"([0-9a-f]{40})\"");
+
         Set<String> scripts = new LinkedHashSet<>();
         var matcher = SCRIPT.matcher(html);
 

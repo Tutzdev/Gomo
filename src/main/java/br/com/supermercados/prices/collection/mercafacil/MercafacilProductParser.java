@@ -36,7 +36,9 @@ final class MercafacilProductParser {
         if (promotion != null && (promotion.signum() <= 0 || promotion.compareTo(price) >= 0)) {promotion = null;}
 
         StockAvailability availability = product.path("stock").isNumber()
-                ? (product.path("stock").decimalValue().signum() > 0 ? StockAvailability.AVAILABLE : StockAvailability.UNAVAILABLE)
+                ? (product.path("stock").decimalValue().signum() > 0
+                        ? StockAvailability.AVAILABLE
+                        : StockAvailability.UNAVAILABLE)
                 : StockAvailability.UNKNOWN;
 
         String image = product.path("image").asString(null);

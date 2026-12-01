@@ -73,7 +73,8 @@ public final class MercafacilCollector implements SupermarketCollector {
                 warnings.addAll(category.warnings());
             } catch (RuntimeException exception) {
                 complete = false;
-                warnings.add("Categoria " + department.path("id").asString() + " incompleta: " + exception.getMessage());
+                warnings.add("Categoria " + department.path("id").asString()
+                        + " incompleta: " + exception.getMessage());
             }
         }
 

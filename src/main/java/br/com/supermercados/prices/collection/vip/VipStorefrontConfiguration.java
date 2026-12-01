@@ -16,7 +16,9 @@ import org.slf4j.LoggerFactory;
 public final class VipStorefrontConfiguration {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(VipStorefrontConfiguration.class);
-    private static final Pattern ENTRY_SCRIPT = Pattern.compile("(?:src|href)=\"\\.?/?((?:main|chunk|scripts)-[A-Za-z0-9]+\\.js)\"");
+
+    private static final Pattern ENTRY_SCRIPT = Pattern.compile(
+        "(?:src|href)=\"\\.?/?((?:main|chunk|scripts)-[A-Za-z0-9]+\\.js)\"");
     private static final Pattern CHUNK = Pattern.compile("chunk-[A-Za-z0-9]+\\.js");
     private static final int MAX_SCRIPTS = 400;
     private static final Map<String, String> DISCOVERED = new ConcurrentHashMap<>();
@@ -75,7 +77,8 @@ public final class VipStorefrontConfiguration {
             }
         }
 
-        throw new IllegalStateException("Configuração pública de " + host + " não encontrada em " + fetched + " scripts do site");
+        throw new IllegalStateException(
+            "Configuração pública de " + host + " não encontrada em " + fetched + " scripts do site");
     }
 
     static boolean holdsConfiguration(String script) {

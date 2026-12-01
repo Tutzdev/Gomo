@@ -94,13 +94,16 @@ public final class VipStoreCollector implements SupermarketCollector {
         }
 
         headers.put("Authorization", "Bearer " + token);
-        JsonNode store = get(http, headers, organization + "/loja/centros_distribuicoes/" + definition.distributionId()).path("data");
+
+        String storePath = organization + "/loja/centros_distribuicoes/" + definition.distributionId();
+        JsonNode store = get(http, headers, storePath).path("data");
         validateStore(store);
 
         String catalogPath = organization + "/filial/" + definition.branchId()
                 + "/centro_distribuicao/" + definition.distributionId() + "/loja";
 
-        JsonNode departments = get(http, headers, catalogPath + "/classificacoes_mercadologicas/departamentos/arvore").path("data");
+        String departmentsPath = catalogPath + "/classificacoes_mercadologicas/departamentos/arvore";
+        JsonNode departments = get(http, headers, departmentsPath).path("data");
 
         if (!departments.isArray() || departments.isEmpty()) {
             throw new IllegalStateException("Fonte sem departamentos");
@@ -138,8 +141,9 @@ public final class VipStoreCollector implements SupermarketCollector {
         CollectedStore collectedStore = new CollectedStore(definition.name(),
                 address.path("logradouro").asString() + ", " + address.path("numero").asString()
                         + " - " + address.path("bairro").asString() + " - " + definition.city().label(),
-                new BigDecimal(store.path("coordenada_geografica").path("latitude").asString()).setScale(7, RoundingMode.HALF_UP),
-                new BigDecimal(store.path("coordenada_geografica").path("longitude").asString()).setScale(7, RoundingMode.HALF_UP), true);
+                coordinate(store, "latitude"),
+                coordinate(store, "longitude"),
+                true);
 
         if (failures.isEmpty()) {checkpoint.complete();}
 
@@ -166,7 +170,8 @@ public final class VipStoreCollector implements SupermarketCollector {
 
             if (count < 0 || pages < 0 || pages > 500 || pagination.path("page").asInt(-1) != page
                     || (totalItems >= 0 && (count != totalItems || pages != totalPages))) {
-                throw new IllegalStateException("Paginação inconsistente; a coleta será repetida sem sobrescrever o histórico");
+                throw new IllegalStateException(
+                    "Paginação inconsistente; a coleta será repetida sem sobrescrever o histórico");
             }
 
             totalPages = pages;
@@ -206,6 +211,11 @@ public final class VipStoreCollector implements SupermarketCollector {
         }
 
         return response;
+    }
+
+    private static BigDecimal coordinate(JsonNode store, String axis) {
+        return new BigDecimal(store.path("coordenada_geografica").path(axis).asString())
+                .setScale(7, RoundingMode.HALF_UP);
     }
 
     void validateStore(JsonNode store) {
