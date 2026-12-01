@@ -3,23 +3,18 @@ package br.com.supermercados.prices.collection.atacadao;
 import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import org.jsoup.Jsoup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Component;
 
 import br.com.supermercados.prices.collection.CatalogCheckpoint;
 import br.com.supermercados.prices.collection.CollectedCatalog;
 import br.com.supermercados.prices.collection.CollectedProduct;
-import br.com.supermercados.prices.collection.CollectedStore;
 import br.com.supermercados.prices.collection.CollectorMetadata;
 import br.com.supermercados.prices.collection.PublicCatalogHttp;
 import br.com.supermercados.prices.collection.SupermarketCollector;
@@ -27,32 +22,19 @@ import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-@Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "app.collection.regional.enabled", havingValue = "true", matchIfMissing = true)
-public class AtacadaoCollector implements SupermarketCollector {
+final class AtacadaoCollector implements SupermarketCollector {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AtacadaoCollector.class);
     private static final URI WEBSITE = URI.create("https://www.atacadao.com.br");
-    private static final String SELLER = "atacadaobr815";
+
+    private final AtacadaoStoreDefinition definition;
     private final ObjectMapper mapper;
     private final Clock clock;
 
     @Override
     public CollectorMetadata metadata() {
-        return new CollectorMetadata(
-            "atacadao_sao_geraldo_online",
-            "Atacadão",
-            "Atacadão São Geraldo",
-            "atacadao_online",
-            "E-commerce público Atacadão — retirada São Geraldo",
-            WEBSITE.toString(),
-            Instant.parse("2026-09-20T22:33:00Z"),
-            "Atacadão",
-            "atacadao:chain",
-            AtacadaoStoreDirectory.STORE_REFERENCE,
-            UUID.fromString("5c4cb935-52e1-4bf8-8d17-902dc0837c66"),
-            AtacadaoStoreDirectory.SOURCE_CODE);
+        return definition.metadata();
     }
 
     @Override
@@ -60,27 +42,22 @@ public class AtacadaoCollector implements SupermarketCollector {
         PublicCatalogHttp http = new PublicCatalogHttp(Duration.ofSeconds(1));
 
         JsonNode stores = mapper.readTree(http.get(URI.create(
-                "https://bff-frontend-api.cloud.carrefour.com.br/api/v1/store-info?accountName=" + SELLER + "&type=loja")));
+                "https://bff-frontend-api.cloud.carrefour.com.br/api/v1/store-info?accountName=" + definition.seller() + "&type=loja")));
 
         if (!stores.isArray() || stores.size() != 1) {
             throw new IllegalStateException("Unidade Atacadão não confirmada");
         }
 
-        JsonNode store = stores.path(0);
+        requireStore(stores.path(0));
 
-        if (!SELLER.equals(store.path("accountName").asString())
-                || !"Volta Redonda".equals(store.path("city").asString()) || !"RJ".equals(store.path("uf").asString())
-                || !"27253-005".equals(store.path("postalCode").asString())
-                || !"volta-redonda-sao-geraldo".equals(store.path("slug").asString())) {
-            throw new IllegalStateException("Identidade da filial Atacadão divergente");
-        }
+        JsonNode regions = mapper.readTree(http.get(WEBSITE.resolve(
+            "/api/checkout/pub/regions?postalCode=" + definition.postalCodeDigits() + "&sc=1&country=BRA")));
 
-        JsonNode regions = mapper.readTree(http.get(WEBSITE.resolve("/api/checkout/pub/regions?postalCode=27253005&sc=1&country=BRA")));
         String regionId = null;
 
         for (JsonNode region : regions) {
             for (JsonNode seller : region.path("sellers")) {
-                if (SELLER.equals(seller.path("id").asString())) {regionId = region.path("id").asString();}
+                if (definition.seller().equals(seller.path("id").asString())) {regionId = region.path("id").asString();}
             }
         }
 
@@ -99,13 +76,13 @@ public class AtacadaoCollector implements SupermarketCollector {
         if (regionId != null) {
             facets = List.of(
                 Map.of("key", "region-id", "value", regionId),
-                Map.of("key", "channel", "value", mapper.writeValueAsString(Map.of("salesChannel", "1", "seller", SELLER, "regionId", regionId))),
+                Map.of("key", "channel", "value", mapper.writeValueAsString(Map.of("salesChannel", "1", "seller", definition.seller(), "regionId", regionId))),
                 Map.of("key", "locale", "value", "pt-BR"));
         } else {
-            LOGGER.info("Atacadão São Geraldo: região do CEP sem o vendedor; consulta pelo vendedor");
+            LOGGER.info("{}: região do CEP sem o vendedor; consulta pelo vendedor", definition.name());
 
             facets = List.of(
-                Map.of("key", "channel", "value", mapper.writeValueAsString(Map.of("salesChannel", "1", "seller", SELLER))),
+                Map.of("key", "channel", "value", mapper.writeValueAsString(Map.of("salesChannel", "1", "seller", definition.seller()))),
                 Map.of("key", "locale", "value", "pt-BR"));
         }
 
@@ -125,11 +102,11 @@ public class AtacadaoCollector implements SupermarketCollector {
                 result.products().forEach(product -> products.putIfAbsent(product.sourceReference(), product));
                 warnings.addAll(result.warnings());
                 found += result.found();
-                LOGGER.info("Atacadão São Geraldo: {} concluída, {} registros", path, result.found());
+                LOGGER.info("{}: {} concluída, {} registros", definition.name(), path, result.found());
             } catch (RuntimeException exception) {
                 complete = false;
                 warnings.add("Categoria Atacadão " + path + " incompleta: " + exception.getMessage());
-                LOGGER.warn("Atacadão {}: {}", path, exception.getMessage());
+                LOGGER.warn("{}: {}: {}", definition.name(), path, exception.getMessage());
             }
         }
 
@@ -137,9 +114,22 @@ public class AtacadaoCollector implements SupermarketCollector {
 
         if (complete) {checkpoint.complete();}
 
-        return new CollectedCatalog(new CollectedStore("Atacadão São Geraldo",
-                "Rodovia dos Metalúrgicos, 1085 - São Geraldo - Volta Redonda/RJ", null, null, true),
-                List.copyOf(products.values()), found, checkpoint.startedAt(), warnings);
+        return new CollectedCatalog(
+            definition.store(),
+            List.copyOf(products.values()),
+            found,
+            checkpoint.startedAt(),
+            warnings);
+    }
+
+    void requireStore(JsonNode store) {
+        if (!definition.seller().equals(store.path("accountName").asString())
+                || !definition.city().name().equals(store.path("city").asString())
+                || !definition.city().stateCode().equals(store.path("uf").asString())
+                || !definition.postalCode().equals(store.path("postalCode").asString())
+                || !definition.slug().equals(store.path("slug").asString())) {
+            throw new IllegalStateException("Identidade da filial Atacadão divergente");
+        }
     }
 
     private CatalogCheckpoint.Category collectCategory(
@@ -205,11 +195,11 @@ public class AtacadaoCollector implements SupermarketCollector {
             warnings.addAll(result.warnings().stream().map(warning -> path + ": " + warning).toList());
             received += result.edges().size();
 
-            if (offset % 400 == 0) {LOGGER.info("Atacadão {}: página em {}, total {}", path, offset, total);}
+            if (offset % 400 == 0) {LOGGER.info("{}: {} página em {}, total {}", definition.name(), path, offset, total);}
 
             for (JsonNode edge : result.edges()) {
                 try {
-                    products.add(parser.parse(edge.path("node"), SELLER));
+                    products.add(parser.parse(edge.path("node"), definition.seller()));
                 } catch (RuntimeException exception) {
                     warnings.add("Produto Atacadão " + edge.path("node").path("sku").asString() + ": " + exception.getMessage());
                 }

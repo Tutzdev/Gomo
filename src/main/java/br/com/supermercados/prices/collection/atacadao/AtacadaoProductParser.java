@@ -71,7 +71,7 @@ final class AtacadaoProductParser {
             name,
             null,
             product.path("brand").path("name").asString(null),
-            "Preço do canal online; retirada na unidade São Geraldo.",
+            null,
             category,
             regular,
             promotion,

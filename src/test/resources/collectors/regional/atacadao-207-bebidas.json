@@ -1,0 +1,672 @@
+{
+ "data": {
+  "search": {
+   "searchId": "ec300d601a4d480baeeb2a0e94a53fd6",
+   "products": {
+    "pageInfo": {
+     "totalCount": 856
+    },
+    "edges": [
+     {
+      "node": {
+       "id": "38435",
+       "slug": "refrigerante-coca-cola-sem-acucar-pet-com-2-5l-66455-38435",
+       "sku": "38435",
+       "measurementUnit": "un",
+       "unitMultiplier": 1,
+       "properties": [
+        {
+         "originalName": "sellerId",
+         "name": "sellerId",
+         "values": [
+          "1"
+         ]
+        }
+       ],
+       "brand": {
+        "brandName": "Coca-Cola",
+        "name": "Coca-Cola"
+       },
+       "name": "Refrigerante Coca-Cola Sem açúcar 2,5L",
+       "gtin": "66455972",
+       "isVariantOf": {
+        "productGroupID": "38435",
+        "name": "Refrigerante Coca-Cola Sem açúcar 2,5L"
+       },
+       "image": [
+        {
+         "url": "https://atacadaobr.vtexassets.com/arquivos/ids/2258574/g.jpg.jpg?v=639288083537870000",
+         "alternateName": ""
+        }
+       ],
+       "offers": {
+        "highPrice": 11.49,
+        "lowPrice": 11.49,
+        "precoExclusivoEcom": false,
+        "offers": [
+         {
+          "price": 11.49,
+          "listPrice": 11.49,
+          "quantity": 1,
+          "minQuantity": 1,
+          "unitPerBox": 6,
+          "seller": {
+           "identifier": "atacadaobr207"
+          }
+         }
+        ]
+       },
+       "breadcrumbList": {
+        "itemListElement": [
+         {
+          "item": "/bebidas/",
+          "name": "Bebidas",
+          "position": 1
+         },
+         {
+          "item": "/bebidas/refrigerantes/",
+          "name": "Refrigerantes",
+          "position": 2
+         },
+         {
+          "item": "/bebidas/refrigerantes/refrigerante-sem-acucar/",
+          "name": "Refrigerante sem açúcar",
+          "position": 3
+         },
+         {
+          "item": "/refrigerante-coca-cola-sem-acucar-pet-com-2-5l-66455-38435/p",
+          "name": "Refrigerante Coca-Cola Sem açúcar 2,5L",
+          "position": 4
+         }
+        ],
+        "numberOfItems": 3
+       },
+       "sellers": [
+        {
+         "commertialOffer": {
+          "discountHighlights": []
+         }
+        }
+       ],
+       "productClusters": [
+        {
+         "id": "149",
+         "name": "Fim de Ano"
+        },
+        {
+         "id": "179",
+         "name": "Marcas"
+        },
+        {
+         "id": "181",
+         "name": "Drinks e Bebidas"
+        },
+        {
+         "id": "217",
+         "name": "Refrigerantes"
+        },
+        {
+         "id": "235",
+         "name": "Especial Pizza"
+        },
+        {
+         "id": "245",
+         "name": "Especial Coca-Cola"
+        },
+        {
+         "id": "248",
+         "name": "Torcida Atacadão"
+        },
+        {
+         "id": "255",
+         "name": "Dia dos Pais"
+        },
+        {
+         "id": "306",
+         "name": "Boas Festas"
+        },
+        {
+         "id": "312",
+         "name": "allProducts"
+        },
+        {
+         "id": "318",
+         "name": "Estoque"
+        },
+        {
+         "id": "383",
+         "name": "Catalogo"
+        }
+       ],
+       "additionalProperty": []
+      }
+     },
+     {
+      "node": {
+       "id": "3870",
+       "slug": "refrigerante-coca-cola-pet-com-2l-12380-3870",
+       "sku": "3870",
+       "measurementUnit": "un",
+       "unitMultiplier": 1,
+       "properties": [
+        {
+         "originalName": "sellerId",
+         "name": "sellerId",
+         "values": [
+          "1"
+         ]
+        }
+       ],
+       "brand": {
+        "brandName": "Coca-Cola",
+        "name": "Coca-Cola"
+       },
+       "name": "Refrigerante Coca-Cola 2L",
+       "gtin": "12380925",
+       "isVariantOf": {
+        "productGroupID": "3870",
+        "name": "Refrigerante Coca-Cola 2L"
+       },
+       "image": [
+        {
+         "url": "https://atacadaobr.vtexassets.com/arquivos/ids/2235630/g.jpg.jpg?v=639287905170500000",
+         "alternateName": ""
+        }
+       ],
+       "offers": {
+        "highPrice": 11.49,
+        "lowPrice": 11.09,
+        "precoExclusivoEcom": false,
+        "offers": [
+         {
+          "price": 11.49,
+          "listPrice": 11.49,
+          "quantity": 1,
+          "minQuantity": 1,
+          "unitPerBox": 6,
+          "seller": {
+           "identifier": "atacadaobr207"
+          }
+         },
+         {
+          "price": 11.09,
+          "listPrice": 11.09,
+          "quantity": 1,
+          "minQuantity": 6,
+          "unitPerBox": 6,
+          "seller": {
+           "identifier": "atacadaobr207"
+          }
+         }
+        ]
+       },
+       "breadcrumbList": {
+        "itemListElement": [
+         {
+          "item": "/bebidas/",
+          "name": "Bebidas",
+          "position": 1
+         },
+         {
+          "item": "/bebidas/refrigerantes/",
+          "name": "Refrigerantes",
+          "position": 2
+         },
+         {
+          "item": "/bebidas/refrigerantes/refrigerante-cola/",
+          "name": "Refrigerante cola",
+          "position": 3
+         },
+         {
+          "item": "/refrigerante-coca-cola-pet-com-2l-12380-3870/p",
+          "name": "Refrigerante Coca-Cola 2L",
+          "position": 4
+         }
+        ],
+        "numberOfItems": 3
+       },
+       "sellers": [
+        {
+         "commertialOffer": {
+          "discountHighlights": []
+         }
+        }
+       ],
+       "productClusters": [
+        {
+         "id": "149",
+         "name": "Fim de Ano"
+        },
+        {
+         "id": "167",
+         "name": "Carnaval"
+        },
+        {
+         "id": "179",
+         "name": "Marcas"
+        },
+        {
+         "id": "181",
+         "name": "Drinks e Bebidas"
+        },
+        {
+         "id": "217",
+         "name": "Refrigerantes"
+        },
+        {
+         "id": "235",
+         "name": "Especial Pizza"
+        },
+        {
+         "id": "245",
+         "name": "Especial Coca-Cola"
+        },
+        {
+         "id": "248",
+         "name": "Torcida Atacadão"
+        },
+        {
+         "id": "255",
+         "name": "Dia dos Pais"
+        },
+        {
+         "id": "302",
+         "name": "Mais Vendidos"
+        },
+        {
+         "id": "306",
+         "name": "Boas Festas"
+        },
+        {
+         "id": "312",
+         "name": "allProducts"
+        },
+        {
+         "id": "318",
+         "name": "Estoque"
+        },
+        {
+         "id": "383",
+         "name": "Catalogo"
+        }
+       ],
+       "additionalProperty": []
+      }
+     },
+     {
+      "node": {
+       "id": "4126",
+       "slug": "agua-mineral-minalba-com-gas-6789-4126",
+       "sku": "4126",
+       "measurementUnit": "un",
+       "unitMultiplier": 1,
+       "properties": [
+        {
+         "originalName": "sellerId",
+         "name": "sellerId",
+         "values": [
+          "1"
+         ]
+        }
+       ],
+       "brand": {
+        "brandName": "Minalba",
+        "name": "Minalba"
+       },
+       "name": "Água Mineral Minalba Com gás 510ml",
+       "gtin": "6789923",
+       "isVariantOf": {
+        "productGroupID": "4126",
+        "name": "Água Mineral Minalba Com gás 510ml"
+       },
+       "image": [
+        {
+         "url": "https://atacadaobr.vtexassets.com/arquivos/ids/2231602/g.jpg.png?v=639287875449970000",
+         "alternateName": ""
+        }
+       ],
+       "offers": {
+        "highPrice": 1.69,
+        "lowPrice": 1.69,
+        "precoExclusivoEcom": false,
+        "offers": [
+         {
+          "price": 1.69,
+          "listPrice": 1.69,
+          "quantity": 1,
+          "minQuantity": 1,
+          "unitPerBox": 12,
+          "seller": {
+           "identifier": "atacadaobr207"
+          }
+         }
+        ]
+       },
+       "breadcrumbList": {
+        "itemListElement": [
+         {
+          "item": "/bebidas/",
+          "name": "Bebidas",
+          "position": 1
+         },
+         {
+          "item": "/bebidas/aguas/",
+          "name": "Águas",
+          "position": 2
+         },
+         {
+          "item": "/bebidas/aguas/agua-com-gas/",
+          "name": "Água com gás",
+          "position": 3
+         },
+         {
+          "item": "/agua-mineral-minalba-com-gas-6789-4126/p",
+          "name": "Água Mineral Minalba Com gás 510ml",
+          "position": 4
+         }
+        ],
+        "numberOfItems": 3
+       },
+       "sellers": [
+        {
+         "commertialOffer": {
+          "discountHighlights": []
+         }
+        }
+       ],
+       "productClusters": [
+        {
+         "id": "149",
+         "name": "Fim de Ano"
+        },
+        {
+         "id": "213",
+         "name": "Seleção de Águas"
+        },
+        {
+         "id": "248",
+         "name": "Torcida Atacadão"
+        },
+        {
+         "id": "312",
+         "name": "allProducts"
+        },
+        {
+         "id": "318",
+         "name": "Estoque"
+        },
+        {
+         "id": "344",
+         "name": "Black Week Bebidas"
+        },
+        {
+         "id": "383",
+         "name": "Catalogo"
+        }
+       ],
+       "additionalProperty": []
+      }
+     },
+     {
+      "node": {
+       "id": "3485",
+       "slug": "agua-mineral-crystal-com-gas-30723-3485",
+       "sku": "3485",
+       "measurementUnit": "un",
+       "unitMultiplier": 1,
+       "properties": [
+        {
+         "originalName": "sellerId",
+         "name": "sellerId",
+         "values": [
+          "1"
+         ]
+        }
+       ],
+       "brand": {
+        "brandName": "Crystal",
+        "name": "Crystal"
+       },
+       "name": "Água Mineral Crystal Com gás 500ml",
+       "gtin": "30723987",
+       "isVariantOf": {
+        "productGroupID": "3485",
+        "name": "Água Mineral Crystal Com gás 500ml"
+       },
+       "image": [
+        {
+         "url": "https://atacadaobr.vtexassets.com/arquivos/ids/2242320/g.jpg.png?v=639287950652400000",
+         "alternateName": ""
+        }
+       ],
+       "offers": {
+        "highPrice": 2.29,
+        "lowPrice": 2.19,
+        "precoExclusivoEcom": false,
+        "offers": [
+         {
+          "price": 2.29,
+          "listPrice": 2.29,
+          "quantity": 1,
+          "minQuantity": 1,
+          "unitPerBox": 12,
+          "seller": {
+           "identifier": "atacadaobr207"
+          }
+         },
+         {
+          "price": 2.19,
+          "listPrice": 2.19,
+          "quantity": 1,
+          "minQuantity": 12,
+          "unitPerBox": 12,
+          "seller": {
+           "identifier": "atacadaobr207"
+          }
+         }
+        ]
+       },
+       "breadcrumbList": {
+        "itemListElement": [
+         {
+          "item": "/bebidas/",
+          "name": "Bebidas",
+          "position": 1
+         },
+         {
+          "item": "/bebidas/aguas/",
+          "name": "Águas",
+          "position": 2
+         },
+         {
+          "item": "/bebidas/aguas/agua-com-gas/",
+          "name": "Água com gás",
+          "position": 3
+         },
+         {
+          "item": "/agua-mineral-crystal-com-gas-30723-3485/p",
+          "name": "Água Mineral Crystal Com gás 500ml",
+          "position": 4
+         }
+        ],
+        "numberOfItems": 3
+       },
+       "sellers": [
+        {
+         "commertialOffer": {
+          "discountHighlights": []
+         }
+        }
+       ],
+       "productClusters": [
+        {
+         "id": "149",
+         "name": "Fim de Ano"
+        },
+        {
+         "id": "167",
+         "name": "Carnaval"
+        },
+        {
+         "id": "179",
+         "name": "Marcas"
+        },
+        {
+         "id": "213",
+         "name": "Seleção de Águas"
+        },
+        {
+         "id": "248",
+         "name": "Torcida Atacadão"
+        },
+        {
+         "id": "312",
+         "name": "allProducts"
+        },
+        {
+         "id": "318",
+         "name": "Estoque"
+        },
+        {
+         "id": "383",
+         "name": "Catalogo"
+        }
+       ],
+       "additionalProperty": []
+      }
+     },
+     {
+      "node": {
+       "id": "2455",
+       "slug": "energetico-red-bull-energy-drink-46736-2455",
+       "sku": "2455",
+       "measurementUnit": "un",
+       "unitMultiplier": 1,
+       "properties": [
+        {
+         "originalName": "sellerId",
+         "name": "sellerId",
+         "values": [
+          "1"
+         ]
+        }
+       ],
+       "brand": {
+        "brandName": "Red Bull",
+        "name": "Red Bull"
+       },
+       "name": "Energético Red Bull Energy Drink 250ml",
+       "gtin": "46736950",
+       "isVariantOf": {
+        "productGroupID": "2455",
+        "name": "Energético Red Bull Energy Drink 250ml"
+       },
+       "image": [
+        {
+         "url": "https://atacadaobr.vtexassets.com/arquivos/ids/2246877/g.jpg.jpg?v=639287977427370000",
+         "alternateName": ""
+        }
+       ],
+       "offers": {
+        "highPrice": 9.99,
+        "lowPrice": 9.99,
+        "precoExclusivoEcom": false,
+        "offers": [
+         {
+          "price": 9.99,
+          "listPrice": 9.99,
+          "quantity": 1,
+          "minQuantity": 1,
+          "unitPerBox": 24,
+          "seller": {
+           "identifier": "atacadaobr207"
+          }
+         }
+        ]
+       },
+       "breadcrumbList": {
+        "itemListElement": [
+         {
+          "item": "/bebidas/",
+          "name": "Bebidas",
+          "position": 1
+         },
+         {
+          "item": "/bebidas/energeticos-e-isotonicos/",
+          "name": "Energéticos e isotônicos",
+          "position": 2
+         },
+         {
+          "item": "/bebidas/energeticos-e-isotonicos/energetico/",
+          "name": "Energético",
+          "position": 3
+         },
+         {
+          "item": "/energetico-red-bull-energy-drink-46736-2455/p",
+          "name": "Energético Red Bull Energy Drink 250ml",
+          "position": 4
+         }
+        ],
+        "numberOfItems": 3
+       },
+       "sellers": [
+        {
+         "commertialOffer": {
+          "discountHighlights": []
+         }
+        }
+       ],
+       "productClusters": [
+        {
+         "id": "149",
+         "name": "Fim de Ano"
+        },
+        {
+         "id": "168",
+         "name": "Energéticos e Isotônicos"
+        },
+        {
+         "id": "179",
+         "name": "Marcas"
+        },
+        {
+         "id": "181",
+         "name": "Drinks e Bebidas"
+        },
+        {
+         "id": "248",
+         "name": "Torcida Atacadão"
+        },
+        {
+         "id": "302",
+         "name": "Mais Vendidos"
+        },
+        {
+         "id": "312",
+         "name": "allProducts"
+        },
+        {
+         "id": "318",
+         "name": "Estoque"
+        },
+        {
+         "id": "334",
+         "name": "Black Week"
+        },
+        {
+         "id": "344",
+         "name": "Black Week Bebidas"
+        },
+        {
+         "id": "383",
+         "name": "Catalogo"
+        }
+       ],
+       "additionalProperty": []
+      }
+     }
+    ]
+   }
+  }
+ }
+}

@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -16,9 +17,10 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.supermercados.prices.collection.CollectionCatalogService;
+import br.com.supermercados.prices.collection.ServedCity;
+import br.com.supermercados.prices.collection.SupermarketCollector;
 import br.com.supermercados.prices.support.PostgresTestDatabase;
 
-/** A fresh database: the online collector only finds São Geraldo once the directory has registered it. */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
@@ -27,7 +29,8 @@ class AtacadaoStoreDirectoryTests {
     private static final UUID VOLTA_REDONDA = UUID.fromString("5c4cb935-52e1-4bf8-8d17-902dc0837c66");
 
     @Autowired CollectionCatalogService catalogs;
-    @Autowired AtacadaoCollector collector;
+    @Autowired @Qualifier("atacadaoVoltaRedonda") SupermarketCollector collector;
+    @Autowired @Qualifier("atacadaoResende") SupermarketCollector resende;
     @Autowired Clock clock;
     @Autowired JdbcTemplate jdbc;
 
@@ -54,5 +57,27 @@ class AtacadaoStoreDirectoryTests {
                 .containsEntry("code", "atacadao_reviewed_flyers");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM stores WHERE source_reference = 'atacadao:store:815'",
                 Integer.class)).isOne();
+    }
+
+    @Test
+    void resendeIsAnotherStoreOfTheSameChain() {
+        new AtacadaoStoreDirectory(catalogs, clock).run(null);
+
+        var saoGeraldoId = catalogs.ensureCatalog(collector.metadata(), null, clock.instant()).storeId();
+        var resendeId = catalogs.ensureCatalog(resende.metadata(), null, clock.instant()).storeId();
+        var unit = jdbc.queryForMap("SELECT name, city_id, address FROM stores WHERE id = ?", resendeId);
+
+        assertThat(resendeId).isNotEqualTo(saoGeraldoId);
+
+        assertThat(unit)
+                .containsEntry("name", "Atacadão Resende")
+                .containsEntry("city_id", ServedCity.RESENDE.id())
+                .containsEntry("address", "Av. Francisco Fortes Filho, 5 - Jardim Aliança - Resende/RJ");
+
+        assertThat(jdbc.queryForObject(
+                "SELECT count(DISTINCT supermarket_chain_id) FROM stores WHERE id IN (?, ?)",
+                Integer.class,
+                saoGeraldoId,
+                resendeId)).isOne();
     }
 }
