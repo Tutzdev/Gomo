@@ -4,11 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 
@@ -24,7 +22,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import br.com.supermercados.prices.auth.AccountCleanupService;
-import br.com.supermercados.prices.subscription.FreePlan;
 import br.com.supermercados.prices.support.PostgresTestDatabase;
 import tools.jackson.databind.ObjectMapper;
 
@@ -67,11 +64,6 @@ class AccountCleanupIntegrationTests {
         UUID expiredReset = accountToken("password_reset_tokens", verified, NOW.minus(Duration.ofHours(1)));
         UUID currentVerification = accountToken("email_verification_tokens", recentSignUp, NOW.plus(Duration.ofHours(20)));
 
-        LocalDate today = LocalDate.now(FreePlan.USAGE_ZONE);
-        usage(verified, today.minusDays(30));
-        usage(verified, today.minusDays(7));
-        usage(verified, today);
-
         AccountCleanupService.Result result = cleanup.cleanUp();
 
         assertThat(exists("app_users", abandoned)).isFalse();
@@ -85,8 +77,6 @@ class AccountCleanupIntegrationTests {
         assertThat(exists("auth_tokens", currentSession)).isTrue();
         assertThat(exists("password_reset_tokens", expiredReset)).isFalse();
         assertThat(exists("email_verification_tokens", currentVerification)).isTrue();
-        assertThat(jdbc.queryForList("SELECT usage_date FROM comparison_usage WHERE user_id = ? ORDER BY usage_date",
-                Date.class, verified)).extracting(Date::toLocalDate).containsExactly(today.minusDays(7), today);
         assertThat(result.unverifiedAccounts()).isGreaterThanOrEqualTo(1);
         assertThat(result.sessions()).isGreaterThanOrEqualTo(1);
     }
@@ -131,11 +121,6 @@ class AccountCleanupIntegrationTests {
         jdbc.update("INSERT INTO " + table + " (id, user_id, token_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
                 id, userId, hash(), ts(expiresAt.minus(Duration.ofHours(2))), ts(expiresAt));
         return id;
-    }
-
-    private void usage(UUID userId, LocalDate day) {
-        jdbc.update("INSERT INTO comparison_usage (user_id, usage_date, subject_id, created_at) VALUES (?, ?, ?, ?)",
-                userId, Date.valueOf(day), UUID.randomUUID(), ts(NOW));
     }
 
     private boolean exists(String table, UUID id) {

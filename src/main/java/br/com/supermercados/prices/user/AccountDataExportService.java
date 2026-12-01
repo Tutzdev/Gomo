@@ -73,11 +73,6 @@ public class AccountDataExportService {
             WHERE m.user_id = ? ORDER BY m.joined_at
             """;
 
-    private static final String COMPARISONS_PER_DAY = """
-            SELECT usage_date AS "dia", count(*) AS "comparacoes"
-            FROM comparison_usage WHERE user_id = ? GROUP BY usage_date ORDER BY usage_date
-            """;
-
     private static final String SUBSCRIPTIONS = """
             SELECT billing_cycle AS "ciclo", status AS "situacao", created_at AS "criadaEm",
                 cancelled_at AS "canceladaEm"
@@ -121,7 +116,6 @@ public class AccountDataExportService {
         export.put("avisosNoWhatsApp", rows(WHATSAPP_DELIVERIES, userId));
         export.put("listasCompartilhadasComigo", rows(LISTS_SHARED_WITH_ME, userId));
         export.put("compras", purchases(userId));
-        export.put("comparacoesPorDia", rows(COMPARISONS_PER_DAY, userId));
         export.put("assinaturas", rows(SUBSCRIPTIONS, userId));
         export.put("pagamentosIniciados", rows(CHECKOUTS, userId));
         export.put("sessoesAbertas", rows(OPEN_SESSIONS, userId, Timestamp.from(clock.instant())));

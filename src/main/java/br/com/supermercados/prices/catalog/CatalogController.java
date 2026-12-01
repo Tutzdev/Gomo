@@ -15,7 +15,6 @@ import br.com.supermercados.prices.auth.AuthenticatedUser;
 import br.com.supermercados.prices.common.PageRequests;
 import br.com.supermercados.prices.common.PageResponse;
 import br.com.supermercados.prices.subscription.ComparisonAccess;
-import br.com.supermercados.prices.subscription.ComparisonUsageService;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -24,7 +23,6 @@ public class CatalogController {
 
     private final CatalogService catalog;
     private final CatalogBuilder builder;
-    private final ComparisonUsageService usage;
 
     @GetMapping("/api/v1/catalog/items")
     public PageResponse<CatalogItemResponse> search(
@@ -48,9 +46,7 @@ public class CatalogController {
         @RequestParam(required = false) UUID cityId,
         @RequestParam(required = false) List<UUID> storeIds) {
 
-        ComparisonAccess access = cityId == null ? usage.currentAccess(user) : usage.startComparison(user, id);
-
-        return catalog.find(id, cityId, storeIds, access);
+        return catalog.find(id, cityId, storeIds, ComparisonAccess.of(user));
     }
 
     @GetMapping("/api/v1/catalog/items/{id}/history")

@@ -7,7 +7,7 @@ type PlanItem = { icon: LucideIcon; text: string };
 
 const freeItems: PlanItem[] = [
   { icon: Store, text: "Os 3 mercados mais baratos de cada produto" },
-  { icon: Search, text: "5 comparações completas por dia" },
+  { icon: Search, text: "Comparações sem limite diário" },
   { icon: ListChecks, text: "1 lista com até 10 produtos" },
   { icon: Bell, text: "2 alertas de preço" },
   { icon: Tag, text: "Ofertas da semana em cada mercado" },
@@ -15,7 +15,7 @@ const freeItems: PlanItem[] = [
 ];
 
 const premiumItems: PlanItem[] = [
-  { icon: Store, text: "Todos os mercados da cidade, sem limite diário" },
+  { icon: Store, text: "Todos os mercados da cidade em cada comparação" },
   { icon: Users, text: "Listas ilimitadas, compartilhadas com a casa" },
   { icon: Route, text: "Compra em até 2 mercados, com rota e quanto sobra depois da gasolina" },
   { icon: History, text: "Histórico de 90 dias que diz se o preço de hoje está bom ou caro" },

@@ -7,7 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { StatusBadge } from "@/components/page/page-elements";
 import { formatCurrency, formatUpdatedAt } from "@/lib/brand";
 import { cn } from "@/lib/cn";
-import { DailyComparisonsMeter, DailyLimitNotice, LockedStores } from "@/features/plan/plan-locks";
+import { LockedStores } from "@/features/plan/plan-locks";
 import { PriceHistoryPanel } from "@/features/plan/price-history-panel";
 import { basicItemApi, catalogApi } from "@/services/gomo-api";
 import type { CatalogItemDetail } from "@/types/api";
@@ -80,9 +80,6 @@ function ComparisonResult({ detail, cityName }: { detail: CatalogItemDetail; cit
           <p className="mt-1 text-sm text-muted">
             {pricedStoresLabel(pricedStores, cityName)}
           </p>
-          <div className="mt-2">
-            <DailyComparisonsMeter access={access} />
-          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           <AddToList catalogItem={item} />
@@ -95,7 +92,6 @@ function ComparisonResult({ detail, cityName }: { detail: CatalogItemDetail; cit
         </div>
       </header>
 
-      <DailyLimitNotice access={access} />
       {!offers.length ? (
         <div className="p-5">
           <EmptyState

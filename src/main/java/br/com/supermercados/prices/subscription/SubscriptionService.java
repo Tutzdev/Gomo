@@ -26,7 +26,6 @@ public class SubscriptionService {
     private final UserRepository users;
     private final ShoppingListService shoppingLists;
     private final PriceAlertService alerts;
-    private final ComparisonUsageService comparisonUsage;
     private final ShoppingComparisonService comparisons;
     private final PaidSubscriptionService paidSubscriptions;
     private final PremiumAccess premiumAccess;
@@ -36,7 +35,6 @@ public class SubscriptionService {
         UserRepository users,
         ShoppingListService shoppingLists,
         PriceAlertService alerts,
-        ComparisonUsageService comparisonUsage,
         ShoppingComparisonService comparisons,
         PaidSubscriptionService paidSubscriptions,
         PremiumAccess premiumAccess,
@@ -45,7 +43,6 @@ public class SubscriptionService {
         this.users = users;
         this.shoppingLists = shoppingLists;
         this.alerts = alerts;
-        this.comparisonUsage = comparisonUsage;
         this.comparisons = comparisons;
         this.paidSubscriptions = paidSubscriptions;
         this.premiumAccess = premiumAccess;
@@ -125,8 +122,7 @@ public class SubscriptionService {
 
         var usage = new SubscriptionStatusResponse.Usage(
             shoppingLists.countOwnedLists(user.getId()),
-            alerts.countActive(user.getId()),
-            comparisonUsage.countToday(user.getId()));
+            alerts.countActive(user.getId()));
 
         return new SubscriptionStatusResponse(
             source != PremiumSource.NONE,

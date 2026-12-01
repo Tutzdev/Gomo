@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
 import { analyticsSettings } from "@/lib/observability";
 
-const UPDATED_AT = "24 de outubro de 2026";
+const UPDATED_AT = "1º de dezembro de 2026";
 /** Quem responde pelo Gomo e o canal para pedidos sobre dados pessoais, definidos no build (frontend/.env). */
 const RESPONSIBLE = import.meta.env.VITE_LEGAL_RESPONSIBLE?.trim();
 const CONTACT_EMAIL = import.meta.env.VITE_LEGAL_CONTACT_EMAIL?.trim();
@@ -25,7 +25,7 @@ export function PrivacyPage() {
       <ul>
         <li><strong>Conta:</strong> nome, e-mail e a confirmação do e-mail. A senha é guardada apenas como hash (BCrypt): ninguém, nem a equipe do Gomo, consegue lê-la.</li>
         <li><strong>O que você cria no app:</strong> listas de compras, alertas de preço e as notificações deles, cidade preferida e mercados favoritos.</li>
-        <li><strong>Plano:</strong> se a conta é grátis ou Premium, as datas do teste grátis e quantas comparações completas você fez no dia (para o limite do plano grátis).</li>
+        <li><strong>Plano:</strong> se a conta é grátis ou Premium e as datas do teste grátis.</li>
         <li><strong>Sessão:</strong> um código de acesso guardado num cookie do Gomo, que só o nosso servidor lê (o cookie é HttpOnly e não serve para rastrear você). Do nosso lado ele fica só como hash e vale por 12 horas; sair da conta apaga o cookie.</li>
         <li><strong>Segurança:</strong> o endereço IP de quem tenta entrar ou criar conta é usado, apenas na memória do servidor e por no máximo uma hora, para limitar tentativas repetidas. O servidor também mantém registros técnicos de acesso por um período curto, para investigar falhas e abusos.</li>
       </ul>

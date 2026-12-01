@@ -11,12 +11,12 @@ class ComparisonAccessTest {
 
     @Test
     void freePlanSeesTheThreeCheapestStores() {
-        assertThat(ComparisonAccess.freeAccess(1).visibleOf(STORES_CHEAPEST_FIRST)).containsExactly("A", "B", "C");
+        assertThat(ComparisonAccess.freeAccess().visibleOf(STORES_CHEAPEST_FIRST)).containsExactly("A", "B", "C");
     }
 
     @Test
-    void afterTheDailyLimitOnlyTheCheapestStoreRemains() {
-        assertThat(ComparisonAccess.dailyLimitReachedAccess(5).visibleOf(STORES_CHEAPEST_FIRST)).containsExactly("A");
+    void visitorSeesTheSameStoresAsTheFreePlan() {
+        assertThat(ComparisonAccess.of(null)).isEqualTo(ComparisonAccess.freeAccess());
     }
 
     @Test

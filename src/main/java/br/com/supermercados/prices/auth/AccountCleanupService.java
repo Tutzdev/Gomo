@@ -1,12 +1,9 @@
 package br.com.supermercados.prices.auth;
 
-import br.com.supermercados.prices.subscription.FreePlan;
-import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -32,24 +29,21 @@ public class AccountCleanupService {
     private final AccountDeletionService deletion;
     private final Clock clock;
     private final Duration unverifiedAccountRetention;
-    private final Duration comparisonUsageRetention;
 
     public AccountCleanupService(
         JdbcTemplate jdbc,
         AccountDeletionService deletion,
         Clock clock,
-        @Value("${app.cleanup.unverified-account-retention:P30D}") Duration unverifiedAccountRetention,
-        @Value("${app.cleanup.comparison-usage-retention:P7D}") Duration comparisonUsageRetention) {
+        @Value("${app.cleanup.unverified-account-retention:P30D}") Duration unverifiedAccountRetention) {
 
-        if (isShorterThanMinimum(unverifiedAccountRetention) || isShorterThanMinimum(comparisonUsageRetention)) {
-            throw new IllegalArgumentException("app.cleanup retentions must be at least one day");
+        if (unverifiedAccountRetention.compareTo(MINIMUM_RETENTION) < 0) {
+            throw new IllegalArgumentException("app.cleanup retention must be at least one day");
         }
 
         this.jdbc = jdbc;
         this.deletion = deletion;
         this.clock = clock;
         this.unverifiedAccountRetention = unverifiedAccountRetention;
-        this.comparisonUsageRetention = comparisonUsageRetention;
     }
 
     @Scheduled(cron = "${app.cleanup.cron:0 30 4 * * *}", zone = "${app.collection.zone:America/Sao_Paulo}")
@@ -58,11 +52,10 @@ public class AccountCleanupService {
             Result result = cleanUp();
 
             log.info(
-                "Account cleanup: {} sessions, {} account tokens, {} unverified accounts, {} usage rows removed",
+                "Account cleanup: {} sessions, {} account tokens, {} unverified accounts removed",
                 result.sessions(),
                 result.accountTokens(),
-                result.unverifiedAccounts(),
-                result.comparisonUsage());
+                result.unverifiedAccounts());
         } catch (RuntimeException exception) {
             log.error("Account cleanup failed", exception);
         }
@@ -74,8 +67,7 @@ public class AccountCleanupService {
         return new Result(
             deleteExpiredSessions(now),
             deleteExpiredAccountTokens(now),
-            deleteAbandonedAccounts(now),
-            deleteOldComparisonUsage(now));
+            deleteAbandonedAccounts(now));
     }
 
     private int deleteExpiredSessions(Instant now) {
@@ -109,20 +101,8 @@ public class AccountCleanupService {
         return deleted;
     }
 
-    private int deleteOldComparisonUsage(Instant now) {
-        LocalDate today = LocalDate.ofInstant(now, FreePlan.USAGE_ZONE);
-        LocalDate oldestKept = today.minusDays(comparisonUsageRetention.toDays());
-
-        return jdbc.update("DELETE FROM comparison_usage WHERE usage_date < ?", Date.valueOf(oldestKept));
-    }
-
-    private static boolean isShorterThanMinimum(Duration retention) {
-        return retention.compareTo(MINIMUM_RETENTION) < 0;
-    }
-
     public record Result(
             int sessions,
             int accountTokens,
-            int unverifiedAccounts,
-            int comparisonUsage) {}
+            int unverifiedAccounts) {}
 }

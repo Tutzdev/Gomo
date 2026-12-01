@@ -1,4 +1,4 @@
-import { BellRing, CalendarRange, LineChart, ListPlus, Lock, PackagePlus, PiggyBank, Replace, Route, Store, Tag, TrendingDown, Users, type LucideIcon } from "lucide-react";
+import { BellRing, LineChart, ListPlus, Lock, PackagePlus, PiggyBank, Replace, Route, Store, Tag, TrendingDown, Users, type LucideIcon } from "lucide-react";
 import { formatCurrency } from "@/lib/brand";
 
 /** The moment that led to the upgrade message. Each one gets copy about what the person just tried to do. */
@@ -14,8 +14,7 @@ export type UpsellTrigger =
   | "SHARED_LISTS"
   | "PRICE_HISTORY"
   | "LOCKED_STORES"
-  | "SPLIT_PURCHASE"
-  | "DAILY_COMPARISONS";
+  | "SPLIT_PURCHASE";
 
 export interface UpsellContext {
   lockedStores?: number;
@@ -122,7 +121,7 @@ export function upsellCopy(trigger: UpsellTrigger, context: UpsellContext = {}):
         title: count === 1 ? "Mais 1 mercado tem preço pra este produto" : `Mais ${count} mercados têm preço pra este produto`,
         description:
           "Você já está vendo os 3 mais baratos. No Premium aparecem todos os mercados da cidade, inclusive aquele que fica no seu caminho.",
-        unlocks: ["Todos os mercados da cidade", "Comparações ilimitadas por dia", "Histórico de preços de 90 dias"],
+        unlocks: ["Todos os mercados da cidade", "Compra dividida em até 2 mercados", "Histórico de preços de 90 dias"],
       };
     }
     case "SPLIT_PURCHASE":
@@ -134,14 +133,6 @@ export function upsellCopy(trigger: UpsellTrigger, context: UpsellContext = {}):
             : "Descubra onde comprar cada item",
         description: `O Premium mostra o que comprar em cada um dos ${context.storeCount ?? 2} mercados e monta a rota até eles a partir de onde você está.`,
         unlocks: ["O que comprar em cada mercado, em 2 ou em todos", "Rota e quanto sobra depois da gasolina ou do ônibus", "Todos os mercados da cidade"],
-      };
-    case "DAILY_COMPARISONS":
-      return {
-        icon: CalendarRange,
-        title: "Você usou as 5 comparações de hoje",
-        description:
-          "Até amanhã mostramos só o mercado mais barato de cada produto novo. Os que você já comparou hoje continuam completos. No Premium não há limite diário.",
-        unlocks: ["Comparações ilimitadas", "Todos os mercados da cidade", "Histórico de preços de 90 dias"],
       };
     default:
       return { icon: Lock, title: "Recurso do Premium", description: "", unlocks: [] };

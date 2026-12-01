@@ -18,7 +18,6 @@ public record SubscriptionStatusResponse(
             int shoppingLists,
             int listItems,
             int activeAlerts,
-            int dailyComparisons,
             int visibleStores) {
 
         static FreeLimits current() {
@@ -26,10 +25,9 @@ public record SubscriptionStatusResponse(
                 FreePlan.MAX_SHOPPING_LISTS,
                 FreePlan.MAX_LIST_ITEMS,
                 FreePlan.MAX_ACTIVE_ALERTS,
-                FreePlan.DAILY_COMPARISONS,
                 FreePlan.VISIBLE_STORES);
         }
     }
 
-    public record Usage(long shoppingLists, long activeAlerts, int comparisonsToday) {}
+    public record Usage(long shoppingLists, long activeAlerts) {}
 }

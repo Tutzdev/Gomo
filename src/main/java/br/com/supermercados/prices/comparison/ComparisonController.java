@@ -13,25 +13,22 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.supermercados.prices.auth.AuthenticatedUser;
 import br.com.supermercados.prices.common.PageRequests;
-import br.com.supermercados.prices.subscription.ComparisonUsageService;
+import br.com.supermercados.prices.subscription.ComparisonAccess;
 
 @RestController
 @RequestMapping("/api/v1/comparisons")
 public class ComparisonController {
 
     private final ShoppingComparisonService comparisons;
-    private final ComparisonUsageService usage;
     private final ListGoodPricesService goodPrices;
     private final ListSubstitutesService substitutes;
 
     public ComparisonController(
         ShoppingComparisonService comparisons,
-        ComparisonUsageService usage,
         ListGoodPricesService goodPrices,
         ListSubstitutesService substitutes) {
 
         this.comparisons = comparisons;
-        this.usage = usage;
         this.goodPrices = goodPrices;
         this.substitutes = substitutes;
     }
@@ -50,7 +47,7 @@ public class ComparisonController {
             cityId,
             PageRequests.create(page, size, Sort.by("name", "id")),
             storeIds,
-            usage.startComparison(user, productId));
+            ComparisonAccess.of(user));
     }
 
     @GetMapping("/shopping-lists/{id}")

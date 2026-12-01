@@ -9,9 +9,9 @@ const rows: Array<{ feature: string; free: Cell; premium: Cell }> = [
     premium: { available: true, text: "Todos os mercados da cidade" },
   },
   {
-    feature: "Comparações completas por dia",
-    free: { available: true, text: "5" },
-    premium: { available: true, text: "Ilimitadas" },
+    feature: "Comparações por dia",
+    free: { available: true, text: "Sem limite" },
+    premium: { available: true, text: "Sem limite" },
   },
   {
     feature: "Listas de compras",

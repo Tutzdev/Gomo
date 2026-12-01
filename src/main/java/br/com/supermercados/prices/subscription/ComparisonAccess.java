@@ -1,57 +1,27 @@
 package br.com.supermercados.prices.subscription;
 
+import br.com.supermercados.prices.auth.AuthenticatedUser;
 import java.util.List;
 
 public record ComparisonAccess(
         boolean premium,
         Integer visibleStoreLimit,
-        int lockedStores,
-        Integer dailyComparisonsUsed,
-        Integer dailyComparisonsLimit,
-        boolean dailyLimitReached) {
+        int lockedStores) {
 
     public static ComparisonAccess premiumAccess() {
-        return new ComparisonAccess(
-            true,
-            null,
-            0,
-            null,
-            null,
-            false);
+        return new ComparisonAccess(true, null, 0);
     }
 
-    public static ComparisonAccess uncountedFreeAccess() {
-        return new ComparisonAccess(
-            false,
-            FreePlan.VISIBLE_STORES,
-            0,
-            null,
-            null,
-            false);
+    public static ComparisonAccess freeAccess() {
+        return new ComparisonAccess(false, FreePlan.VISIBLE_STORES, 0);
     }
 
     public static ComparisonAccess forPlan(boolean premium) {
-        return premium ? premiumAccess() : uncountedFreeAccess();
+        return premium ? premiumAccess() : freeAccess();
     }
 
-    public static ComparisonAccess freeAccess(int comparisonsUsed) {
-        return new ComparisonAccess(
-            false,
-            FreePlan.VISIBLE_STORES,
-            0,
-            comparisonsUsed,
-            FreePlan.DAILY_COMPARISONS,
-            false);
-    }
-
-    public static ComparisonAccess dailyLimitReachedAccess(int comparisonsUsed) {
-        return new ComparisonAccess(
-            false,
-            FreePlan.VISIBLE_STORES_AFTER_DAILY_LIMIT,
-            0,
-            comparisonsUsed,
-            FreePlan.DAILY_COMPARISONS,
-            true);
+    public static ComparisonAccess of(AuthenticatedUser user) {
+        return forPlan(AuthenticatedUser.hasPremium(user));
     }
 
     public <T> List<T> visibleOf(List<T> rankedStores) {
@@ -61,12 +31,6 @@ public record ComparisonAccess(
     }
 
     public ComparisonAccess withLockedStores(int lockedStores) {
-        return new ComparisonAccess(
-            premium,
-            visibleStoreLimit,
-            lockedStores,
-            dailyComparisonsUsed,
-            dailyComparisonsLimit,
-            dailyLimitReached);
+        return new ComparisonAccess(premium, visibleStoreLimit, lockedStores);
     }
 }

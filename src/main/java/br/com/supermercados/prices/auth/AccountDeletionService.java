@@ -32,7 +32,6 @@ public class AccountDeletionService {
         "DELETE FROM price_alerts WHERE user_id = ?",
         "DELETE FROM favorite_stores WHERE user_id = ?",
         "DELETE FROM user_preferences WHERE user_id = ?",
-        "DELETE FROM comparison_usage WHERE user_id = ?",
         "DELETE FROM billing_checkouts WHERE user_id = ?",
         "DELETE FROM billing_subscriptions WHERE user_id = ?",
         "DELETE FROM email_verification_tokens WHERE user_id = ?",

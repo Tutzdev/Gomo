@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { StatusBadge } from "@/components/page/page-elements";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { AddToList } from "@/features/catalog/add-to-list";
-import { DailyComparisonsMeter, DailyLimitNotice, LockedStores } from "@/features/plan/plan-locks";
+import { LockedStores } from "@/features/plan/plan-locks";
 import { formatCurrency } from "@/lib/brand";
 import { measureName } from "@/features/catalog/unit-price";
 import { cn } from "@/lib/cn";
@@ -65,14 +65,10 @@ function ComparisonResult({ comparison, cityName }: { comparison: Comparison; ci
               : "Nenhum mercado com preço atual agora."}{" "}
             Em cada mercado mostramos a marca mais barata no preço do {measureName(item.measure)}, em embalagem perto de {item.typicalPackage}.
           </p>
-          <div className="mt-2">
-            <DailyComparisonsMeter access={access} />
-          </div>
         </div>
         <AddToList basicItem={item} />
       </header>
 
-      <DailyLimitNotice access={access} />
       {cheapest !== null && priciest !== null && priciest > cheapest ? (
         <p className="border-b border-border bg-success-soft px-4 py-3 text-sm sm:px-5">
           Do mais barato ao mais caro, a diferença é de{" "}

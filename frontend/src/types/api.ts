@@ -57,9 +57,6 @@ export interface ComparisonAccess {
   premium: boolean;
   visibleStoreLimit: number | null;
   lockedStores: number;
-  dailyComparisonsUsed: number | null;
-  dailyComparisonsLimit: number | null;
-  dailyLimitReached: boolean;
 }
 
 export interface SubscriptionStatus {
@@ -77,10 +74,9 @@ export interface SubscriptionStatus {
     shoppingLists: number;
     listItems: number;
     activeAlerts: number;
-    dailyComparisons: number;
     visibleStores: number;
   };
-  usage: { shoppingLists: number; activeAlerts: number; comparisonsToday: number };
+  usage: { shoppingLists: number; activeAlerts: number };
 }
 
 /** Savings from splitting one of the person's lists between stores; fields are null when there is none. */

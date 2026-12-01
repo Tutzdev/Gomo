@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.supermercados.prices.auth.AuthenticatedUser;
-import br.com.supermercados.prices.subscription.ComparisonUsageService;
+import br.com.supermercados.prices.subscription.ComparisonAccess;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -21,7 +21,6 @@ public class BasicItemController {
 
     private final BasicItemService basicItems;
     private final BasicItemLinker linker;
-    private final ComparisonUsageService usage;
 
     @GetMapping("/api/v1/basic-items")
     public List<BasicItemResponse> search(
@@ -40,7 +39,7 @@ public class BasicItemController {
 
         BasicItem item = BasicItemService.require(slug);
 
-        return basicItems.compare(item.slug(), cityId, storeIds, usage.startComparison(user, item.id()));
+        return basicItems.compare(item.slug(), cityId, storeIds, ComparisonAccess.of(user));
     }
 
     @GetMapping("/api/v1/basic-items/of-catalog-item/{catalogItemId}")

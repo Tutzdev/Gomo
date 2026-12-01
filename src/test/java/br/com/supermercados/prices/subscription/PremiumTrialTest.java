@@ -30,7 +30,6 @@ class PremiumTrialTest {
     @Mock private UserRepository users;
     @Mock private ShoppingListService shoppingLists;
     @Mock private PriceAlertService alerts;
-    @Mock private ComparisonUsageService comparisonUsage;
     @Mock private PaidSubscriptionService paidSubscriptions;
     @Mock private ShoppingComparisonService comparisons;
 
@@ -40,7 +39,7 @@ class PremiumTrialTest {
     @BeforeEach
     void setUp() {
         user = new User("Conta grátis", "gratis@example.test", "not-used-by-test", NOW.minusSeconds(60));
-        subscriptions = new SubscriptionService(users, shoppingLists, alerts, comparisonUsage, comparisons, paidSubscriptions,
+        subscriptions = new SubscriptionService(users, shoppingLists, alerts, comparisons, paidSubscriptions,
                 new PremiumAccess(false), Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
@@ -88,7 +87,7 @@ class PremiumTrialTest {
     @Test
     void openBetaGivesPremiumToFreeAccountsWithoutOfferingTheTrial() {
         PremiumAccess beta = new PremiumAccess(true);
-        subscriptions = new SubscriptionService(users, shoppingLists, alerts, comparisonUsage, comparisons, paidSubscriptions,
+        subscriptions = new SubscriptionService(users, shoppingLists, alerts, comparisons, paidSubscriptions,
                 beta, Clock.fixed(NOW, ZoneOffset.UTC));
         when(users.findById(user.getId())).thenReturn(Optional.of(user));
 

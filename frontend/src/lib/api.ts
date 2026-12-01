@@ -64,10 +64,7 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   /** false nas rotas de login e cadastro: um 401 nelas é senha errada, não sessão vencida. */
   authenticated?: boolean;
-  /**
-   * Dados públicos pedidos sem a sessão, como o visitante os veria. A página pública de um produto, por
-   * exemplo, não gasta as comparações do dia de quem está logado.
-   */
+  /** Dados públicos pedidos sem a sessão, como o visitante os veria. */
   anonymous?: boolean;
 }
 

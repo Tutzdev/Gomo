@@ -185,7 +185,7 @@ public class PaidSubscriptionService {
         Instant now) {
 
         Instant base = paidAt == null || paidAt.isAfter(now) ? now : paidAt;
-        ZonedDateTime start = base.atZone(FreePlan.USAGE_ZONE);
+        ZonedDateTime start = base.atZone(FreePlan.BILLING_ZONE);
 
         Instant until = (cycle == BillingCycle.ANNUAL ? start.plusYears(1) : start.plusMonths(1)).toInstant()
                 .plus(RENEWAL_GRACE);
