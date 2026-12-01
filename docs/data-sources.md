@@ -12,7 +12,7 @@ Um mercado só entra no Gomo com **loja online**: e-commerce ou site com catálo
 
 Continuam fora: agregador de delivery (iFood, Rappi), que bloqueia coleta e cobra mais que a prateleira ([teste de 25/11/2026](#ifood-em-volta-redonda-25112026)), e API paga.
 
-## Situação das fontes em 16/10/2026
+## Situação das fontes
 
 | Unidade | Fonte | Situação |
 | --- | --- | --- |
@@ -20,7 +20,8 @@ Continuam fora: agregador de delivery (iFood, Rappi), que bloqueia coleta e cobr
 | Bramil, Pérola, Royal, Spani | VipCommerce | Coletados, inclusive itens vendidos por peso. O script de configuração é descoberto sozinho quando o site muda. |
 | Pame, Ville | Mercafácil | Coletados. Não publicam EAN; o tamanho extra da Mercafácil às vezes contradiz a descrição, e esses itens ficam de fora. |
 | Hortifruti Aterrado | Site Hortifruti | Coletado. |
-| Atacadão São Geraldo | E-commerce Atacadão (VTEX) | Coletado. O campo `gtin` traz código interno, não EAN. A unidade é registrada na subida por `AtacadaoStoreDirectory`. |
+| Atacadão São Geraldo e Resende | E-commerce Atacadão (VTEX) | Coletados. O campo `gtin` traz código interno, não EAN. As unidades são registradas na subida por `AtacadaoStoreDirectory`. |
+| Açougue Rezende Vista Alegre (Barra Mansa) | Site próprio (OlaClick) | Coletado desde 01/12/2026. Carnes e mercearia, cerca de 450 itens. Ver [a pesquisa de 01/12/2026](#mercados-pesquisados-em-01122026). |
 
 ### Mercados retirados em 10/2026
 
@@ -66,16 +67,44 @@ Mesma regra de entrada. A cidade já estava no banco desde a `V3`. Nas redes Vip
 | Pérola Ano Bom, Av. Presidente Kennedy, 833 | VipCommerce, organização 329 / filial 1 / CD 2, CNPJ 07954309000321 | **Coletado** (`perola_ano_bom`) | Ativo e com retirada na loja online. |
 | Royal Barra Mansa, Av. Vereador Hamilton Reis Alves, 1391, Jardim Boa Vista | VipCommerce, organização 255 / CD 6, CNPJ 17659742000207 | Fora | O centro existe na loja online, mas está desativado (`ativo = false`). Pode entrar quando for ativado; o Royal tem coletor próprio (`RoyalClient`), que hoje só conhece o Retiro. |
 | Spani | VipCommerce | Fora | Nenhum dos 43 centros da rede é de Barra Mansa. A unidade mais próxima fora de Volta Redonda é Resende (CD 7). |
-
-**Resende (11/2026):** o Spani Resende (CD 7, Av. Dorival Marcondes Godoy, 594 - Paraíso, CNPJ 05868574001252) entra com o mesmo coletor VipCommerce de Volta Redonda (`spani_resende`), conferindo CNPJ e cidade da unidade a cada coleta. É o primeiro mercado da cidade; a cidade aparece no site quando a primeira coleta grava preços.
 | Atacadão | VTEX | Fora | O CEP do Centro de Barra Mansa (27310-060) é atendido pelo vendedor `atacadaobr815`, o São Geraldo de Volta Redonda, já ativo. Não há vendedor de Barra Mansa. |
 | Supermarket (Av. Domingos Mariano, 149), Assaí e mercados de bairro | iFood, encartes | Fora | Sem loja online própria com preço. |
+
+**Resende (11/2026):** o Spani Resende (CD 7, Av. Dorival Marcondes Godoy, 594 - Paraíso, CNPJ 05868574001252) entra com o mesmo coletor VipCommerce de Volta Redonda (`spani_resende`), conferindo CNPJ e cidade da unidade a cada coleta. É o primeiro mercado da cidade; a cidade aparece no site quando a primeira coleta grava preços.
 
 Os coletores das duas unidades são os mesmos `VipStoreCollector` de Volta Redonda, com a cidade na definição (`ServedCity`). Fonte e rede são compartilhadas com a unidade de Volta Redonda; a loja, o código do coletor e a referência de cada preço são próprios.
 
 ### Barra Mansa: mercados sem loja online (03/11/2026, retirados em 27/11/2026)
 
 A lista da própria VipCommerce para Barra Mansa traz só Bramil, Pérola e Royal (desativado); a lista "Compre Online" do Supermarket não tem Barra Mansa; não há Nagumo, Hortifruti nem Assaí na cidade. A `V52` chegou a cadastrar cinco mercados físicos (Supermarket Centro, Royal Jardim Boa Vista, MAX Goiabal, Pingo de Mel e Bom Jesus) para receber preço anotado na loja; a `V60` os apagou junto com essa regra. Se o Royal ativar o CD 6 na loja online, a unidade pode entrar com um coletor.
+
+### Mercados pesquisados em 01/12/2026
+
+Varredura de Volta Redonda, Barra Mansa, Resende, Barra do Piraí e Valença, com mercados de bairro. Catálogo pequeno (uns 50 itens de compra) passou a valer, então os descartes antigos por tamanho foram revistos. A regra de entrada não mudou.
+
+| Cidade | Mercado / unidade | Site / plataforma | Situação | Motivo e evidência |
+| --- | --- | --- | --- | --- |
+| Resende | Atacadão, Av. Francisco Fortes Filho, 5, Jardim Aliança | atacadao.com.br (VTEX), vendedor `atacadaobr207` | **Adicionado** (`atacadao_resende_online`) | Os CEPs 27525-598 e 27511-000 têm só esse vendedor; `store-info` confirma nome, endereço e CEP. Os 17 departamentos somam 7.177 registros, e na primeira página de cada um todos os preços são dele. |
+| Barra Mansa | Açougue Rezende, Av. Cristiano dos Reis Meireles Filho, 530, Vista Alegre | acouguerezende.com (OlaClick) | **Adicionado** (`rezende_vista_alegre`) | Domínio próprio, "carnes e mercearia". A página publica endereço e preços, e o `robots.txt` só bloqueia carrinho, pagamento, rastreio e `/health`. 455 ofertas lidas e 6 descartadas. |
+| Resende, Barra Mansa, Barra do Piraí e Valença | Novas unidades de Bramil, Pérola, Spani e Royal | VipCommerce | Pendente | Bramil Barra do Piraí (CD 21) e Valença (CD 22) apareceram na lista de 31/10/2026, mas falta confirmar CNPJ, `ativo` e preços. O Royal abriu a loja da Estamparia (Barra Mansa) em 10/2026 e tem loja em Resende. A lista de unidades é consultada pelo responsável pelo projeto. |
+| Barra do Piraí | Venturão, Rua João Pessoa, 361 | [DeliveryOn](https://web.deliveryon.com.br/cardapio/venturao) | Pendente | A página pública tem 6.447 itens com preço, mas o DeliveryOn é um app com várias lojas e o site do Venturão não aponta para ele. O sitemap informa a última alteração em 13/08/2024, sem prova de que os preços sejam atuais. |
+| Valença | Mercadinho Delivery (132 itens) e Hortifruti do Julinho Leve Mais (31) | DeliveryOn | Pendente | Só vendem pelo DeliveryOn. Dependem da mesma decisão. |
+| Barra do Piraí e Valença | Casa do Arroz | hsc.deliveryon.com.br, Bnex | Fora | O endereço da loja no DeliveryOn responde "temporariamente indisponível"; a Bnex é só a área do cliente. |
+| Valença | Venturão, Av. Nilo Peçanha, 331 | WhatsApp | Fora | O site oficial só oferece encarte, aplicativo e WhatsApp. |
+| Resende | Alegria | supermercadoalegria.com.br | Fora | Site em manutenção, sem loja online. |
+| Resende | Máximo (Jardim Jalisco e Morada da Colina) | maximosupermercados.com.br | Fora | Anuncia televendas "em breve", sem catálogo. |
+| Resende | Dom Atacadista | — | Fora | Nenhuma loja online encontrada. |
+| Volta Redonda | Açougue Padrão, Voldac | acouguepadrao.dvstore.com.br | Fora | São 60 preços, quase todos de carnes, kits, temperos, bebidas e itens de churrasco; não cobre uma compra de mercado. |
+| Barra Mansa | Açougue Dois Amigos | WhatsApp | Fora | Carnes e mercearia, mas o pedido é por WhatsApp, sem catálogo. |
+| Barra Mansa e Volta Redonda | 2 Irmãos Hortifruti, VM e R&C Distribuidora | InstaDelivery | Pendente | O HTML não traz os itens; falta ver o que cada loja vende e como a página carrega os preços. |
+| Volta Redonda | Ville Conforto | villesupermercado.com.br (Mercafácil) | Fora | A loja online só tem a unidade da Sessenta, já ativa. |
+| Volta Redonda | Supermee, Market Cloud, Empório Brasil | — | Fora | Os domínios não respondem (o nome não é encontrado no DNS). |
+| Volta Redonda | Quitanda do Amália | Facebook | Fora | Nenhum catálogo próprio encontrado. |
+| Todas | Nagumo e Hortifruti | Sites próprios | Fora | O Nagumo lista 39 lojas, só a 036 na região. Nas cinco cidades, o Hortifruti só devolve o Aterrado, inclusive no ponto "Encomendas", que fica no mesmo endereço. |
+| Todas | Rede Supermarket | Site da rede | Fora | As 40 lojas do filtro "Compre Online" não incluem nenhuma das cinco cidades. |
+| Barra Mansa, Barra do Piraí e Valença | Atacadão | VTEX | Fora | A consulta por CEP (27310-060, 27123-000 e 27600-000) não devolve vendedor. O CEP de São Geraldo (27253-005) também veio sem vendedor, mas a consulta direta pelo `atacadaobr815`, que o coletor já faz nesse caso, devolveu preços. |
+
+**OlaClick.** O coletor lê a página inicial, que precisa publicar o endereço esperado, e o estado público de `/products` (`__NUXT_DATA__`). O JSON-LD da página não serve: ele só traz o preço da primeira variação, sem o tamanho (a muçarela de R$ 5,39 custa isso por 100 g). Cada variação vira um item. No produto pesado, o preço por kg é o da variação de 1 kg; sem ela, cada variação mantém a medida publicada. Item pesado sem medida, peso aproximado, sob encomenda ou sem preço é descartado com motivo. Kits e assados ficam de fora, e os destaques só repetem produtos das outras categorias. `original_price` maior que o preço indica promoção; sem data de fim, vale a regra geral de promoção sem prazo.
 
 ### iFood em Volta Redonda (25/11/2026)
 

@@ -83,7 +83,7 @@ $env:APP_COLLECTION_RUN_ON_START = 'hortifruti_aterrado,bramil_santo_agostinho'
 .\scripts\start-local.ps1 -Service Backend
 ```
 
-Códigos: `nagumo_volta_redonda`, `royal_retiro`, `bramil_santo_agostinho`, `spani_volta_redonda`, `perola_agua_limpa`, `pame_santo_agostinho`, `ville_sessenta`, `hortifruti_aterrado`, `atacadao_sao_geraldo_online`.
+Códigos: `nagumo_volta_redonda`, `royal_retiro`, `bramil_santo_agostinho`, `spani_volta_redonda`, `perola_agua_limpa`, `pame_santo_agostinho`, `ville_sessenta`, `hortifruti_aterrado`, `atacadao_sao_geraldo_online`, `atacadao_resende_online`, `rezende_vista_alegre`.
 
 `APP_COLLECTION_ARCHIVE_DIRECTORY` habilita arquivos locais dos catálogos completos antes da ingestão. O script configura `.local/catalog-snapshots`. Para reaplicar um arquivo completo sem nova consulta, use `APP_COLLECTION_RUN_ON_START=replay:spani_volta_redonda`. A identidade da fonte é conferida e a data original é preservada. Não se inclui o arquivo local com dados em commits. Remova a variável de lote nas próximas inicializações normais.
 
