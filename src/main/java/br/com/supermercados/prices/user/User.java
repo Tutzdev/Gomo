@@ -185,10 +185,6 @@ public class User {
         return role;
     }
 
-    public Instant getEmailVerifiedAt() {
-        return emailVerifiedAt;
-    }
-
     public boolean isEmailVerified() {
         return emailVerifiedAt != null;
     }

@@ -132,8 +132,8 @@
   --icon-ease: var(--icon-ease-in-out);
 }
 
-/* Troféu, calendário: comemoração/folhear em leve balanço. */
-.motion-icons :is(.lucide-trophy, .lucide-calendar-range) {
+/* Troféu: comemoração em leve balanço. */
+.motion-icons .lucide-trophy {
   --icon-motion: icon-wiggle;
   --icon-duration: 600ms;
   --icon-ease: var(--icon-ease-in-out);
@@ -267,22 +267,6 @@
 
 .motion-icons .lucide-sliders-horizontal > :nth-child(8) {
   --part-delay: 60ms;
-}
-
-/* Contribuição: as linhas do recibo são impressas uma a uma. */
-.motion-icons .lucide-receipt-text > :not(:first-child) {
-  --part-motion: icon-print;
-  --part-duration: 360ms;
-  transform-box: view-box;
-  transform-origin: 8px 12px;
-}
-
-.motion-icons .lucide-receipt-text > :nth-child(3) {
-  --part-delay: 90ms;
-}
-
-.motion-icons .lucide-receipt-text > :nth-child(4) {
-  --part-delay: 180ms;
 }
 
 /* Premium: a estrela grande cintila e as pequenas piscam. */
@@ -578,15 +562,6 @@
   }
   45% {
     transform: translateX(2px);
-  }
-}
-
-@keyframes icon-print {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
   }
 }
 

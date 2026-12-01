@@ -87,11 +87,6 @@ class ShoppingTripIntegrationTests {
 
         accounts.perform(delete(items(list) + "/" + rice + "/check"), account)
                 .andExpect(jsonPath("$.checkedAt").isEmpty());
-        accounts.perform(put(items(list) + "/" + rice + "/check"), account).andExpect(status().isOk());
-        accounts.perform(delete("/api/v1/shopping-lists/" + list + "/checks"), account)
-                .andExpect(status().isNoContent());
-        accounts.perform(get("/api/v1/shopping-lists/" + list), account)
-                .andExpect(jsonPath("$.items[0].checkedAt").isEmpty());
     }
 
     @Test

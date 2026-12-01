@@ -139,11 +139,4 @@ public class ShoppingListController {
 
         return service.checkItem(user.id(), id, itemId, false);
     }
-
-    @DeleteMapping("/{id}/checks")
-    public ResponseEntity<Void> clearChecks(@AuthenticationPrincipal AuthenticatedUser user, @PathVariable UUID id) {
-        service.clearChecks(user.id(), id);
-
-        return ResponseEntity.noContent().build();
-    }
 }

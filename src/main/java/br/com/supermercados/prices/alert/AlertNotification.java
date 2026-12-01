@@ -47,14 +47,6 @@ class AlertNotification {
         return id;
     }
 
-    UUID getAlertId() {
-        return alertId;
-    }
-
-    UUID getPriceRecordId() {
-        return priceRecordId;
-    }
-
     UUID getStoreId() {
         return storeId;
     }
@@ -65,9 +57,5 @@ class AlertNotification {
 
     Instant getCreatedAt() {
         return createdAt;
-    }
-
-    Instant getReadAt() {
-        return readAt;
     }
 }

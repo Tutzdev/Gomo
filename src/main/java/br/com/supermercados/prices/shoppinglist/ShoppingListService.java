@@ -307,12 +307,6 @@ public class ShoppingListService {
     }
 
     @Transactional
-    public void clearChecks(UUID userId, UUID listId) {
-        lockAccessibleList(userId, listId);
-        items.clearChecks(listId);
-    }
-
-    @Transactional
     public boolean clearChecksIfEverythingWasBought(UUID userId, UUID listId) {
         lockAccessibleList(userId, listId);
 
@@ -345,7 +339,10 @@ public class ShoppingListService {
         return withAnyBrandSuggestions(item.getShoppingListId(), List.of(response)).getFirst();
     }
 
-    private List<ShoppingListItemResponse> withAnyBrandSuggestions(UUID listId, List<ShoppingListItemResponse> listItems) {
+    private List<ShoppingListItemResponse> withAnyBrandSuggestions(
+        UUID listId,
+        List<ShoppingListItemResponse> listItems) {
+
         List<UUID> exactProducts = listItems.stream()
                 .filter(item -> !item.anyBrand())
                 .map(ShoppingListItemResponse::productId)
