@@ -24,7 +24,7 @@ public record BasicItemOffer(
 
     public static BasicItemOffer of(BasicItem item, PriceRecord record, PriceQuote price, BigDecimal packageAmount) {
         BigDecimal perMeasure = packageAmount == null ? null
-                : price.unitPrice().divide(packageAmount, 2, RoundingMode.HALF_UP);
+                : price.unitPrice().multiply(item.pricedAmount()).divide(packageAmount, 2, RoundingMode.HALF_UP);
 
         return new BasicItemOffer(
             record.getStoreId(),

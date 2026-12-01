@@ -12,8 +12,12 @@ import java.util.regex.Pattern;
 public final class PackageSize {
 
     private static final BigDecimal THOUSAND = BigDecimal.valueOf(1000);
+    private static final BigDecimal SMALLEST_AMOUNT = new BigDecimal("0.0025");
     private static final BigDecimal LARGEST_AMOUNT = BigDecimal.valueOf(100);
     private static final BigDecimal LARGEST_COUNT = BigDecimal.valueOf(360);
+
+    private static final int CUT_NAME_LENGTH = 30;
+    private static final Pattern CUT_COUNT = Pattern.compile("(?i)\\bC/\\d$");
 
     private static final String PRICED_PER_KILOGRAM = "PRECO DE 1 KG";
 
@@ -22,6 +26,15 @@ public final class PackageSize {
 
     private static final Pattern VOLUME = Pattern.compile(
             "\\b(?:(\\d+) X )?(\\d+(?:\\.\\d+)?) (ML|L|LT|LTS|LITROS?)\\b");
+
+    private static final Pattern LENGTH = Pattern.compile(
+            "\\b(?:(\\d+) X )?(\\d+(?:\\.\\d+)?) (M)(?:T|TS|ETROS?|X)?\\b");
+
+    private static final Pattern WIDTH_BY_LENGTH = Pattern.compile("\\b(?:28|30|45) X (\\d+(?:\\.\\d+)?)\\b");
+
+    private static final Pattern PACKS_TAKEN = Pattern.compile(
+            "\\b(?:LEVE|LV) (\\d{1,2}) (?:E )?(?:PAGUE|PG) \\d{1,2}\\b(?! (?:KG|G|GR|GRS|ML|L|LT|LTS|M)\\b)"
+                    + "|\\bPAGUE \\d{1,2} (?:E )?LEVE (\\d{1,2})\\b(?! (?:KG|G|GR|GRS|ML|L|LT|LTS|M)\\b)");
 
     private static final Pattern TAKE_WITHOUT_UNIT = Pattern.compile(
             "\\b(?:LEVE|LV) (\\d+(?:\\.\\d+)?) (?:E )?(?:PAGUE|PG) \\d+(?:\\.\\d+)? ([A-Z]+)\\b");
@@ -46,6 +59,8 @@ public final class PackageSize {
         BigDecimal quantity,
         String unit) {
 
+        if (measure == Measure.UN && hasCutCount(name)) {return Optional.empty();}
+
         Optional<BigDecimal> fromName = read(measure, name, true);
 
         if (fromName.isPresent()) {return fromName;}
@@ -55,6 +70,10 @@ public final class PackageSize {
         if (fromPackage.isPresent()) {return fromPackage;}
 
         return declared(measure, quantity, unit);
+    }
+
+    private static boolean hasCutCount(String name) {
+        return name != null && name.length() == CUT_NAME_LENGTH && CUT_COUNT.matcher(name).find();
     }
 
     private static Optional<BigDecimal> read(Measure measure, String description, boolean multiplyPacks) {
@@ -67,8 +86,16 @@ public final class PackageSize {
         return switch (measure) {
             case KG -> amount(WEIGHT, text, multiplyPacks).filter(PackageSize::plausibleAmount);
             case L -> amount(VOLUME, text, multiplyPacks).filter(PackageSize::plausibleAmount);
+            case M -> length(text).filter(PackageSize::plausibleAmount);
             case UN -> count(text).filter(PackageSize::plausibleCount);
         };
+    }
+
+    private static Optional<BigDecimal> length(String text) {
+        return amount(LENGTH, text, false)
+                .or(() -> WIDTH_BY_LENGTH.matcher(text).results()
+                        .findFirst()
+                        .map(match -> new BigDecimal(match.group(1))));
     }
 
     private static Optional<BigDecimal> amount(Pattern pattern, String text, boolean multiplyPacks) {
@@ -81,6 +108,15 @@ public final class PackageSize {
                 .or(() -> matches.stream().findFirst());
 
         return packed.map(match -> amount(match, multiplyPacks));
+    }
+
+    static BigDecimal packsTaken(String name) {
+        return PACKS_TAKEN.matcher(normalized(name)).results()
+                .findFirst()
+                .map(match -> match.group(1) == null ? match.group(2) : match.group(1))
+                .map(BigDecimal::new)
+                .filter(packs -> packs.signum() > 0)
+                .orElse(BigDecimal.ONE);
     }
 
     private static boolean promotional(String text, MatchResult match) {
@@ -133,6 +169,7 @@ public final class PackageSize {
                 case "ML" -> Optional.of(quantity.divide(THOUSAND));
                 default -> Optional.empty();
             };
+            case M -> declaredUnit.equals("M") ? Optional.of(quantity) : Optional.empty();
             case UN -> declaredUnit.equals("UN") ? Optional.of(quantity) : Optional.empty();
         };
 
@@ -141,7 +178,7 @@ public final class PackageSize {
     }
 
     private static boolean plausibleAmount(BigDecimal amount) {
-        return amount.signum() > 0 && amount.compareTo(LARGEST_AMOUNT) <= 0;
+        return amount.compareTo(SMALLEST_AMOUNT) >= 0 && amount.compareTo(LARGEST_AMOUNT) <= 0;
     }
 
     private static boolean plausibleCount(BigDecimal count) {
@@ -158,6 +195,7 @@ public final class PackageSize {
                 .replaceAll("(\\d)([A-Z])", "$1 $2")
                 .replaceAll("([A-Z])(\\d)", "$1 $2")
                 .replaceAll("\\s+", " ")
+                .replaceAll("\\b(\\d)\\.(\\d{3}) (G|GR|GRS|ML)\\b", "$1$2 $3")
                 .strip();
     }
 }

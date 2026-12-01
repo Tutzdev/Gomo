@@ -24,7 +24,7 @@ public record BasicItemResponse(
             item.slug(),
             item.name(),
             item.aisle(),
-            item.measure().label(),
+            item.pricedMeasure(),
             item.typicalLabel(),
             pricedStores,
             comparedStores,

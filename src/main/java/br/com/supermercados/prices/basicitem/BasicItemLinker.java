@@ -73,8 +73,7 @@ public class BasicItemLinker implements CollectionCompletedListener {
 
             if (item == null) {return;}
 
-            BigDecimal packageAmount = PackageSize.of(
-                item.measure(),
+            BigDecimal packageAmount = item.packageAmount(
                 name,
                 row.getString("package_description"),
                 row.getBigDecimal("quantity"),

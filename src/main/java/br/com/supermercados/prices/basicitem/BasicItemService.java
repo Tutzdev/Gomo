@@ -34,6 +34,7 @@ import lombok.RequiredArgsConstructor;
 public class BasicItemService {
 
     private static final int MAXIMUM_STORES = 5000;
+    private static final int MAXIMUM_RESULTS = 12;
 
     private static final String CATALOG_ITEMS_OF_PRODUCTS = """
             SELECT link.product_id, link.catalog_item_id
@@ -45,6 +46,9 @@ public class BasicItemService {
     private static final Comparator<BasicItemOffer> STORE_RANKING = Comparator
             .comparing(BasicItemOffer::pricePerMeasure, Comparator.nullsLast(Comparator.naturalOrder()))
             .thenComparing(offer -> offer.price().unitPrice());
+
+    private static final Comparator<BasicItemResponse> SOLD_IN_THE_CITY_FIRST = Comparator
+            .comparing(item -> item.pricedStores() == 0);
 
     private final BasicItemOffers offers;
     private final StoreService stores;
@@ -59,7 +63,7 @@ public class BasicItemService {
     }
 
     public List<BasicItemResponse> search(String query, UUID cityId) {
-        List<BasicItem> found = BasicItems.search(query);
+        List<BasicItem> found = BasicItems.search(query).stream().limit(MAXIMUM_RESULTS).toList();
 
         if (cityId == null) {return found.stream().map(BasicItemService::withoutPrices).toList();}
 
@@ -72,6 +76,7 @@ public class BasicItemService {
 
         return found.stream()
                 .map(item -> summary(item, cheapest.getOrDefault(item.slug(), Map.of()), storeNames))
+                .sorted(SOLD_IN_THE_CITY_FIRST)
                 .toList();
     }
 
@@ -124,10 +129,7 @@ public class BasicItemService {
         List<StoreResponse> selected = allStores(cityId);
         Map<UUID, String> storeNames = storeNames(selected);
 
-        Map<String, Map<UUID, BasicItemOffer>> cheapest = offers.cheapestByStore(
-            BasicItems.all(),
-            storeNames.keySet(),
-            clock.instant());
+        Map<String, Map<UUID, BasicItemOffer>> cheapest = cheapestOfEveryAisle(storeNames.keySet(), clock.instant());
 
         List<BasicItemCoverageResponse.Item> items = BasicItems.all().stream()
                 .map(item -> new BasicItemCoverageResponse.Item(
@@ -145,6 +147,17 @@ public class BasicItemService {
                 .toList();
 
         return new BasicItemCoverageResponse(coveredStores, items);
+    }
+
+    private Map<String, Map<UUID, BasicItemOffer>> cheapestOfEveryAisle(Set<UUID> storeIds, Instant now) {
+        Map<String, Map<UUID, BasicItemOffer>> cheapest = new HashMap<>();
+
+        BasicItems.all().stream()
+                .collect(Collectors.groupingBy(BasicItem::aisle))
+                .values()
+                .forEach(items -> cheapest.putAll(offers.cheapestByStore(items, storeIds, now)));
+
+        return cheapest;
     }
 
     private BasicItemResponse summary(BasicItem item, Map<UUID, BasicItemOffer> byStore, Map<UUID, String> storeNames) {

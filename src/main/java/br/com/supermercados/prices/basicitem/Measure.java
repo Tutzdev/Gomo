@@ -6,6 +6,7 @@ public enum Measure {
 
     KG("kg"),
     L("L"),
+    M("m"),
     UN("un");
 
     private final String label;

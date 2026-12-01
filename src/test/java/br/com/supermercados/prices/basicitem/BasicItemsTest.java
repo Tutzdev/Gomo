@@ -2,14 +2,30 @@ package br.com.supermercados.prices.basicitem;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvFileSource;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.Test;
 
 class BasicItemsTest {
+
+    private static final Set<String> COVERED_INLINE = Set.of(
+            "acem", "acucar-cristal", "acucar-refinado", "alcatra", "arroz-branco", "banana-nanica",
+            "banana-prata", "batata", "cafe-em-po", "carne-moida", "cebola", "coxa-e-sobrecoxa", "coxao-mole",
+            "detergente", "farinha-de-trigo", "feijao-carioca", "feijao-preto", "iogurte-natural",
+            "leite-integral", "macarrao-espaguete", "manteiga", "margarina", "mucarela", "musculo",
+            "oleo-de-soja", "ovos-brancos", "pao-de-forma", "pao-de-hamburguer", "pao-frances",
+            "papel-higienico", "patinho", "peito-de-frango", "presunto", "refrigerante", "sabao-em-po",
+            "sal-refinado", "tomate");
 
     @ParameterizedTest(name = "{0} -> {1}")
     @CsvSource(delimiter = '|', value = {
@@ -98,40 +114,27 @@ class BasicItemsTest {
         "Pao de Hamburguer Gluten Free Schar 130g",
         "Hambúrguer de Frango Seara 672g Congelado",
         "Carne Bovina Acem E Pescoco Friboi Reserva Congelada 1kg",
-        "Limpador Desengordurante Cozinha Mr Musculo 500Ml",
         "Carne Suina Alcatra Sulita Sem Osso Temperado Congelado 1kg",
         "Peito de Frango Defumado Perdigão Ouro (preço de 1 kg)",
         "Nuggets Sadia Peito De Frango Legumes 275G",
-        "Pimenta do Reino Preta Moída Kitano Pouch 50g",
         "Escondidinho De Carne Moída E Purê De Batata Sadia 600G",
         "Carne Moída Vegetal Superbom 390G",
-        "ARROZ TIO JOAO PARBO 1kg",
         "Arroz Japonês Mirokumai 5kg",
         "Arroz Carreteiro Cozinha & Sabor Tio João 175G",
         "Feijao Carioca Camil Pronto 38",
-        "Sardinha Coqueiro Em Óleo De Soja 125G",
-        "Café Solúvel Tradição Nescafé Sache Leve 50G Pague 40G",
-        "Leite Em Pó Integral Ninho 380G",
-        "Leite UHT Zero Lactose Integral Italac 1L",
         "Farinha De Trigo Mirella Para Pastel 5Kg",
         "Massa Espaguete Renata Sem Glúten 500g",
         "Palmito Pupunha Spaghetti Golden Palm 255G",
         "Ovo Páscoa Lacta Hotwheels 166g",
-        "Pipoca De Microondas Yoki Manteiga Suave Embalagem 100G",
         "Molho De Tomate Knorr Desidratado 38G",
         "Batata Pré-frita Carinhas Congelada Bem Brasil Pacote 1,05kg",
-        "Pao De Forma 36% Integral Macio Visconti 400G",
-        "BATATA CONG MCCAIN 350G",
         "Batata Jacker Crisps 100g Churrasco",
-        "Batata Salsa Embalada",
         "Tomate Pramesa Pelati 400gr",
         "Tomate Uva Tomatinho 180g",
         "Cebola Caramelizada Queensberry 310G",
         "Cebola Granulada Kitano 50G",
         "Manteiga Capilar Novex 500g",
         "MANTEIGA VEGETAL NATUTERRA DE AVEIA 200G",
-        "Manteiga Piracanjuba 500gr S/sal",
-        "Ovos Caipiras Country Ito 10 Unidades",
         "Ovos Verm Mantiqueira Happy Eg",
         "Mistura para Pão Francês BTX 25kg",
         "FEIJAO CARIOQUINHA GRANFINO 1KG",
@@ -141,11 +144,9 @@ class BasicItemsTest {
         "Coxa E Sobrecoxa De Pato 480G",
         "Filé De Sobrecoxa Com Chimichurri Aurora 800G",
         "PEITO FGO SADIA EM CUBOS TEMP COZ CONG 400gr",
-        "ARROZ PALMARES PARB 1kg",
         "Arroz Carnaroli Paganini 1Kg",
         "Arroz Preto Tio João 500g",
         "Feijão Carioca Temperado Bordon 300G",
-        "CAFE 3 CORACOES SOLU 50gr",
         "Cafe Po 3 Coracoes 250g Descaf",
         "Cafe Drip 3c Tradicional Pc 10g",
         "Espaguete Nissin 500g 3 Min",
@@ -157,7 +158,6 @@ class BasicItemsTest {
         "Queijo Mussarela Crioulo Zero Lactose Fatiado Embalagem 150G",
         "Presunto Parma Sadia 100g",
         "Presunto Cru Fatiado Villani 100g",
-        "IOGURTE NESTLE GREGO TRADICIONAL 90G",
         "Iogurte Natural Batavo 160g Tangerina",
         "REFRIGERANTE COCA COLA ZERO 350ML",
         "Refr. Coca-cola 600ml S/ Acuca",
@@ -165,15 +165,43 @@ class BasicItemsTest {
         "Detergente Em Pó Finish Power Powder 1Kg",
         "Detergente Em Pastilhas Para Lava Louças Limpol 315G 20 Pastilhas",
         "SABAO PO COCO RUTH 500G",
-        "Lava Roupa Liq. Ariel 3l Class",
         "LAVA ROUPA RUTH 500ML COCO",
         "Deterg. Conc. Ype 406g Neutro",
-        "SAL CISNE GROSSO 1KG",
-        "Papel Higiênico Albamax 300 Metros C/8 Branco",
-        "Papel Hig. Neve C/12 F.tripla"
+        "Papel Higiênico Albamax 300 Metros C/8 Branco"
     })
     void lookAlikesStayOutOfTheBasicItems(String name) {
         assertThat(BasicItems.match(name)).isEmpty();
+    }
+
+    @ParameterizedTest(name = "{0} -> {1}")
+    @CsvFileSource(resources = "/fixtures/basic-items/accepted.csv", delimiter = '|')
+    void realNamesMatchTheirBasicItem(String name, String slug) {
+        assertThat(BasicItems.match(name)).map(BasicItem::slug).contains(slug);
+    }
+
+    @ParameterizedTest(name = "{0} is not {1}")
+    @CsvFileSource(resources = "/fixtures/basic-items/look-alikes.csv", delimiter = '|')
+    void lookAlikesAreNotTheBasicItem(String name, String slug) {
+        assertThat(BasicItems.find(slug)).isPresent();
+        assertThat(BasicItems.match(name)).map(BasicItem::slug).isNotEqualTo(Optional.of(slug));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"accepted.csv", "look-alikes.csv"})
+    void everyNewItemIsCoveredOnBothSides(String file) throws IOException {
+        Set<String> covered = Files.readAllLines(Path.of("src/test/resources/fixtures/basic-items", file)).stream()
+                .map(line -> line.substring(line.lastIndexOf('|') + 1).strip())
+                .collect(Collectors.toSet());
+
+        assertThat(BasicItems.all())
+                .filteredOn(item -> !COVERED_INLINE.contains(item.slug()))
+                .allSatisfy(item -> assertThat(covered).contains(item.slug()));
+    }
+
+    @Test
+    void slugsAreUniqueAndFitTheDatabaseColumn() {
+        assertThat(BasicItems.all()).extracting(BasicItem::slug).doesNotHaveDuplicates();
+        assertThat(BasicItems.all()).allSatisfy(item -> assertThat(item.slug()).hasSizeLessThanOrEqualTo(64));
     }
 
     @ParameterizedTest(name = "{1} {0} -> {2}")
@@ -203,7 +231,13 @@ class BasicItemsTest {
         "Lava Roupa Omo Lv1,6 Pg1,280kg | KG | 1.6",
         "Cafe Pilao Almofada Leve 500 Pague 450G | KG | 0.5",
         "Detergente Líquido Omo Multiação Leve 3 Pague 2,5L | L | 3",
-        "Lava Roupas Tixan Ype Maciez Leve + Pague - 1,6 Kg | KG | 1.6"
+        "Lava Roupas Tixan Ype Maciez Leve + Pague - 1,6 Kg | KG | 1.6",
+        "Molho Shoyu Supra 1,010ml | L | 1.01",
+        "Iogurte Liquido Vigor Morango 1,260g | KG | 1.26",
+        "Papel Aluminio Mello 30cmx7.5m | M | 7.5",
+        "Rolo Aluminio Mil 30x7,5 | M | 7.5",
+        "Filme Pvc Mello 28x30m Un | M | 30",
+        "Fio Dental Colgate 50m Menta | M | 50"
     })
     void packageSizesAreReadInTheUnitOfTheItem(String name, Measure measure, BigDecimal expected) {
         Optional<BigDecimal> size = PackageSize.of(measure, name, null, null, null);
@@ -226,6 +260,42 @@ class BasicItemsTest {
     @Test
     void unknownSizeStaysUnknown() {
         assertThat(PackageSize.of(Measure.KG, "Patinho Extra Limpo", null, null, null)).isEmpty();
+        assertThat(PackageSize.of(Measure.L, "Agua Min Acquissima S Gas Pet 1,5ml", null, null, null)).isEmpty();
+    }
+
+    @Test
+    void aCountCutByTheThirtyLetterLimitIsIgnored() {
+        assertThat(PackageSize.of(Measure.UN, "Saco Lixo Casa De Mae 100l C/1", null, BigDecimal.ONE, "UN")).isEmpty();
+    }
+
+    @Test
+    void promotionalPacksMultiplyOnlyTheSizeOfOnePackage() {
+        BasicItem bakingPowder = BasicItems.find("fermento-quimico").orElseThrow();
+        BasicItem powderedJuice = BasicItems.find("refresco-em-po").orElseThrow();
+
+        assertThat(bakingPowder.packageAmount("Fermento Em Pó Royal 100g Leve 12 Pague 11", null, null, null))
+                .hasValueSatisfying(amount -> assertThat(amount).isEqualByComparingTo("1.2"));
+        assertThat(powderedJuice.packageAmount("Refresco Em Pó Tang Laranja 180G Leve 10 E Pague 8", null, null, null))
+                .hasValueSatisfying(amount -> assertThat(amount).isEqualByComparingTo("0.18"));
+    }
+
+    @Test
+    void anItemSoldByThePieceWithoutSizeIsOnePiece() {
+        BasicItem lettuce = BasicItems.find("alface-crespa").orElseThrow();
+
+        assertThat(lettuce.packageAmount("Alface Crespa Hidropônica", null, null, null)).contains(BigDecimal.ONE);
+    }
+
+    @ParameterizedTest(name = "{0} -> {1}")
+    @CsvSource({
+        "leite-integral, L",
+        "caldo-de-galinha, 100 g",
+        "desodorante-roll-on, 100 ml",
+        "guardanapo, 100 un",
+        "papel-aluminio, m"
+    })
+    void smallPackagesAndLargeCountsArePricedPerHundred(String slug, String measure) {
+        assertThat(BasicItems.find(slug)).map(BasicItem::pricedMeasure).contains(measure);
     }
 
     @Test
@@ -244,9 +314,31 @@ class BasicItemsTest {
     @Test
     void searchFindsItemsByEverydayWords() {
         assertThat(BasicItems.search("pão de hambúrguer")).extracting(BasicItem::slug).containsExactly("pao-de-hamburguer");
-        assertThat(BasicItems.search("feijao")).extracting(BasicItem::slug)
-                .containsExactly("feijao-carioca", "feijao-preto");
+        assertThat(BasicItems.search("feijões")).extracting(BasicItem::slug)
+                .startsWith("feijao-carioca", "feijao-preto");
         assertThat(BasicItems.search("acem")).extracting(BasicItem::slug).containsExactly("acem");
         assertThat(BasicItems.search("de")).isEmpty();
+        assertThat(BasicItems.search("maçã")).extracting(BasicItem::slug).doesNotContain("macarrao-espaguete");
+        assertThat(BasicItems.search("limpeza")).extracting(BasicItem::aisle).containsOnly("Limpeza");
+    }
+
+    @ParameterizedTest(name = "{0} -> {1}")
+    @CsvSource({
+        "leite, leite-integral",
+        "mussarela, mucarela",
+        "limões, limao-taiti",
+        "qboa, agua-sanitaria",
+        "bombril, la-de-aco",
+        "miojo, macarrao-instantaneo",
+        "xampu, shampoo",
+        "dezinfetante, desinfetante",
+        "papel igienico, papel-higienico",
+        "arroz 5kg, arroz-branco",
+        "arroz tio joao 5kg, arroz-branco",
+        "saco de lixo 50 litros, saco-de-lixo-50",
+        "fralda g, fralda-g"
+    })
+    void popularNamesTyposAndSizesFindTheItemFirst(String query, String slug) {
+        assertThat(BasicItems.search(query)).first().extracting(BasicItem::slug).isEqualTo(slug);
     }
 }
