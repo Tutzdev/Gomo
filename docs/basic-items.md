@@ -18,7 +18,8 @@ Ou seja: o pão estava coletado e não era agrupado; as carnes de fato não est�
 
 ## A solução
 
-1. **Taxonomia de itens básicos** (`basicitem/BasicItems.java`): 37 itens com nome, setor, unidade (kg, L, un),
+1. **Taxonomia de itens básicos** (uma classe por setor em `basicitem`, como `GroceryItems`, reunidas em
+   `BasicItems`): 343 itens com nome, setor, unidade (kg, L, un),
    tamanho de referência e regras de inclusão/exclusão (o pão de hambúrguer não pega "sem glúten"; o acém não pega
    "moído" nem "pescoço", que viram outros itens).
 2. **Tamanho da embalagem** (`PackageSize`): lê "420g", "1,05kg", "(preço de 1 kg)", "C/12", "dúzia", os rolos do
@@ -94,3 +95,41 @@ maior) e "Leve 500 Pague 450G" virava 450 g. Agora vale o que a pessoa leva: o b
 **Carnes.** Acém e patinho estão em 6 dos 12 mercados, e a regra já pega todos os nomes. Os outros mercados de fato
 não vendem esses cortes no site: o Atacadão não tem carne fresca online, e Pame e Pérola vendem outros cortes. O
 caminho para esses buracos é o preço conferido na loja, não a regra.
+
+## De 37 para 343 itens (01/12/2026)
+
+A lista cobre a compra do mês: 10 itens de padaria, 34 de açougue, 33 de frios e laticínios, 78 de mercearia, 50 de
+hortifrúti, 11 congelados, 23 biscoitos e doces, 22 bebidas, 31 de limpeza, 15 de casa e cozinha, 22 de higiene,
+8 de bebê e 6 de pet.
+
+As regras foram calibradas com 83.853 produtos do banco local (9 mercados de Volta Redonda em 26/10/2026 e 2 de Barra
+Mansa em 31/10/2026). **São dados antigos: confira a produção em Admin → Cesta básica.** Produto marcado como
+indisponível não conta. Nesses 11 mercados, 231 itens têm preço em 9 ou mais, 63 em 6 a 8 e 49 em 3 a 5. Os de menor
+cobertura são quase todos cortes de carne e hortifrúti, que vários mercados não vendem no site.
+
+**Um item só entra se a comparação fizer sentido.** Ficaram de fora: maminha, panceta, palmito de açaí, apresuntado,
+álcool 70%, salsinha e coco seco (preço em menos de 3 mercados); camarão (espécies e tamanhos diferentes); açaí,
+fósforo e pano em rolo (o nome quase nunca informa o tamanho); louro, tempero em sachês e papinha (embalagens muito
+diferentes ou praticamente uma marca só).
+
+**Nenhum produto pertence a dois itens** nos dados locais. Ao criar uma regra, inclua nomes reais em
+`src/test/resources/fixtures/basic-items`: `accepted.csv` (entra) e `look-alikes.csv` (parecido que não entra). O teste
+falha se um item novo não aparecer nos dois.
+
+**Marca não é ingrediente.** A exclusão comum de "barra", "caldo" e "sabor" tirava Leite e Manteiga Barra Mansa, Açúcar
+Da Barra, Feijão Caldo Nobre e Café Melitta Sabor da Fazenda. Essas marcas agora são exceções em `SharedExclusions`.
+
+**Preço na base certa.** Embalagens comuns de até 100 g ou 100 ml mostram o preço por 100 g ou 100 ml, e pacotes comuns
+de 50 unidades ou mais, por 100 unidades. Por unidade, todo palito de dente custaria R$ 0,01. Papel-alumínio, filme e
+fio dental são comparados por metro. Item vendido por peça (alface, abacaxi), sem número no nome, conta como 1.
+
+**Tamanhos.** "1,010ml" é 1.010 ml. "100g Leve 12 Pague 11" são 12 embalagens, mas só quando o tamanho lido é o comum do
+item: "Tang 180G Leve 10 Pague 8" já informa o total. "C/1" no fim de um nome com 30 letras está cortado e é ignorado.
+
+**Busca** (`BasicItemSearch`): entende plural, acento, nome popular ("qboa", "bombril", "miojo"), tamanho junto ("arroz
+5kg"), nome com marca e uma letra errada em palavras de 6 letras ou mais. A palavra inteira vem antes do começo de
+palavra, e o nome do setor lista os itens dele. A API devolve até 12 itens, primeiro os vendidos na cidade. A tela
+mostra 3 e o botão "Ver mais opções".
+
+**Desempenho.** Classificar os 83.853 produtos passou de 0,9 s para 5,6 s no computador local (sem contar o banco), uma
+vez por coleta. A tela Cesta básica consulta um setor por vez.
