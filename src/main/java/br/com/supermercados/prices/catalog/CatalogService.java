@@ -145,7 +145,11 @@ public class CatalogService {
             terms.size() != null);
 
         parameters.addValue("limit", pageable.getPageSize()).addValue("offset", pageable.getOffset());
-        String order = terms.tokens().isEmpty() ? "" : "array_length(string_to_array(split_part(catalog_key, '|', 1), ' '), 1), ";
+
+        String order = terms.tokens().isEmpty()
+                ? ""
+                : "array_length(string_to_array(split_part(catalog_key, '|', 1), ' '), 1), ";
+
         List<UUID> ids = new ArrayList<>();
         long[] total = {0};
 
@@ -307,12 +311,14 @@ public class CatalogService {
                 record == null ? null : record.getOriginUrl(),
                 quote);
         }).sorted(Comparator.comparing((CatalogItemDetailResponse.StoreOffer offer) -> offer.price().unitPrice(),
-                Comparator.nullsLast(Comparator.naturalOrder())).thenComparing(CatalogItemDetailResponse.StoreOffer::storeName))
+                Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(CatalogItemDetailResponse.StoreOffer::storeName))
                 .toList();
     }
 
     public CatalogItem require(UUID itemId) {
-        return items.findById(itemId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Produto não encontrado."));
+        return items.findById(itemId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Produto não encontrado."));
     }
 
     private List<CatalogItemResponse> respond(List<CatalogItem> page, List<StoreResponse> selected) {
@@ -327,7 +333,9 @@ public class CatalogService {
         }
 
         List<UUID> allProducts = productsByItem.values().stream().flatMap(List::stream).toList();
-        Map<UUID, String> storeNames = selected.stream().collect(Collectors.toMap(StoreResponse::id, StoreResponse::name));
+
+        Map<UUID, String> storeNames = selected.stream()
+                .collect(Collectors.toMap(StoreResponse::id, StoreResponse::name));
 
         Map<UUID, List<PriceRecord>> recordsByProduct = selected.isEmpty() || allProducts.isEmpty() ? Map.of()
                 : prices.findLatestForStoresAndProducts(storeNames.keySet(), allProducts).stream()
@@ -384,7 +392,9 @@ public class CatalogService {
                 BigDecimal nextPrice = policy.quote(next, now).unitPrice();
 
                 if (currentPrice == null) {
-                    return nextPrice != null || next.getCollectedAt().isAfter(current.getCollectedAt()) ? next : current;
+                    return nextPrice != null || next.getCollectedAt().isAfter(current.getCollectedAt())
+                            ? next
+                            : current;
                 }
 
                 if (nextPrice == null) {return current;}

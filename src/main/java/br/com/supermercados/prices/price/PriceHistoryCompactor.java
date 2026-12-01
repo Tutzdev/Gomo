@@ -57,7 +57,9 @@ public class PriceHistoryCompactor {
         this.detailRetention = detailRetention;
     }
 
-    @Scheduled(cron = "${app.price-history.compaction-cron:0 0 2 * * *}", zone = "${app.collection.zone:America/Sao_Paulo}")
+    @Scheduled(
+        cron = "${app.price-history.compaction-cron:0 0 2 * * *}",
+        zone = "${app.collection.zone:America/Sao_Paulo}")
     public void scheduledCompaction() {
         try {
             long started = System.nanoTime();

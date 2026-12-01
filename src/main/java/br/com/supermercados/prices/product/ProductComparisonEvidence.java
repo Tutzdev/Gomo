@@ -35,7 +35,8 @@ public class ProductComparisonEvidence {
         boolean reviewedName = entry.reviewedNames() != null && entry.reviewedNames().stream()
                 .anyMatch(name -> ProductNormalizer.normalizeText(name).equals(product.getNormalizedName()));
 
-        if (!identity.family().equals(verified.family()) && !reviewedName || !Objects.equals(identity.contents(), verified.contents())
+        if (!identity.family().equals(verified.family()) && !reviewedName
+                || !Objects.equals(identity.contents(), verified.contents())
                 || identity.variant() != null && !identity.variant().equals(verified.variant())
                 || identity.presentation() != null && !identity.presentation().equals(verified.presentation())
                 || ProductComparisonIdentity.describesBundle(product.getName())) {

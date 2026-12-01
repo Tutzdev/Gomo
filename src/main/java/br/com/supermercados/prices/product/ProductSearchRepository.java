@@ -50,8 +50,8 @@ public class ProductSearchRepository {
     public Page<ProductResponse> search(ProductSearch search, Pageable pageable) {
         SearchSql sql = prepare(search);
 
-        long total = ((Number) bind(entityManager.createNativeQuery(
-                "SELECT count(*) FROM products p WHERE " + sql.where()), sql.parameters()).getSingleResult()).longValue();
+        var count = entityManager.createNativeQuery("SELECT count(*) FROM products p WHERE " + sql.where());
+        long total = ((Number) bind(count, sql.parameters()).getSingleResult()).longValue();
 
         String order = order(search, sql);
 
@@ -207,7 +207,8 @@ public class ProductSearchRepository {
             parameters);
 
         if (search.storeId() != null) {
-            conditions.add("EXISTS (SELECT 1 FROM latest_prices l WHERE l.product_id = p.id AND l.store_id = :storeId)");
+            conditions.add("""
+                    EXISTS (SELECT 1 FROM latest_prices l WHERE l.product_id = p.id AND l.store_id = :storeId)""");
             parameters.put("storeId", search.storeId());
         }
 

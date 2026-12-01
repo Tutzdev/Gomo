@@ -116,9 +116,13 @@ public class ShoppingPriceCalculator {
         }
 
         List<ShoppingCombinationResponse.StorePurchase> purchases = itemsByStore.entrySet().stream()
-                .map(entry -> new ShoppingCombinationResponse.StorePurchase(entry.getKey(), storeNames.get(entry.getKey()),
-                        entry.getValue().stream().map(ComparisonItemResponse::lineTotal)
-                                .reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add), entry.getValue()))
+                .map(entry -> new ShoppingCombinationResponse.StorePurchase(
+                    entry.getKey(),
+                    storeNames.get(entry.getKey()),
+                    entry.getValue().stream()
+                            .map(ComparisonItemResponse::lineTotal)
+                            .reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add),
+                    entry.getValue()))
                 .toList();
 
         BigDecimal total = purchases.isEmpty() ? null : purchases.stream()

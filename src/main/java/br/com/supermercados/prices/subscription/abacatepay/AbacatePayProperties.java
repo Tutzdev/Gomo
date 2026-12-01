@@ -97,7 +97,9 @@ public class AbacatePayProperties {
     }
 
     public void setSignatureKey(String signatureKey) {
-        this.signatureKey = signatureKey == null || signatureKey.isBlank() ? DOCUMENTED_SIGNATURE_KEY : signatureKey.strip();
+        this.signatureKey = signatureKey == null || signatureKey.isBlank()
+                ? DOCUMENTED_SIGNATURE_KEY
+                : signatureKey.strip();
     }
 
     public String getMonthlyProductId() {

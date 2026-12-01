@@ -189,7 +189,8 @@ public class ListGoodPricesService {
         TreeMap<LocalDate, BigDecimal> daily = new TreeMap<>();
 
         for (UUID product : products) {
-            dailyByProduct.getOrDefault(product, Map.of()).forEach((day, price) -> daily.merge(day, price, BigDecimal::min));
+            dailyByProduct.getOrDefault(product, Map.of())
+                    .forEach((day, price) -> daily.merge(day, price, BigDecimal::min));
         }
 
         List<CatalogItemHistoryResponse.PricePoint> points = daily.entrySet().stream()
@@ -202,7 +203,8 @@ public class ListGoodPricesService {
     }
 
     private static boolean isGoodPrice(PriceVerdict verdict) {
-        return verdict.kind() == PriceVerdict.Kind.LOWEST_IN_PERIOD || verdict.kind() == PriceVerdict.Kind.BELOW_AVERAGE;
+        return verdict.kind() == PriceVerdict.Kind.LOWEST_IN_PERIOD
+                || verdict.kind() == PriceVerdict.Kind.BELOW_AVERAGE;
     }
 
     private static boolean isWorthStockingUp(PriceVerdict verdict, CatalogItem catalogItem) {

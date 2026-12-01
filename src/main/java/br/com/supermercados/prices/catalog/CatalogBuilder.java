@@ -323,7 +323,8 @@ public class CatalogBuilder {
                     List<String> missing = Arrays.stream(group.identity.key()
                                     .substring(0, group.identity.key().indexOf('|')).split(" "))
                             .filter(word -> word.length() >= 2 && nameWords.stream().noneMatch(
-                                    present -> present.equals(word) || (present.length() >= 3 && word.startsWith(present))))
+                                    present -> present.equals(word)
+                                            || (present.length() >= 3 && word.startsWith(present))))
                             .map(word -> CatalogSpelling.accented(spellings.getOrDefault(word, titleCase(word))))
                             .toList();
 
@@ -398,7 +399,8 @@ public class CatalogBuilder {
             counts.forEach((key, spelled) -> spellings.put(key, spelled.entrySet().stream()
                     .max(Comparator.comparing((Map.Entry<String, Integer> entry) -> !entry.getKey().chars()
                                     .allMatch(character -> character < 128))
-                            .thenComparing(Map.Entry::getValue).thenComparing(Map.Entry::getKey, Comparator.reverseOrder()))
+                            .thenComparing(Map.Entry::getValue)
+                            .thenComparing(Map.Entry::getKey, Comparator.reverseOrder()))
                     .orElseThrow().getKey()));
 
             return spellings;
@@ -466,10 +468,14 @@ public class CatalogBuilder {
         }
 
         List<String> retailerCategories() {
-            return products.values().stream().map(Offer::category).filter(category -> category != null && !category.isBlank())
-                    .collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).entrySet().stream()
+            return products.values().stream()
+                    .map(Offer::category)
+                    .filter(category -> category != null && !category.isBlank())
+                    .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+                    .entrySet().stream()
                     .sorted(Map.Entry.<String, Long>comparingByValue().reversed().thenComparing(Map.Entry::getKey))
-                    .map(Map.Entry::getKey).toList();
+                    .map(Map.Entry::getKey)
+                    .toList();
         }
 
         private static String cleanName(String name) {

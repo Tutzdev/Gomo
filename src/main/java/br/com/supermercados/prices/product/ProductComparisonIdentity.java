@@ -66,7 +66,8 @@ public record ProductComparisonIdentity(
     }
 
     public static ProductComparisonIdentity from(Product product, Collection<String> declaredBrands) {
-        Set<String> nameWords = new HashSet<>(Arrays.asList(ProductNormalizer.normalizeText(product.getName()).split(" +")));
+        String normalizedName = ProductNormalizer.normalizeText(product.getName());
+        Set<String> nameWords = new HashSet<>(Arrays.asList(normalizedName.split(" +")));
 
         List<String> namedBrands = declaredBrands.stream().filter(brand -> brand != null && !brand.isBlank())
                 .map(brand -> family("", brand)).filter(brand -> !brand.isBlank())
@@ -74,7 +75,9 @@ public record ProductComparisonIdentity(
                 .sorted(Comparator.comparingInt(String::length).reversed()).toList();
 
         String brand = product.getBrand();
-        boolean declaredBrandInName = brand != null && nameWords.containsAll(Arrays.asList(family("", brand).split(" +")));
+
+        boolean declaredBrandInName = brand != null
+                && nameWords.containsAll(Arrays.asList(family("", brand).split(" +")));
 
         if (!declaredBrandInName && !namedBrands.isEmpty()) {brand = namedBrands.getFirst();}
 

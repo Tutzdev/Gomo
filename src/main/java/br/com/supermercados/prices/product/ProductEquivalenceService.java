@@ -71,7 +71,12 @@ public class ProductEquivalenceService {
 
             if (requiresVariant) {
                 identities.replaceAll((id, identity) -> identity.variant() == null
-                    ? new ProductComparisonIdentity(identity.family(), identity.contents(), null, identity.presentation(), false)
+                    ? new ProductComparisonIdentity(
+                        identity.family(),
+                        identity.contents(),
+                        null,
+                        identity.presentation(),
+                        false)
                     : identity);
             }
 
@@ -142,8 +147,13 @@ public class ProductEquivalenceService {
 
         if (linked.isEmpty()) {return matches;}
 
-        Map<UUID, Product> members = products.findAllById(linked.values().stream().flatMap(Set::stream).distinct().toList())
-                .stream().collect(Collectors.toMap(Product::getId, product -> product));
+        List<UUID> linkedIds = linked.values().stream()
+                .flatMap(Set::stream)
+                .distinct()
+                .toList();
+
+        Map<UUID, Product> members = products.findAllById(linkedIds).stream()
+                .collect(Collectors.toMap(Product::getId, product -> product));
 
         Map<UUID, Matches> merged = new LinkedHashMap<>(matches);
 

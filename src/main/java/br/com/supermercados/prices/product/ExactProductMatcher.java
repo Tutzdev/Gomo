@@ -51,7 +51,9 @@ public class ExactProductMatcher {
 
     static String nameIdentity(String name, String brand) {
         String withoutMeasurement = MEASUREMENT.matcher(name).replaceAll(" ");
-        var words = new TreeSet<>(Arrays.asList(ProductNormalizer.normalizeText(withoutMeasurement + " " + brand).split(" ")));
+        String normalized = ProductNormalizer.normalizeText(withoutMeasurement + " " + brand);
+
+        var words = new TreeSet<>(Arrays.asList(normalized.split(" ")));
         words.removeAll(GENERIC_WORDS);
         words.remove("");
 

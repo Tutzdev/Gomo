@@ -60,7 +60,10 @@ public class ProductDiscoveryService {
         representatives.values().forEach(product -> groups.put(product.getId(), matches.get(product.getId())));
         var now = clock.instant();
         var observations = prices.find(groups, selectedStores.stream().map(StoreResponse::id).toList(), now);
-        Map<UUID, StoreResponse> byStore = selectedStores.stream().collect(Collectors.toMap(StoreResponse::id, store -> store));
+
+        Map<UUID, StoreResponse> byStore = selectedStores.stream()
+                .collect(Collectors.toMap(StoreResponse::id, store -> store));
+
         Map<UUID, List<ProductStoreComparison>> offers = new HashMap<>();
 
         observations.byStore().forEach((storeId, records) -> records.forEach((productId, record) -> {

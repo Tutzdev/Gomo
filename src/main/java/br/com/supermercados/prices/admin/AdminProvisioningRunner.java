@@ -37,7 +37,8 @@ public class AdminProvisioningRunner implements ApplicationRunner {
         if (bootstrapEmail.isBlank() || users.existsByRole(UserRole.ADMIN)) {return;}
 
         User user = users.findByEmail(User.normalizeEmail(bootstrapEmail))
-                .orElseThrow(() -> new IllegalStateException("The configured bootstrap administrator must be an existing account"));
+                .orElseThrow(() -> new IllegalStateException(
+                    "The configured bootstrap administrator must be an existing account"));
 
         if (!user.isEmailVerified()) {
             throw new IllegalStateException("The configured bootstrap administrator must have a verified email");

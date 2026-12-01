@@ -98,10 +98,14 @@ public interface PriceRecordRepository extends Repository<PriceRecord, UUID> {
     int insertIfAbsent(@Param("record") PriceRecord record);
 
     @Modifying
-    @Query(value = "UPDATE price_records SET origin_url = :originUrl WHERE id = :id AND origin_url IS NULL", nativeQuery = true)
+    @Query(
+        value = "UPDATE price_records SET origin_url = :originUrl WHERE id = :id AND origin_url IS NULL",
+        nativeQuery = true)
     int fillMissingOrigin(@Param("id") UUID id, @Param("originUrl") String originUrl);
 
     @Modifying
-    @Query(value = "UPDATE price_records SET source_product_name = :name WHERE id = :id AND source_product_name IS NULL", nativeQuery = true)
+    @Query(
+        value = "UPDATE price_records SET source_product_name = :name WHERE id = :id AND source_product_name IS NULL",
+        nativeQuery = true)
     int fillMissingSourceDescription(@Param("id") UUID id, @Param("name") String name);
 }

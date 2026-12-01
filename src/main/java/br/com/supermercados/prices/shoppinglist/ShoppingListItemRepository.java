@@ -45,7 +45,10 @@ public interface ShoppingListItemRepository extends JpaRepository<ShoppingListIt
     long countByShoppingListIdAndCheckedAtIsNull(UUID shoppingListId);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("update ShoppingListItem item set item.checkedAt = null, item.checkedBy = null where item.shoppingListId = :listId")
+    @Query("""
+            update ShoppingListItem item set item.checkedAt = null, item.checkedBy = null
+            where item.shoppingListId = :listId
+            """)
     int clearChecks(UUID listId);
 
     @Query("""

@@ -126,7 +126,9 @@ final class CatalogMatcher {
 
                     if (!abbreviates(description, other)) {continue;}
 
-                    other.stores.forEach(store -> matchesByStore.computeIfAbsent(store, ignored -> new ArrayList<>()).add(other));
+                    other.stores.forEach(store -> matchesByStore
+                            .computeIfAbsent(store, ignored -> new ArrayList<>())
+                            .add(other));
                 }
 
                 for (List<Description> matches : matchesByStore.values()) {
@@ -157,8 +159,11 @@ final class CatalogMatcher {
                 continue;
             }
 
-            List<String> candidates = longer.stream().filter(full -> !used.contains(full) && !repeatsOneLetter(full)
-                    && ((word.length() >= 2 && full.startsWith(word)) || (full.length() >= 4 && word.startsWith(full)))).toList();
+            List<String> candidates = longer.stream()
+                    .filter(full -> !used.contains(full) && !repeatsOneLetter(full))
+                    .filter(full -> (word.length() >= 2 && full.startsWith(word))
+                            || (full.length() >= 4 && word.startsWith(full)))
+                    .toList();
 
             if (candidates.size() != 1) {return false;}
 
@@ -240,8 +245,13 @@ final class CatalogMatcher {
 
         if (firstRoot.equals(secondRoot)) {return;}
 
-        Set<UUID> firstStores = storesByRoot.computeIfAbsent(firstRoot, root -> new HashSet<>(descriptions.get(root).stores));
-        Set<UUID> secondStores = storesByRoot.computeIfAbsent(secondRoot, root -> new HashSet<>(descriptions.get(root).stores));
+        Set<UUID> firstStores = storesByRoot.computeIfAbsent(
+            firstRoot,
+            root -> new HashSet<>(descriptions.get(root).stores));
+
+        Set<UUID> secondStores = storesByRoot.computeIfAbsent(
+            secondRoot,
+            root -> new HashSet<>(descriptions.get(root).stores));
 
         if (firstStores.stream().anyMatch(secondStores::contains)) {return;}
 
