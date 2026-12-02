@@ -20,7 +20,8 @@ public enum PriceSalesChannel {
                 || reference.startsWith("olaclick:")
                 || reference.startsWith("deliveryvip:")
                 || reference.startsWith("instadelivery:")
-                || reference.startsWith("deliveryon:")) {
+                || reference.startsWith("deliveryon:")
+                || reference.startsWith("instabuy:")) {
             return ONLINE;
         }
 
