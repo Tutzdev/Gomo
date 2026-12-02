@@ -70,6 +70,11 @@ class RoyalCollectorTest {
     }
 
     @Test
+    void royalRunsOnVipCommerceAndIsCollectedOnceADay() {
+        assertThat(collector().collectedOnceADay()).isTrue();
+    }
+
+    @Test
     void fullCatalogVisitsDepartmentPagesInsteadOfRestrictingSearchTerms() {
         properties.setFullCatalog(true);
         properties.setSearchTerms(List.of());

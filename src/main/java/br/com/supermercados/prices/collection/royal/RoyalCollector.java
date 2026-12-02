@@ -47,6 +47,11 @@ public class RoyalCollector implements SupermarketCollector {
     }
 
     @Override
+    public boolean collectedOnceADay() {
+        return true;
+    }
+
+    @Override
     public CollectedCatalog collect() {
         RoyalClient.Catalog catalog = client.fetch(clock);
 
