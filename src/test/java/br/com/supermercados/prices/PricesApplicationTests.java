@@ -34,7 +34,7 @@ class PricesApplicationTests {
 
 	@Test
 	void contextLoadsWithVerifiedStoreDirectoryAndNoInventedProductsOrPrices() {
-		assertThat(jdbc.queryForObject("select count(*) from cities", Integer.class)).isEqualTo(4);
+		assertThat(jdbc.queryForObject("select count(*) from cities", Integer.class)).isEqualTo(6);
 		assertThat(jdbc.queryForObject("select count(*) from stores", Integer.class)).isEqualTo(1);
 		assertThat(jdbc.queryForObject("select source_reference from stores", String.class))
 				.isEqualTo("https://redesupermarket.com.br/lojas/supermarket-aterrado/");
