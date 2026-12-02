@@ -27,6 +27,7 @@ public class CatalogLifecycle implements CollectionCompletedListener {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CatalogLifecycle.class);
     private static final Duration FULL_IMPORT_INTERVAL = Duration.ofDays(7);
+    private static final Duration REFUSAL_MEMORY = Duration.ofDays(1);
 
     private final CatalogBuilder builder;
     private final ObjectProvider<CollectionCoordinator> coordinator;
@@ -96,12 +97,14 @@ public class CatalogLifecycle implements CollectionCompletedListener {
     private void refreshOutdatedMarkets(boolean seeded) {
         Set<String> upToDate = seeded ? Set.of() : upToDateCollectors();
         Set<String> imported = importedCollectors();
+        Set<String> refused = refusedCollectors();
 
         LOGGER.info("Atualizando em segundo plano os mercados sem coleta nas últimas {} (em dia: {}) "
-                + "e importando por completo os sem importação completa em {} (importados: {})",
-                refreshWhenOlderThan, upToDate, FULL_IMPORT_INTERVAL, imported);
+                + "e importando por completo os sem importação completa em {} (importados: {}); "
+                + "fontes que recusaram acesso nas últimas {} ficam para a rodada agendada: {}",
+                refreshWhenOlderThan, upToDate, FULL_IMPORT_INTERVAL, imported, REFUSAL_MEMORY, refused);
 
-        coordinator.getObject().refreshAtStartup(upToDate, imported);
+        coordinator.getObject().refreshAtStartup(upToDate, imported, refused);
     }
 
     private boolean withoutPrices() {
@@ -121,6 +124,17 @@ public class CatalogLifecycle implements CollectionCompletedListener {
                 SELECT collector_code FROM collection_runs
                 WHERE full_import AND status IN ('SUCCESS', 'PARTIAL') AND finished_at > ?
                 """, String.class, Timestamp.from(clock.instant().minus(FULL_IMPORT_INTERVAL))));
+    }
+
+    private Set<String> refusedCollectors() {
+        return new HashSet<>(jdbc.queryForList("""
+                SELECT collector_code FROM (
+                    SELECT DISTINCT ON (collector_code) collector_code, status, error_message, started_at
+                    FROM collection_runs
+                    ORDER BY collector_code, started_at DESC
+                ) latest
+                WHERE status = 'FAILED' AND error_message ~ 'HTTP 40[13]( |$)' AND started_at > ?
+                """, String.class, Timestamp.from(clock.instant().minus(REFUSAL_MEMORY))));
     }
 
     private Set<String> upToDateCollectors() {

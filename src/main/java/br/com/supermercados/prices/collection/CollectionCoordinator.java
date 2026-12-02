@@ -131,9 +131,14 @@ public class CollectionCoordinator {
         return run(selected, CatalogOrigin.LIVE, collector -> existingOnly);
     }
 
-    public List<CollectionRunResponse> refreshAtStartup(Set<String> upToDate, Set<String> imported) {
+    public List<CollectionRunResponse> refreshAtStartup(
+        Set<String> upToDate,
+        Set<String> imported,
+        Set<String> refused) {
+
         List<SupermarketCollector> due = collectors.stream()
                 .filter(SupermarketCollector::hasCurrentSource)
+                .filter(collector -> !refused.contains(code(collector)))
                 .filter(collector -> !upToDate.contains(code(collector)) || !imported.contains(code(collector)))
                 .toList();
 

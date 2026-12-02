@@ -163,11 +163,30 @@ class CollectionCoordinatorTest {
         // "never_imported" has current prices but no full import: a new release may read offers it used to skip.
         new CollectionCoordinator(List.of(neverImported, stale, current), ingestion, runs,
                 mock(CollectedCatalogArchive.class), Duration.ZERO, 3)
-                .refreshAtStartup(Set.of("never_imported", "current"), Set.of("stale", "current"));
+                .refreshAtStartup(Set.of("never_imported", "current"), Set.of("stale", "current"), Set.of());
 
         verify(ingestion).ingest(neverImported.metadata(), neverImported.catalog());
         verify(ingestion).refreshExisting(stale.metadata(), stale.catalog());
         assertThat(current.collected).isFalse();
+    }
+
+    @Test
+    void startupLeavesSourcesThatRefusedAccessForTheScheduledRound() {
+        TestCollector refused = new TestCollector("refused", false);
+        TestCollector neverImportedRefused = new TestCollector("never_imported_refused", false);
+
+        List<CollectionRunResponse> results = new CollectionCoordinator(
+            List.of(refused, neverImportedRefused),
+            ingestion,
+            runs,
+            mock(CollectedCatalogArchive.class),
+            Duration.ZERO,
+            3)
+                .refreshAtStartup(Set.of(), Set.of("refused"), Set.of("refused", "never_imported_refused"));
+
+        assertThat(results).isEmpty();
+        assertThat(refused.collected).isFalse();
+        assertThat(neverImportedRefused.collected).isFalse();
     }
 
     private CollectionRunResponse response(CollectorMetadata metadata, CollectionStatus status) {
