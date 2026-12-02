@@ -8,7 +8,6 @@ import br.com.supermercados.prices.collection.CollectedProduct;
 import br.com.supermercados.prices.collection.instadelivery.InstaDeliveryCatalog.Group;
 import br.com.supermercados.prices.collection.instadelivery.InstaDeliveryCatalog.Item;
 import br.com.supermercados.prices.price.StockAvailability;
-import br.com.supermercados.prices.product.ProductNormalizer;
 import tools.jackson.databind.JsonNode;
 
 final class InstaDeliveryProductParser {
@@ -67,10 +66,6 @@ final class InstaDeliveryProductParser {
 
         if (item.type() == SOLD_BY_WEIGHT) {
             throw new IllegalArgumentException("Vendido por peso sem base de preço confirmada");
-        }
-
-        if (!ProductNormalizer.statesMeasurement(item.name())) {
-            throw new IllegalArgumentException("Sem peso ou medida clara");
         }
 
         return item.name();

@@ -64,12 +64,14 @@ class InstaDeliveryCollectorTest {
     }
 
     @Test
-    void neverPublishesAnItemWithoutAClearMeasure() {
-        assertThat(read().products())
-                .extracting(CollectedProduct::name)
-                .doesNotContain("Quiabo Bandeja", "Abacaxi", "Queijo Minas Pequeno", "Pão sal");
+    void publishesAnItemWithoutMeasureWithTheNameAndPriceOfTheStore() {
+        assertThat(product("Quiabo Bandeja").regularPrice()).isEqualByComparingTo("6.49");
+        assertThat(product("Abacaxi").regularPrice()).isEqualByComparingTo("5.99");
+        assertThat(product("Queijo Minas Pequeno").regularPrice()).isEqualByComparingTo("14.99");
+        assertThat(product("Pão sal").regularPrice()).isEqualByComparingTo("0.90");
+        assertThat(read().products()).hasSize(87);
 
-        assertThat(read().warnings()).contains("Produto Quiabo Bandeja: Sem peso ou medida clara");
+        assertThat(read().warnings()).noneMatch(warning -> warning.endsWith("Sem peso ou medida clara"));
     }
 
     @Test
