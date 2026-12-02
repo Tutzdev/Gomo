@@ -13,4 +13,13 @@ class PriceSalesChannelTest {
         assertThat(PriceSalesChannel.fromSourceReference("outra:1")).isEqualTo(PriceSalesChannel.UNSPECIFIED);
         assertThat(PriceSalesChannel.fromSourceReference(null)).isEqualTo(PriceSalesChannel.UNSPECIFIED);
     }
+
+    @Test
+    void storesFoundOnDeliveryPlatformsSellOnline() {
+        assertThat(PriceSalesChannel.fromSourceReference("deliveryvip:acouguepadrao:product:1"))
+                .isEqualTo(PriceSalesChannel.ONLINE);
+
+        assertThat(PriceSalesChannel.fromSourceReference("instadelivery:2irmaoshortifruti:product:1"))
+                .isEqualTo(PriceSalesChannel.ONLINE);
+    }
 }
