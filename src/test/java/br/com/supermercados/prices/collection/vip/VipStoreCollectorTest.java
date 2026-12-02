@@ -37,6 +37,11 @@ class VipStoreCollectorTest {
         assertThat(collector(ServedCity.VOLTA_REDONDA).metadata().cityId()).isEqualTo(ServedCity.VOLTA_REDONDA.id());
     }
 
+    @Test
+    void vipCommerceStoresAreCollectedOnceADay() {
+        assertThat(collector(ServedCity.BARRA_MANSA).collectedOnceADay()).isTrue();
+    }
+
     private VipStoreCollector collector(ServedCity city) {
         VipStoreDefinition definition = new VipStoreDefinition("loja_teste", "Rede", "Rede Centro",
                 URI.create("https://www.rede.com.br"), "/chunk-TESTE.js", 1, 2, 1, 7, "00000000000191", city);

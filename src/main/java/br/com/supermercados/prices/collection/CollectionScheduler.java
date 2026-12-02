@@ -3,12 +3,13 @@ package br.com.supermercados.prices.collection;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,7 @@ public class CollectionScheduler {
     private final ZoneId zone;
     private final Set<String> failedInLastRound = ConcurrentHashMap.newKeySet();
     private final Map<String, LocalDate> refusedOn = new ConcurrentHashMap<>();
+    private final AtomicReference<LocalDate> lastRoundOn = new AtomicReference<>();
 
     public CollectionScheduler(
         CollectionCoordinator coordinator,
@@ -51,10 +53,10 @@ public class CollectionScheduler {
         if (!enabled || coordinator.isRunning()) {return;}
 
         LocalDate today = today();
-        Set<String> skipped = refusedOn(today);
+        Set<String> skipped = skippedOn(today);
 
         if (!skipped.isEmpty()) {
-            LOGGER.info("Fontes que recusaram acesso hoje ficam para amanhã: {}", skipped);
+            LOGGER.info("Fontes já tentadas hoje ficam para amanhã: {}", skipped);
         }
 
         try {
@@ -62,6 +64,7 @@ public class CollectionScheduler {
                     ? coordinator.refreshExistingExcept(skipped)
                     : coordinator.collectAllExcept(skipped);
 
+            lastRoundOn.set(today);
             failedInLastRound.clear();
 
             if (runs != null) {
@@ -131,11 +134,16 @@ public class CollectionScheduler {
         return run.errorMessage() != null && ACCESS_REFUSED.matcher(run.errorMessage()).find();
     }
 
-    private Set<String> refusedOn(LocalDate day) {
-        return refusedOn.entrySet().stream()
-                .filter(entry -> entry.getValue().equals(day))
-                .map(Map.Entry::getKey)
-                .collect(Collectors.toUnmodifiableSet());
+    private Set<String> skippedOn(LocalDate day) {
+        Set<String> skipped = new HashSet<>();
+
+        refusedOn.forEach((code, refusedDay) -> {
+            if (refusedDay.equals(day)) {skipped.add(code);}
+        });
+
+        if (day.equals(lastRoundOn.get())) {skipped.addAll(coordinator.collectedOnceADay());}
+
+        return Set.copyOf(skipped);
     }
 
     private LocalDate today() {

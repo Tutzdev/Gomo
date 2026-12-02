@@ -109,7 +109,7 @@ O mesmo relatório, com o último erro de cada coletor e quantos produtos cada m
 
 | Quando | O quê | Variável |
 | --- | --- | --- |
-| 06h, 12h e 18h | Atualiza os preços dos produtos já conhecidos; fonte que recusa acesso (401/403) só é tentada de novo no dia seguinte | `PRICE_COLLECTION_CRON` |
+| 06h, 12h e 18h | Atualiza os preços dos produtos já conhecidos; as lojas da VipCommerce só entram na rodada das 6h, e fonte que recusa acesso (401/403) só é tentada de novo no dia seguinte | `PRICE_COLLECTION_CRON` |
 | Domingo, 03h | Importa tudo, inclusive os produtos novos que os mercados lançaram | `PRICE_COLLECTION_FULL_CRON` (`-` desliga) |
 | Ao iniciar | Importa tudo nos mercados sem importação completa nos últimos 7 dias; atualiza quem está sem coleta há mais de 8 h | `PRICE_REFRESH_WHEN_OLDER_THAN` |
 | Todo dia, 10h | Recalcula as listas semanais e mensais de quem tem cidade preferida, para o Início comparar com a semana passada; apaga os dias com mais de 60 dias | `RECURRING_LISTS_CRON` (`-` desliga) |

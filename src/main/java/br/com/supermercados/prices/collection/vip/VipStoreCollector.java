@@ -55,6 +55,11 @@ public final class VipStoreCollector implements SupermarketCollector {
     }
 
     @Override
+    public boolean collectedOnceADay() {
+        return true;
+    }
+
+    @Override
     public CollectedCatalog collect() {
         PublicCatalogHttp http = new PublicCatalogHttp(delay);
         String domain = definition.website().getHost().replaceFirst("^www\\.", "");

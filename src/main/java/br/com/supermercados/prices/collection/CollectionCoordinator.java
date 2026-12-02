@@ -9,6 +9,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -83,6 +84,13 @@ public class CollectionCoordinator {
 
     public List<CollectorMetadata> collectors() {
         return collectors.stream().map(SupermarketCollector::metadata).toList();
+    }
+
+    public Set<String> collectedOnceADay() {
+        return collectors.stream()
+                .filter(SupermarketCollector::collectedOnceADay)
+                .map(CollectionCoordinator::code)
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     public boolean isScheduled(String collectorCode) {

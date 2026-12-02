@@ -60,6 +60,22 @@ class CollectionCoordinatorTest {
     }
 
     @Test
+    void listsTheSourcesCollectedOnceADay() {
+        SupermarketCollector daily = mock(SupermarketCollector.class);
+        when(daily.metadata()).thenReturn(new TestCollector("daily", false).metadata());
+        when(daily.collectedOnceADay()).thenReturn(true);
+
+        var coordinator = new CollectionCoordinator(
+            List.of(daily, new TestCollector("every-round", false)),
+            ingestion,
+            runs,
+            mock(CollectedCatalogArchive.class),
+            Duration.ZERO);
+
+        assertThat(coordinator.collectedOnceADay()).containsExactly("daily");
+    }
+
+    @Test
     void failureInOneCollectorDoesNotPreventTheNextCollector() {
         TestCollector failing = new TestCollector("failing", true);
         TestCollector successful = new TestCollector("successful", false);

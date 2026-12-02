@@ -9,4 +9,8 @@ public interface SupermarketCollector {
     default boolean hasCurrentSource() {
         return true;
     }
+
+    default boolean collectedOnceADay() {
+        return false;
+    }
 }

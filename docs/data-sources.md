@@ -8,7 +8,7 @@ Os coletores automáticos implementam `SupermarketCollector` e entregam um catá
 
 ## Regra de entrada
 
-Um mercado só entra no Gomo com **loja online**: e-commerce ou site com catálogo e preço público, lidos como o próprio site do mercado os mostra, 3 vezes por dia (6h, 12h e 18h). Fonte que recusa o acesso (HTTP 401/403) é tentada só uma vez por dia, sem nova tentativa na mesma rodada. Uma resposta 403, login ou captcha descarta a fonte, sem contornar o bloqueio. Preço digitado à mão não entra: o preço anotado na prateleira, a contribuição de usuário, o preço da gôndola no modo "No mercado" e a sugestão de produto saíram em 27/11/2026 (`V60`), porque ninguém para a compra para digitar preço.
+Um mercado só entra no Gomo com **loja online**: e-commerce ou site com catálogo e preço público, lidos como o próprio site do mercado os mostra, 3 vezes por dia (6h, 12h e 18h). As lojas da VipCommerce entram só na primeira rodada do dia, para reduzir o volume de acesso. Fonte que recusa o acesso (HTTP 401/403) é tentada só uma vez por dia, sem nova tentativa na mesma rodada. Uma resposta 403, login ou captcha descarta a fonte, sem contornar o bloqueio. Preço digitado à mão não entra: o preço anotado na prateleira, a contribuição de usuário, o preço da gôndola no modo "No mercado" e a sugestão de produto saíram em 27/11/2026 (`V60`), porque ninguém para a compra para digitar preço.
 
 Continuam fora: agregador de delivery (iFood, Rappi), que bloqueia coleta e cobra mais que a prateleira ([teste de 25/11/2026](#ifood-em-volta-redonda-25112026)), e API paga.
 

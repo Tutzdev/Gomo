@@ -148,6 +148,24 @@ class CollectionSchedulerTest {
     }
 
     @Test
+    void aSourceCollectedOnceADayOnlyJoinsTheFirstRoundOfTheDay() {
+        when(coordinator.collectedOnceADay()).thenReturn(Set.of("spani_resende"));
+
+        CollectionScheduler scheduler = scheduler(true, true);
+
+        scheduler.collectDaily();
+        clock.advance(Duration.ofHours(6));
+        scheduler.collectDaily();
+        clock.advance(Duration.ofHours(6));
+        scheduler.collectDaily();
+        clock.advance(Duration.ofHours(12));
+        scheduler.collectDaily();
+
+        verify(coordinator, times(2)).refreshExistingExcept(Set.of());
+        verify(coordinator, times(2)).refreshExistingExcept(Set.of("spani_resende"));
+    }
+
+    @Test
     void weeklyImportRespectsTheDisabledSchedule() {
         scheduler(false, true).importNewProducts();
 
