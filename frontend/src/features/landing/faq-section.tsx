@@ -30,7 +30,7 @@ export function FaqSection() {
     { question: "Quais cidades e supermercados estão disponíveis?", answer: citiesAnswer },
     {
       question: "Com que frequência os preços são atualizados?",
-      answer: "Os preços dos sites são coletados quatro vezes ao dia. Os conferidos na loja valem por 7 dias. Depois disso, o mercado sai da comparação até ter um preço novo.",
+      answer: "Os preços que os mercados publicam na loja online são coletados até três vezes ao dia, às 6h, 12h e 18h. Mercado sem preço recente sai da comparação até ter um preço novo.",
     },
   ];
 

@@ -22,7 +22,7 @@ export function DealsPage() {
 
   usePageMeta({
     title: `Ofertas da semana${inCity} | ${BRAND.name}`,
-    description: `O que está abaixo do preço de sempre${inCity} em cada mercado agora, com o menor preço dos últimos 90 dias. Atualizado 4 vezes ao dia.`,
+    description: `O que está abaixo do preço de sempre${inCity} em cada mercado agora, com o menor preço dos últimos 90 dias. Atualizado até 3 vezes ao dia.`,
     canonicalPath: "/ofertas",
   });
 

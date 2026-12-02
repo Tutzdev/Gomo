@@ -51,8 +51,8 @@ export function upsellCopy(trigger: UpsellTrigger, context: UpsellContext = {}):
         icon: BellRing,
         title: "Você já tem 2 alertas ativos",
         description:
-          "No Premium os alertas não têm limite e podem avisar a cada coleta de preços, até 4 vezes ao dia. No grátis, o aviso chega no máximo 1 vez ao dia.",
-        unlocks: ["Alertas ilimitados", "Aviso a cada coleta, até 4 vezes ao dia", "Histórico de 90 dias pra definir o preço certo"],
+          "No Premium os alertas não têm limite e podem avisar a cada coleta de preços, até 3 vezes ao dia. No grátis, o aviso chega no máximo 1 vez ao dia.",
+        unlocks: ["Alertas ilimitados", "Aviso a cada coleta, até 3 vezes ao dia", "Histórico de 90 dias pra definir o preço certo"],
       };
     case "BELOW_AVERAGE_ALERTS":
       return {
@@ -60,7 +60,7 @@ export function upsellCopy(trigger: UpsellTrigger, context: UpsellContext = {}):
         title: "Seja avisado quando ficar abaixo do normal",
         description:
           "Sem precisar adivinhar um preço: o Premium compara cada coleta com a média dos últimos 30 dias da cidade e avisa quando cair o quanto você escolher.",
-        unlocks: ["Alerta de 5% a 50% abaixo da média", "Aviso a cada coleta, até 4 vezes ao dia", "Histórico de 90 dias com o veredito do preço"],
+        unlocks: ["Alerta de 5% a 50% abaixo da média", "Aviso a cada coleta, até 3 vezes ao dia", "Histórico de 90 dias com o veredito do preço"],
       };
     case "DEALS_FOR_MY_LISTS":
       return {

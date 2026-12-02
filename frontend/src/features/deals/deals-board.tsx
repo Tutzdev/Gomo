@@ -186,7 +186,7 @@ function emptyTitle(query: string, onlyMyLists: boolean) {
 function emptyDescription(filtered: boolean, dealsInCity: number) {
   if (filtered) return "Tente outra palavra, outro mercado ou outro corredor.";
   if (dealsInCity === 0) {
-    return "Os preços são coletados 4 vezes ao dia; as ofertas aparecem depois de uma semana de histórico na cidade.";
+    return "Os preços são coletados até 3 vezes ao dia; as ofertas aparecem depois de uma semana de histórico na cidade.";
   }
   return "Volte mais tarde: as ofertas mudam a cada coleta.";
 }
