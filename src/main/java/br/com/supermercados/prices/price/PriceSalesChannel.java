@@ -19,7 +19,8 @@ public enum PriceSalesChannel {
                 || reference.startsWith("mercafacil:") || reference.startsWith("hortifruti:product:")
                 || reference.startsWith("olaclick:")
                 || reference.startsWith("deliveryvip:")
-                || reference.startsWith("instadelivery:")) {
+                || reference.startsWith("instadelivery:")
+                || reference.startsWith("deliveryon:")) {
             return ONLINE;
         }
 

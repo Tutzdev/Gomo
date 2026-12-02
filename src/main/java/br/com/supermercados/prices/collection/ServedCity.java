@@ -26,6 +26,18 @@ public record ServedCity(
         "Rio de Janeiro",
         "RJ");
 
+    public static final ServedCity BARRA_DO_PIRAI = new ServedCity(
+        UUID.fromString("d7ee4f7b-d04a-4f6e-9aa9-cdf2e513e0a5"),
+        "Barra do Piraí",
+        "Rio de Janeiro",
+        "RJ");
+
+    public static final ServedCity VALENCA = new ServedCity(
+        UUID.fromString("b403a20b-8a51-4afa-890d-444141317fd5"),
+        "Valença",
+        "Rio de Janeiro",
+        "RJ");
+
     public String label() {
         return name + "/" + stateCode;
     }

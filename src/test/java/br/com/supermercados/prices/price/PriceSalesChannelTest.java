@@ -21,5 +21,8 @@ class PriceSalesChannelTest {
 
         assertThat(PriceSalesChannel.fromSourceReference("instadelivery:2irmaoshortifruti:product:1"))
                 .isEqualTo(PriceSalesChannel.ONLINE);
+
+        assertThat(PriceSalesChannel.fromSourceReference("deliveryon:vitoria:product:pao-de-sal-kg"))
+                .isEqualTo(PriceSalesChannel.ONLINE);
     }
 }
