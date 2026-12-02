@@ -120,6 +120,21 @@ class BasicItemIntegrationTests {
     }
 
     @Test
+    void aTrayWithoutWeightIsNotComparedWithThePriceOfOneKilogram() {
+        price(product("Quiabo (preço de 1 kg)"), STORE_A, "12.90");
+        price(product("Quiabo Bandeja"), STORE_B, "6.49");
+        price(product("Abacaxi"), STORE_B, "5.99");
+        linker.relink();
+
+        BasicItemComparisonResponse okra = basicItems.compare("quiabo", cityId, null, ComparisonAccess.premiumAccess());
+        BasicItemComparisonResponse pineapple = basicItems.compare("abacaxi", cityId, null, ComparisonAccess.premiumAccess());
+
+        assertThat(okra.offers()).extracting(BasicItemComparisonResponse.StoreOffer::storeId).containsExactly(STORE_A);
+        assertThat(okra.missingStores()).extracting(missing -> missing.storeId()).containsExactly(STORE_B);
+        assertThat(pineapple.offers()).extracting(BasicItemComparisonResponse.StoreOffer::storeId).containsExactly(STORE_B);
+    }
+
+    @Test
     void anExactListItemThatIsAnEverydayItemCanSwitchToAnyBrand() {
         UUID user = user();
         UUID bread = product("Pão de Hambúrguer Seven Boys 300g");

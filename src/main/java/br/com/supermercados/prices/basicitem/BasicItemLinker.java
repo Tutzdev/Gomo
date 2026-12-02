@@ -79,6 +79,8 @@ public class BasicItemLinker implements CollectionCompletedListener {
                 row.getBigDecimal("quantity"),
                 row.getString("unit")).orElse(null);
 
+            if (packageAmount == null && item.measure() != Measure.UN) {return;}
+
             links.add(new Link(row.getObject("id", UUID.class), item, packageAmount));
         });
 
