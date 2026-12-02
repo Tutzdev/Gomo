@@ -1,41 +1,40 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Plus, Sparkles } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
 import { useAuth } from "@/features/auth/auth-context";
-import { PlanComparison } from "@/features/plan/subscription/plan-comparison";
-import { PlanActions, PlanPicker } from "@/features/plan/subscription/plan-picker";
-import { dailyCostLabel, priceLabel } from "@/features/plan/subscription/pricing";
+import { PlanActions } from "@/features/plan/subscription/plan-picker";
+import { PremiumReceipt } from "@/features/plan/subscription/premium-receipt";
+import { priceLabel } from "@/features/plan/subscription/pricing";
 import { useCheckoutAction } from "@/features/plan/subscription/use-checkout-action";
 import { useTrialAction } from "@/features/plan/subscription/use-trial-action";
 import { formatCurrency } from "@/lib/brand";
-import "@/components/ui/animated-icons.css";
 import { useDefaultCityId } from "@/lib/use-default-city";
 import { subscriptionApi } from "@/services/gomo-api";
 import type { BillingCycle, PremiumValue } from "@/types/api";
 
-const objections = (paymentOpen: boolean) => [
+const questions = (paymentOpen: boolean) => [
   {
     question: "Posso cancelar?",
     answer:
-      "Sim, quando quiser e sem multa, no seu perfil. O teste grátis termina na hora e a conta volta ao plano grátis, com suas listas preservadas. Na assinatura paga, o Premium continua até o fim do período que você já pagou.",
+      "Sim, quando quiser e sem multa, no seu perfil. O teste grátis termina na hora e a conta volta ao plano grátis, com as suas listas guardadas. Na assinatura paga, o Premium continua até o fim do período já pago.",
   },
   {
     question: "Os preços são atualizados mesmo?",
     answer:
-      "Sim. O Gomo coleta os preços publicados pelos mercados quatro vezes ao dia, às 6h, 11h, 16h e 21h, e cada preço mostra quando foi coletado. Mercado sem preço recente fica fora da comparação, em vez de aparecer com um valor velho.",
+      "Sim. O Gomo lê os preços que os próprios mercados publicam na loja online, até três vezes por dia, às 6h, 12h e 18h. Cada preço mostra quando foi lido, e mercado sem preço recente fica fora da comparação em vez de aparecer com valor velho.",
   },
   {
     question: "Funciona na minha cidade?",
     answer:
-      "O Gomo compara as cidades onde já coleta preços, e novas cidades entram aos poucos. No plano grátis você já vê quais mercados da sua cidade têm preço. Se a sua cidade ainda não aparece, o Premium não muda isso, então vale conferir no grátis primeiro.",
+      "O Gomo compara as cidades onde já tem preços, e novas cidades entram aos poucos. No plano grátis você já vê quais mercados da sua cidade aparecem. Se a sua cidade ainda não está lá, o Premium não muda isso, então confira no grátis primeiro.",
   },
   {
     question: "O que acontece depois dos 7 dias?",
     answer: paymentOpen
-      ? "A conta volta sozinha ao plano grátis. Nada é cobrado: o teste não pede cartão. Para continuar no Premium, é só assinar aqui quando quiser."
-      : "A conta volta sozinha ao plano grátis. Nada é cobrado: o teste não pede cartão e o pagamento online ainda está em implantação.",
+      ? "A conta volta sozinha ao plano grátis. Nada é cobrado, porque o teste não pede cartão. Para continuar no Premium, é só assinar aqui."
+      : "A conta volta sozinha ao plano grátis. Nada é cobrado, porque o teste não pede cartão.",
   },
 ];
 
@@ -55,68 +54,55 @@ export function SubscriptionPage() {
   const value = premiumValue.data?.savings ? premiumValue.data : null;
 
   return (
-    <div className="subscription-page motion-icons min-h-screen bg-white text-foreground">
+    <div className="subscription-page min-h-screen text-foreground">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
         <Link to="/" aria-label="Gomo, página inicial" className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
           <BrandLogo />
         </Link>
-        <Link to={user ? "/app" : "/"} className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-muted hover:text-foreground">
+        <Link to={user ? "/app" : "/"} className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-semibold text-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
           <ArrowLeft className="size-4" aria-hidden />
           {user ? "Voltar ao app" : "Voltar"}
         </Link>
       </header>
 
-      <main>
-        <section className="subscription-hero">
-          <div className="mx-auto max-w-6xl px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
-            <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white px-3 py-1.5 text-sm font-semibold text-primary-dark">
-              <Sparkles className="size-4" aria-hidden />
-              7 dias grátis, sem cartão
-            </p>
-            <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.25rem,5vw,3.75rem)] font-bold leading-[1.04] tracking-[-0.04em] text-balance">
-              {value ? `Economize ${formatCurrency(value.savings!)} na sua próxima compra` : "Pague menos no mercado sem pesquisar loja por loja"}
-            </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-8 text-[#4d3f3e]">
-              Compare todos os mercados da sua cidade e nunca mais pague caro.
-            </p>
-          </div>
+      <main className="subscription-main">
+        <section className="subscription-intro" aria-labelledby="subscription-title">
+          {returnedFromPayment && user ? <PaymentReturnNotice /> : null}
+          <h1 id="subscription-title" className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.03em] text-balance">
+            {value ? `Economize ${formatCurrency(value.savings!)} na sua próxima compra` : "Pague menos no mercado sem pesquisar loja por loja"}
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-8 text-muted">
+            O Gomo junta os preços dos mercados da sua cidade. O Premium mostra todos eles e diz onde comprar cada item da sua lista.
+          </p>
+          {value ? <ValueProof value={value} /> : null}
         </section>
 
-        <div className="subscription-layout mx-auto max-w-6xl px-4 pb-28 sm:px-6 lg:pb-20">
-          <div className="subscription-layout__aside">
-            <div className="lg:sticky lg:top-6">
-              {returnedFromPayment && user ? <PaymentReturnNotice /> : null}
-              <PlanPicker cycle={cycle} onCycleChange={setCycle} action={action} checkout={checkout} />
-            </div>
-          </div>
-
-          <div className="subscription-layout__main space-y-14">
-            {value ? <ValueProof value={value} /> : null}
-            <PlanComparison />
-            <section aria-labelledby="objections-title">
-              <h2 id="objections-title" className="font-display text-2xl font-bold tracking-[-0.02em]">Antes de começar</h2>
-              <div className="mt-5 border-t border-border">
-                {objections(checkout.available).map(({ question, answer }) => (
-                  <details key={question} className="subscription-faq group border-b border-border">
-                    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
-                      {question}
-                      <Plus className="size-5 shrink-0 text-primary transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" aria-hidden />
-                    </summary>
-                    <p className="max-w-2xl pb-5 pr-8 text-sm leading-6 text-muted">{answer}</p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          </div>
+        <div className="subscription-receipt">
+          <PremiumReceipt cycle={cycle} onCycleChange={setCycle} action={action} checkout={checkout} />
         </div>
+
+        <section className="subscription-questions" aria-labelledby="questions-title">
+          <h2 id="questions-title" className="font-display text-2xl font-bold">Dúvidas comuns</h2>
+          <div className="mt-4 border-t border-border-strong">
+            {questions(checkout.available).map(({ question, answer }) => (
+              <details key={question} className="group border-b border-border-strong">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+                  {question}
+                  <Plus className="size-5 shrink-0 text-primary transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" aria-hidden />
+                </summary>
+                <p className="max-w-xl pb-5 pr-8 leading-7 text-muted">{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </main>
 
       <div className="subscription-sticky-cta" role="region" aria-label="Assinar o Premium">
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold">Premium {cycle === "ANNUAL" ? "anual" : "mensal"}</p>
-          <p className="truncate text-xs text-muted">{priceLabel(cycle)}, {dailyCostLabel(cycle)}</p>
+          <p className="truncate font-bold">Premium {cycle === "ANNUAL" ? "anual" : "mensal"}</p>
+          <p className="truncate text-xs text-muted">{priceLabel(cycle)}</p>
         </div>
-        <div className="w-44 shrink-0">
+        <div className="shrink-0">
           <PlanActions action={action} checkout={checkout} cycle={cycle} compact />
         </div>
       </div>
@@ -127,7 +113,6 @@ export function SubscriptionPage() {
 const CONFIRMATION_CHECKS = 10;
 const CONFIRMATION_INTERVAL_MS = 3000;
 
-// Só a confirmação do provedor libera o Premium: a conta é recarregada algumas vezes, sem confiar no link de volta.
 function PaymentReturnNotice() {
   const { user, refreshUser } = useAuth();
   const queryClient = useQueryClient();
@@ -147,27 +132,21 @@ function PaymentReturnNotice() {
   }, [checks, confirmed, queryClient, refreshUser]);
 
   return (
-    <p role="status" className="mb-4 rounded-lg bg-success-soft px-4 py-3 text-sm font-semibold text-success">
+    <p role="status" className="mb-6 rounded-lg bg-success-soft px-4 py-3 font-semibold text-success">
       {confirmed
         ? "Pagamento confirmado. Seu Premium está ativo."
         : checks < CONFIRMATION_CHECKS
-          ? "Pagamento recebido. Estamos ativando seu Premium, leva alguns segundos…"
-          : "Ainda não recebemos a confirmação do pagamento. Ela pode levar alguns minutos; atualize a página daqui a pouco."}
+          ? "Pagamento recebido. Ativando o seu Premium, leva alguns segundos…"
+          : "A confirmação do pagamento ainda não chegou. Ela pode levar alguns minutos; atualize a página daqui a pouco."}
     </p>
   );
 }
 
 function ValueProof({ value }: { value: PremiumValue }) {
   return (
-    <section className="value-proof" aria-labelledby="value-proof-title">
-      <p id="value-proof-title" className="text-sm font-bold text-primary-dark">Calculado com a sua lista</p>
-      <p className="mt-2 font-display text-2xl font-bold leading-tight tracking-[-0.02em]">
-        Na lista “{value.listName}”, o Premium encontra {formatCurrency(value.savings!)} de economia.
-      </p>
-      <p className="mt-2 text-sm leading-6 text-[#4d3f3e]">
-        É quanto sai mais barato comprar cada item onde ele custa menos, dividindo entre {value.storeCount} mercados, do que fazer tudo no
-        melhor mercado sozinho. Valores com os preços atuais.
-      </p>
-    </section>
+    <p className="mt-6 max-w-xl border-l-4 border-primary pl-4 leading-7">
+      Calculado com a sua lista “{value.listName}”: comprar cada item onde ele custa menos, entre {value.storeCount} mercados, sai{" "}
+      {formatCurrency(value.savings!)} mais barato do que fazer tudo no melhor mercado sozinho.
+    </p>
   );
 }
