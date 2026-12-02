@@ -14,7 +14,7 @@ import br.com.supermercados.prices.collection.SupermarketCollector;
 import tools.jackson.databind.ObjectMapper;
 
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(name = "app.collection.regional.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "app.collection.instabuy.enabled", havingValue = "true")
 public class InstabuyConfiguration {
 
     static final Duration DELAY = Duration.ofSeconds(2);
