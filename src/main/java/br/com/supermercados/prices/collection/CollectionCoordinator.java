@@ -106,6 +106,23 @@ public class CollectionCoordinator {
         return collectSelected(collectorCode, CatalogOrigin.LIVE, true);
     }
 
+    public List<CollectionRunResponse> collectAllExcept(Set<String> skipped) {
+        return collectEvery(skipped, false);
+    }
+
+    public List<CollectionRunResponse> refreshExistingExcept(Set<String> skipped) {
+        return collectEvery(skipped, true);
+    }
+
+    private List<CollectionRunResponse> collectEvery(Set<String> skipped, boolean existingOnly) {
+        List<SupermarketCollector> selected = collectors.stream()
+                .filter(SupermarketCollector::hasCurrentSource)
+                .filter(collector -> !skipped.contains(code(collector)))
+                .toList();
+
+        return run(selected, CatalogOrigin.LIVE, collector -> existingOnly);
+    }
+
     public List<CollectionRunResponse> refreshAtStartup(Set<String> upToDate, Set<String> imported) {
         List<SupermarketCollector> due = collectors.stream()
                 .filter(SupermarketCollector::hasCurrentSource)

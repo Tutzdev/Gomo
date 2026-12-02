@@ -39,6 +39,27 @@ class CollectionCoordinatorTest {
     }
 
     @Test
+    void aScheduledRoundLeavesTheSkippedSourcesUntouched() {
+        TestCollector refused = new TestCollector("refused", false);
+        TestCollector collected = new TestCollector("collected", false);
+        when(runs.start(collected.metadata(), false)).thenReturn(response(collected.metadata(), CollectionStatus.RUNNING));
+        when(ingestion.ingest(any(), any())).thenReturn(new CollectionResult(
+                UUID.randomUUID(), UUID.randomUUID(), 0, 0, 0, 0, 0, null));
+        when(runs.finish(any(), any())).thenReturn(response(collected.metadata(), CollectionStatus.SUCCESS));
+
+        var coordinator = new CollectionCoordinator(
+            List.of(refused, collected),
+            ingestion,
+            runs,
+            mock(CollectedCatalogArchive.class),
+            Duration.ZERO);
+
+        assertThat(coordinator.refreshExistingExcept(Set.of("refused"))).hasSize(1);
+        assertThat(refused.collected).isFalse();
+        assertThat(collected.collected).isTrue();
+    }
+
+    @Test
     void failureInOneCollectorDoesNotPreventTheNextCollector() {
         TestCollector failing = new TestCollector("failing", true);
         TestCollector successful = new TestCollector("successful", false);

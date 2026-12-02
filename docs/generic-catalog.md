@@ -83,7 +83,7 @@ O ID de cada item é estável por chave. Um item que deixa de cumprir o mínimo 
 
 ## Atualização dos preços
 
-- **Coleta agendada:** quatro vezes ao dia (`PRICE_COLLECTION_CRON`, padrão 06h, 11h, 16h e 21h).
+- **Coleta agendada:** três vezes ao dia (`PRICE_COLLECTION_CRON`, padrão 06h, 12h e 18h).
 - **Coleta ao iniciar:** os coletores sem execução concluída nas últimas `PRICE_REFRESH_WHEN_OLDER_THAN` (padrão 8 h) são atualizados em segundo plano, e os que estão em dia são pulados. Assim, uma máquina que ficou desligada não passa o dia exibindo preços vencidos. Um mercado sem importação completa nos últimos 7 dias é importado por inteiro, para que um coletor corrigido num deploy traga logo os produtos que antes descartava.
 - **Coleta em paralelo:** os coletores baixam ao mesmo tempo (`PRICE_COLLECTION_PARALLELISM`, padrão 3), pois cada um consulta o site do próprio mercado. A gravação no banco continua sequencial.
 - **Páginas maiores na Nagumo:** a loja responde 200 itens por página no mesmo tempo que 50 (`NAGUMO_PAGE_SIZE`, padrão 200), o que reduz as requisições em quatro vezes.
