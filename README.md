@@ -10,9 +10,9 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white" alt="Java 21">
   <img src="https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot 4.1">
-  <img src="https://img.shields.io/badge/PostgreSQL-52_migrações_Flyway-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL + Flyway">
+  <img src="https://img.shields.io/badge/PostgreSQL-58_migrações_Flyway-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL + Flyway">
   <img src="https://img.shields.io/badge/Spring_Security-tokens_opacos-6DB33F?logo=springsecurity&logoColor=white" alt="Spring Security">
-  <img src="https://img.shields.io/badge/testes-2044-success" alt="2.044 testes">
+  <img src="https://img.shields.io/badge/testes-2107-success" alt="2.107 testes">
   <img src="https://img.shields.io/badge/deploy-GitHub_Actions_→_VPS-2088FF?logo=githubactions&logoColor=white" alt="Deploy contínuo">
 </p>
 
@@ -65,6 +65,7 @@ Detalhes em [`docs/generic-catalog.md`](docs/generic-catalog.md) e [`docs/produc
 - **Preço de sempre** com uma definição só (média do menor preço de cada dia nos 30 dias antes de hoje, tabela `daily_lowest_prices` mantida por trigger), usada pelo veredito, pelo alerta, pelas ofertas e pela "Hora de estocar".
 - **Ofertas da semana** em página pública (`/ofertas`, no sitemap): o que está pelo menos 10% abaixo do preço de sempre em cada mercado agora, com busca por palavra (sem acento, no nome, na marca e no mercado) e filtro de mercado e corredor; no Premium, só o que está nas listas da pessoa.
 - **Compra dividida:** num mercado só, em **no máximo 2 mercados** (a dupla mais barata, desde que a segunda parada economize pelo menos R$ 5) ou em todos, com a rota a partir da localização e a **economia real** depois da gasolina ou do ônibus, calculada no navegador.
+- **Minhas compras:** uma compra com nome ("Churrasco de sábado") e qualquer item, sem preço e sem mercado, com quantidade e sugestões dos itens básicos ao digitar. É só ir marcando; "Desmarcar tudo" reaproveita a mesma compra. Vale para toda conta, com até 50 compras de 200 itens.
 - **Modo "No mercado":** a lista vira checklist no mercado escolhido, com o preço previsto de cada item e "Terminei a compra". Funciona com sinal fraco: as mudanças esperam numa fila no aparelho.
 - **Minha economia:** cada compra registrada é comparada com a média dos mercados da cidade naquele momento; o Início abre com "Em outubro, o Gomo te fez economizar R$ 83".
 - **Listas de compras** semanais e mensais recalculadas ("hoje sai R$ 412 no Bramil, R$ 18 a menos que semana passada"), **compartilhadas** com a casa por link de convite, com **Hora de estocar** (despensa no menor preço do período) e **equivalente mais barato** por kg ou litro.
@@ -108,8 +109,8 @@ A interface web (`frontend/`, em React) consome só a API `/api/v1` e é publica
 
 ## Qualidade e entrega
 
-- **2.044 testes**: 1.982 no backend (JUnit 5, Spring Boot Test e MockMvc) — parsers dos coletores com fixtures reais de cada site, regras do catálogo genérico, comparação de listas, limites do plano, autenticação e persistência — e 62 no frontend (Vitest) para as contas que envolvem dinheiro, a rota, a fila do modo "No mercado" e o celular dos avisos no WhatsApp.
-- **52 migrações Flyway** versionadas, com o Hibernate só validando o schema.
+- **2.107 testes**: 2.040 no backend (JUnit 5, Spring Boot Test e MockMvc) — parsers dos coletores com fixtures reais de cada site, regras do catálogo genérico, comparação de listas, limites do plano, autenticação e persistência — e 67 no frontend (Vitest) para as contas que envolvem dinheiro, a rota, a fila do modo "No mercado" e o celular dos avisos no WhatsApp.
+- **58 migrações Flyway** versionadas, com o Hibernate só validando o schema.
 - **Deploy contínuo:** push na `main` → GitHub Actions (testes com PostgreSQL descartável, testes e build do frontend) → SSH com *forced command* na VPS → `deploy.sh <sha>`, que faz backup do banco antes das migrations. A chave do deploy só aceita esse comando.
 - **Docker Compose** com API, PostgreSQL e Mailpit para rodar o ambiente completo.
 

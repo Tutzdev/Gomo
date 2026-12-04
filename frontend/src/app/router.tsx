@@ -120,6 +120,18 @@ export const router = createBrowserRouter([
             lazy: () => import("@/routes/app/overview-page").then(({ OverviewPage }) => ({ Component: OverviewPage })),
           },
           {
+            path: "compras",
+            lazy: () => import("@/routes/app/checklists-page").then(({ ChecklistsPage }) => ({
+              Component: ChecklistsPage,
+            })),
+          },
+          {
+            path: "compras/:id",
+            lazy: () => import("@/routes/app/checklist-page").then(({ ChecklistPage }) => ({
+              Component: ChecklistPage,
+            })),
+          },
+          {
             path: "listas",
             lazy: () => import("@/routes/app/shopping-lists-page").then(({ ShoppingListsPage }) => ({
               Component: ShoppingListsPage,

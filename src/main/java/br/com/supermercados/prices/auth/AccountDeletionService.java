@@ -27,6 +27,7 @@ public class AccountDeletionService {
         "DELETE FROM shopping_list_invites WHERE created_by = ?",
         "UPDATE shopping_list_items SET checked_by = NULL WHERE checked_by = ?",
         "DELETE FROM shopping_lists WHERE user_id = ?",
+        "DELETE FROM checklists WHERE user_id = ?",
         "DELETE FROM alert_notifications WHERE user_id = ?",
         "DELETE FROM whatsapp_contacts WHERE user_id = ?",
         "DELETE FROM price_alerts WHERE user_id = ?",

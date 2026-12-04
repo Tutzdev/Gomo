@@ -676,3 +676,26 @@ export interface RecurringList {
   difference: number | null;
   listChanged: boolean;
 }
+
+export interface ChecklistSummary {
+  id: string;
+  name: string;
+  itemCount: number;
+  checkedCount: number;
+  updatedAt: string;
+}
+
+export interface ChecklistItem {
+  id: string;
+  name: string;
+  quantity: number;
+  checkedAt: string | null;
+}
+
+export interface Checklist {
+  id: string;
+  name: string;
+  items: ChecklistItem[];
+  createdAt: string;
+  updatedAt: string;
+}

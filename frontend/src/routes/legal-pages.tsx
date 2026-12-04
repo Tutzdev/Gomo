@@ -22,7 +22,7 @@ export function PrivacyPage() {
       <h2>Dados que guardamos</h2>
       <ul>
         <li><strong>Conta:</strong> nome, e-mail e a confirmação do e-mail. A senha é guardada apenas como hash (BCrypt): ninguém, nem a equipe do Gomo, consegue lê-la.</li>
-        <li><strong>O que você cria no app:</strong> listas de compras, alertas de preço e as notificações deles, cidade preferida e mercados favoritos.</li>
+        <li><strong>O que você cria no app:</strong> listas de compras, as compras que você anota e marca em “Minhas compras”, alertas de preço e as notificações deles, cidade preferida e mercados favoritos.</li>
         <li><strong>Plano:</strong> se a conta é grátis ou Premium e até quando o Premium está pago.</li>
         <li><strong>Sessão:</strong> um código de acesso guardado num cookie do Gomo, que só o nosso servidor lê (o cookie é HttpOnly e não serve para rastrear você). Do nosso lado ele fica só como hash e vale por 12 horas; sair da conta apaga o cookie.</li>
         <li><strong>Segurança:</strong> o endereço IP de quem tenta entrar ou criar conta é usado, apenas na memória do servidor e por no máximo uma hora, para limitar tentativas repetidas. O servidor também mantém registros técnicos de acesso por um período curto, para investigar falhas e abusos.</li>

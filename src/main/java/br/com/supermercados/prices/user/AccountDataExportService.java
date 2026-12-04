@@ -108,6 +108,7 @@ public class AccountDataExportService {
         export.put("cidadePreferida", preferredCity(userId));
         export.put("mercadosFavoritos", rows(FAVORITE_STORES, userId));
         export.put("listasDeCompras", shoppingLists(userId));
+        export.put("minhasCompras", checklists(userId));
         export.put("alertasDePreco", rows(PRICE_ALERTS, userId));
         export.put("avisosDePreco", rows(ALERT_NOTIFICATIONS, userId));
         export.put("whatsapp", rows(WHATSAPP, userId).stream().findFirst().orElse(null));
@@ -144,6 +145,26 @@ public class AccountDataExportService {
                         LEFT JOIN catalog_items c ON c.id = i.catalog_item_id
                     WHERE i.shopping_list_id = ? ORDER BY 1
                     """, list.get("id")));
+
+            return row;
+        }).toList();
+    }
+
+    private List<Map<String, Object>> checklists(UUID userId) {
+        List<Map<String, Object>> found = jdbc.queryForList("""
+                SELECT id, name, created_at, updated_at FROM checklists WHERE user_id = ? ORDER BY created_at
+                """, userId);
+
+        return found.stream().map(checklist -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("nome", checklist.get("name"));
+            row.put("criadaEm", readable(checklist.get("created_at")));
+            row.put("atualizadaEm", readable(checklist.get("updated_at")));
+
+            row.put("itens", rows("""
+                    SELECT name AS "item", quantity AS "quantidade", checked_at AS "marcadoEm"
+                    FROM checklist_items WHERE checklist_id = ? ORDER BY created_at, id
+                    """, checklist.get("id")));
 
             return row;
         }).toList();

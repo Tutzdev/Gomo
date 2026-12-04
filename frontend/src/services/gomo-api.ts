@@ -1,6 +1,9 @@
 import { apiRequest, queryString } from "@/lib/api";
 import type {
   SupermarketChain,
+  Checklist,
+  ChecklistItem,
+  ChecklistSummary,
   AdminAudit,
   AlertNotification,
   AuthResponse,
@@ -276,6 +279,26 @@ export const whatsAppApi = {
   save: (input: WhatsAppContactInput) =>
     apiRequest<WhatsAppContact>("/users/me/whatsapp", { method: "PUT", body: input }),
   remove: () => apiRequest<WhatsAppContact>("/users/me/whatsapp", { method: "DELETE" }),
+};
+
+export const checklistApi = {
+  list: () => apiRequest<ChecklistSummary[]>("/checklists"),
+  get: (id: string) => apiRequest<Checklist>(`/checklists/${id}`),
+  create: (name: string) => apiRequest<Checklist>("/checklists", { method: "POST", body: { name } }),
+  rename: (id: string, name: string) =>
+    apiRequest<Checklist>(`/checklists/${id}`, { method: "PUT", body: { name } }),
+  remove: (id: string) => apiRequest<void>(`/checklists/${id}`, { method: "DELETE" }),
+  addItem: (id: string, item: { name: string; quantity: number }) =>
+    apiRequest<ChecklistItem>(`/checklists/${id}/items`, { method: "POST", body: item }),
+  changeQuantity: (id: string, itemId: string, quantity: number) =>
+    apiRequest<ChecklistItem>(`/checklists/${id}/items/${itemId}`, { method: "PUT", body: { quantity } }),
+  removeItem: (id: string, itemId: string) =>
+    apiRequest<void>(`/checklists/${id}/items/${itemId}`, { method: "DELETE" }),
+  check: (id: string, itemId: string) =>
+    apiRequest<ChecklistItem>(`/checklists/${id}/items/${itemId}/check`, { method: "PUT" }),
+  uncheck: (id: string, itemId: string) =>
+    apiRequest<ChecklistItem>(`/checklists/${id}/items/${itemId}/check`, { method: "DELETE" }),
+  uncheckAll: (id: string) => apiRequest<Checklist>(`/checklists/${id}/checks`, { method: "DELETE" }),
 };
 
 export const shoppingListApi = {
