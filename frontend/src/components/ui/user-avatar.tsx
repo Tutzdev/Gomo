@@ -1,19 +1,30 @@
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { initials } from "@/lib/initials";
+
+type AvatarTone = "soft" | "sidebar";
+
+const TONES: Record<AvatarTone, string> = {
+  soft: "bg-primary-soft text-primary",
+  sidebar: "bg-white text-sidebar",
+};
 
 interface UserAvatarProps {
   pictureUrl?: string | null;
+  name?: string;
+  tone?: AvatarTone;
   className?: string;
 }
 
-export function UserAvatar({ pictureUrl, className }: UserAvatarProps) {
+export function UserAvatar({ pictureUrl, name, tone = "soft", className = "size-9" }: UserAvatarProps) {
   const [broken, setBroken] = useState(false);
 
   const showPicture = Boolean(pictureUrl) && !broken;
+  const letters = name ? initials(name) : "";
 
   return (
     <span
-      className={cn("grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary-soft text-primary", className)}
+      className={cn("grid shrink-0 place-items-center overflow-hidden rounded-full", TONES[tone], className)}
       aria-hidden
     >
       {showPicture ? (
@@ -24,6 +35,8 @@ export function UserAvatar({ pictureUrl, className }: UserAvatarProps) {
           className="size-full object-cover"
           onError={() => setBroken(true)}
         />
+      ) : letters ? (
+        <span className="text-xs font-bold leading-none">{letters}</span>
       ) : (
         <DefaultAvatar />
       )}

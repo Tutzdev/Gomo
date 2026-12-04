@@ -1,15 +1,26 @@
-import { ChevronLeft, ChevronRight, LogIn, LogOut, X } from "lucide-react";
+import * as Tooltip from "@radix-ui/react-tooltip";
+import { ChevronLeft, ChevronRight, LogIn, X } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
-import { isNavigationActive, visibleNavigation } from "@/components/layout/navigation";
+import {
+  isNavigationActive,
+  isNavigationGroup,
+  visibleSidebar,
+  type NavigationItem,
+} from "@/components/layout/navigation";
+import { SidebarFlyoutGroup, SidebarGroup } from "@/components/layout/sidebar-group";
+import { SidebarHint } from "@/components/layout/sidebar-hint";
+import { useOpenGroups } from "@/components/layout/sidebar-open-groups";
+import { sidebarRowClass } from "@/components/layout/sidebar-styles";
+import { SidebarUserMenu } from "@/components/layout/sidebar-user-menu";
 import { SUPPORT_WHATSAPP_NUMBER, SUPPORT_WHATSAPP_URL } from "@/components/layout/support";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { cn } from "@/lib/cn";
-import type { UserRole } from "@/types/api";
+import type { User } from "@/types/api";
 
 interface DashboardSidebarProps {
   collapsed: boolean;
-  role: UserRole | null;
+  user: User | null;
   returnPath: string;
   onToggle?: () => void;
   onClose?: () => void;
@@ -19,7 +30,7 @@ interface DashboardSidebarProps {
 
 export function DashboardSidebar({
   collapsed,
-  role,
+  user,
   returnPath,
   onToggle,
   onClose,
@@ -27,103 +38,133 @@ export function DashboardSidebar({
   onLogout,
 }: DashboardSidebarProps) {
   const { pathname } = useLocation();
-  const items = visibleNavigation(role);
-  const actionClass = cn(
-    "dashboard-nav-action flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-white/78 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white",
-    collapsed && "flex-col justify-center gap-1 px-1 py-2 text-xs",
-  );
+  const groups = useOpenGroups(pathname);
+  const entries = visibleSidebar(user?.role ?? null);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className={cn("flex h-16 shrink-0 items-center border-b border-white/10 px-4 lg:h-18", collapsed ? "justify-center" : "justify-between")}>
-        <NavLink
-          to={role === null ? "/" : "/app"}
-          aria-label="Gomo — início"
-          onClick={onNavigate}
-          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <BrandLogo compact={collapsed} className={collapsed ? "" : "h-8 brightness-0 invert"} />
-        </NavLink>
-        {onClose ? (
-          <button type="button" className="sidebar-icon-button" onClick={onClose} aria-label="Fechar menu">
-            <X className="size-5" aria-hidden />
-          </button>
-        ) : !collapsed && onToggle ? (
-          <button type="button" className="sidebar-icon-button" onClick={onToggle} aria-label="Diminuir o menu">
-            <ChevronLeft className="size-5" aria-hidden />
+    <Tooltip.Provider delayDuration={200} skipDelayDuration={300} disableHoverableContent>
+      <div className="flex h-full min-h-0 flex-col">
+        <div className={cn("flex h-16 shrink-0 items-center border-b border-white/10 px-4 lg:h-18", collapsed ? "justify-center" : "justify-between")}>
+          <NavLink
+            to={user === null ? "/" : "/app"}
+            aria-label="Gomo — início"
+            onClick={onNavigate}
+            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <BrandLogo compact={collapsed} className={collapsed ? "" : "h-8 brightness-0 invert"} />
+          </NavLink>
+          {onClose ? (
+            <button type="button" className="sidebar-icon-button" onClick={onClose} aria-label="Fechar menu">
+              <X className="size-5" aria-hidden />
+            </button>
+          ) : !collapsed && onToggle ? (
+            <button type="button" className="sidebar-icon-button" onClick={onToggle} aria-label="Diminuir o menu">
+              <ChevronLeft className="size-5" aria-hidden />
+            </button>
+          ) : null}
+        </div>
+
+        {collapsed && onToggle ? (
+          <button type="button" className="sidebar-icon-button mx-auto mt-3" onClick={onToggle} aria-label="Mostrar o menu completo">
+            <ChevronRight className="size-5" aria-hidden />
           </button>
         ) : null}
-      </div>
 
-      {collapsed && onToggle ? (
-        <button type="button" className="sidebar-icon-button mx-auto mt-3" onClick={onToggle} aria-label="Mostrar o menu completo">
-          <ChevronRight className="size-5" aria-hidden />
-        </button>
-      ) : null}
+        <nav aria-label="Navegação principal" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
+          <ul className="space-y-1">
+            {entries.map((entry) => {
+              if (!isNavigationGroup(entry)) {
+                return (
+                  <li key={entry.to}>
+                    <SidebarLink item={entry} collapsed={collapsed} onNavigate={onNavigate} />
+                  </li>
+                );
+              }
 
-      <nav aria-label="Navegação principal" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
-        <ul className="space-y-1">
-          {items.map((item) => {
-            const Icon = item.icon;
-            const active = isNavigationActive(item, pathname);
-            return (
-              <li key={item.to}>
-                <NavLink
-                  to={item.to}
-                  end={item.to === "/app"}
-                  onClick={onNavigate}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "dashboard-nav-action flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
-                    active ? "bg-white text-sidebar" : "text-white/78 hover:bg-white/10 hover:text-white",
-                    collapsed && "flex-col justify-center gap-1 px-1 py-2 text-xs leading-tight",
-                  )}
-                >
-                  <Icon className="size-5 shrink-0" aria-hidden />
+              return (
+                <li key={entry.id}>
                   {collapsed ? (
-                    <>
-                      <span aria-hidden>{item.shortLabel ?? item.label}</span>
-                      <span className="sr-only">{item.label}</span>
-                    </>
+                    <SidebarFlyoutGroup group={entry} onNavigate={onNavigate} />
                   ) : (
-                    <span>{item.label}</span>
+                    <SidebarGroup
+                      group={entry}
+                      open={groups.isOpen(entry.id)}
+                      onToggle={() => groups.toggle(entry.id)}
+                      onNavigate={onNavigate}
+                    />
                   )}
-                </NavLink>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
 
-      <div className="shrink-0 border-t border-white/10 px-3 py-4">
-        <a
-          href={SUPPORT_WHATSAPP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={onNavigate}
-          className={actionClass}
-          aria-label={`Suporte no WhatsApp: ${SUPPORT_WHATSAPP_NUMBER}`}
-          title={`Suporte no WhatsApp: ${SUPPORT_WHATSAPP_NUMBER}`}
-        >
-          <WhatsAppIcon className="shrink-0" />
-          <span>Suporte</span>
-        </a>
-      </div>
+        <div className="shrink-0 px-3 pb-3">
+          <SidebarHint label="Suporte no WhatsApp" enabled={collapsed}>
+            <a
+              href={SUPPORT_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onNavigate}
+              className={sidebarRowClass("idle", collapsed)}
+              aria-label={`Suporte no WhatsApp: ${SUPPORT_WHATSAPP_NUMBER}`}
+              title={collapsed ? undefined : `Suporte no WhatsApp: ${SUPPORT_WHATSAPP_NUMBER}`}
+            >
+              <WhatsAppIcon className="shrink-0" />
+              {collapsed ? null : <span>Suporte</span>}
+            </a>
+          </SidebarHint>
+        </div>
 
-      <div className="shrink-0 border-t border-white/10 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-        {role === null ? (
-          <NavLink to={`/entrar?depois=${returnPath}`} onClick={onNavigate} className={actionClass}>
-            <LogIn className="size-5 shrink-0" aria-hidden />
-            {collapsed ? <span>Entrar</span> : <span>Entrar ou criar conta</span>}
-          </NavLink>
-        ) : (
-          <button type="button" onClick={onLogout} className={actionClass}>
-            <LogOut className="size-5 shrink-0" aria-hidden />
-            <span>Sair</span>
-          </button>
-        )}
+        <div className="shrink-0 border-t border-white/10 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+          {user ? (
+            <SidebarUserMenu
+              user={user}
+              collapsed={collapsed}
+              onNavigate={onNavigate}
+              onLogout={onLogout}
+            />
+          ) : (
+            <SidebarHint label="Entrar ou criar conta" enabled={collapsed}>
+              <NavLink
+                to={`/entrar?depois=${returnPath}`}
+                onClick={onNavigate}
+                className={sidebarRowClass("idle", collapsed)}
+              >
+                <LogIn className="size-5 shrink-0" aria-hidden />
+                <span className={collapsed ? "sr-only" : undefined}>Entrar ou criar conta</span>
+              </NavLink>
+            </SidebarHint>
+          )}
+        </div>
       </div>
-    </div>
+    </Tooltip.Provider>
+  );
+}
+
+interface SidebarLinkProps {
+  item: NavigationItem;
+  collapsed: boolean;
+  onNavigate?: () => void;
+}
+
+function SidebarLink({ item, collapsed, onNavigate }: SidebarLinkProps) {
+  const { pathname } = useLocation();
+  const active = isNavigationActive(item, pathname);
+  const Icon = item.icon;
+
+  return (
+    <SidebarHint label={item.label} enabled={collapsed}>
+      <NavLink
+        to={item.to}
+        end={item.to === "/app"}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={sidebarRowClass(active ? "active" : "idle", collapsed)}
+      >
+        <Icon className="size-5 shrink-0" aria-hidden />
+        <span className={collapsed ? "sr-only" : "min-w-0 truncate"}>{item.label}</span>
+      </NavLink>
+    </SidebarHint>
   );
 }

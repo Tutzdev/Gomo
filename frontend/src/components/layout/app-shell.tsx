@@ -94,12 +94,12 @@ export function AppShell() {
         <aside
           className={cn(
             "fixed inset-y-0 left-0 z-40 hidden bg-sidebar transition-[width] duration-200 lg:block motion-reduce:transition-none",
-            collapsed ? "w-24" : "w-64",
+            collapsed ? "w-20" : "w-64",
           )}
         >
           <DashboardSidebar
             collapsed={collapsed}
-            role={user?.role ?? null}
+            user={user}
             returnPath={returnPath}
             onToggle={toggleCollapsed}
             onLogout={() => void handleLogout()}
@@ -116,7 +116,7 @@ export function AppShell() {
               <Dialog.Title className="sr-only">Menu</Dialog.Title>
               <DashboardSidebar
                 collapsed={false}
-                role={user?.role ?? null}
+                user={user}
                 returnPath={returnPath}
                 onClose={() => setMenuOpen(false)}
                 onNavigate={() => setMenuOpen(false)}
@@ -129,7 +129,7 @@ export function AppShell() {
           </Dialog.Portal>
         </Dialog.Root>
 
-        <div className={cn("min-h-screen transition-[padding] duration-200 motion-reduce:transition-none", collapsed ? "lg:pl-24" : "lg:pl-64")}>
+        <div className={cn("min-h-screen transition-[padding] duration-200 motion-reduce:transition-none", collapsed ? "lg:pl-20" : "lg:pl-64")}>
           <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-white/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur sm:h-16 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <Link

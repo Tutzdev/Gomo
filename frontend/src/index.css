@@ -22,6 +22,7 @@
   --primary-soft: #fff1f0;
   --primary-soft-strong: #ffe1de;
   --sidebar: #981d18;
+  --sidebar-raised: #6f130f;
   --foreground: #202124;
   --muted: #686b72;
   --surface: #ffffff;
@@ -51,6 +52,7 @@
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-strong: var(--primary-soft-strong);
   --color-sidebar: var(--sidebar);
+  --color-sidebar-raised: var(--sidebar-raised);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-surface: var(--surface);
@@ -1010,6 +1012,43 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .receipt {
+    animation: none;
+  }
+}
+
+/* Menu da conta, grupos da barra recolhida e dicas: surgem do lado de onde foram abertos. */
+.sidebar-popover {
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin, var(--radix-tooltip-content-transform-origin));
+}
+
+.sidebar-popover:is([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]) {
+  animation: sidebar-popover-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-popover[data-state="closed"] {
+  animation: sidebar-popover-out 100ms ease-in;
+}
+
+@keyframes sidebar-popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sidebar-popover-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-popover[data-state] {
     animation: none;
   }
 }
