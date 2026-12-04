@@ -3,13 +3,13 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/features/auth/auth-context";
 import { cn } from "@/lib/cn";
 import { useUpsell } from "./upsell-context";
-import { useVisitorOffer } from "./use-visitor-offer";
+import { useSignUpPath } from "./use-sign-up-path";
 
 // Linhas decorativas: o nome e o preço dos mercados bloqueados nunca chegam à página.
 export function LockedStores({ count, className }: { count: number; className?: string }) {
   const { showUpsell } = useUpsell();
   const { user } = useAuth();
-  const { signUpPath, openBeta } = useVisitorOffer();
+  const signUpPath = useSignUpPath();
   if (count <= 0) return null;
   const more = count === 1 ? "+1 mercado" : `+${count} mercados`;
   const placeholderRows = Math.min(count, 3);
@@ -37,7 +37,7 @@ export function LockedStores({ count, className }: { count: number; className?: 
       ) : (
         <Link to={signUpPath} className="locked-stores__cta">
           <Lock className="size-4" aria-hidden />
-          <span>{openBeta ? `Crie sua conta grátis e veja ${more}` : `Crie sua conta para ver ${more}`}</span>
+          <span>Crie sua conta para ver {more}</span>
         </Link>
       )}
     </div>

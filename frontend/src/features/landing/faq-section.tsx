@@ -25,7 +25,7 @@ export function FaqSection() {
     },
     {
       question: "Quanto custa?",
-      answer: `O Premium custa ${formatCurrency(BRAND.monthlyPrice)} por mês, ou ${formatCurrency(BRAND.annualPrice)} por ano (${formatCurrency(BRAND.annualPrice / 12)} por mês). Dá para testar 7 dias grátis, sem cartão. O pagamento online ainda está em implantação.`,
+      answer: `O Premium custa ${formatCurrency(BRAND.monthlyPrice)} por mês, ou ${formatCurrency(BRAND.annualPrice)} por ano (${formatCurrency(BRAND.annualPrice / 12)} por mês). Sem fidelidade: cancele quando quiser.`,
     },
     { question: "Quais cidades e supermercados estão disponíveis?", answer: citiesAnswer },
     {

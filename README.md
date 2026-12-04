@@ -18,7 +18,7 @@
 
 ## O que é
 
-O Gomo é um **SaaS com backend em Java/Spring Boot**, do scraping ao deploy: **19 lojas** com venda online integradas em Volta Redonda, Barra Mansa, Resende, Barra do Piraí e Valença (7 delas sem preço atual desde 25/11/2026, veja [as fontes](docs/data-sources.md#vipcommerce-fora-do-ar-desde-25112026)), coletadas **4 vezes por dia**, num catálogo de **~10 mil produtos comparáveis** (incluindo hortifrúti e açougue por kg). Tem contas com verificação de e-mail, plano gratuito com limites e trial do plano pago.
+O Gomo é um **SaaS com backend em Java/Spring Boot**, do scraping ao deploy: **19 lojas** com venda online integradas em Volta Redonda, Barra Mansa, Resende, Barra do Piraí e Valença (7 delas sem preço atual desde 25/11/2026, veja [as fontes](docs/data-sources.md#vipcommerce-fora-do-ar-desde-25112026)), coletadas **4 vezes por dia**, num catálogo de **~10 mil produtos comparáveis** (incluindo hortifrúti e açougue por kg). Tem contas com verificação de e-mail, plano gratuito com limites e assinatura do plano pago.
 
 O valor do produto está numa regra simples e difícil de cumprir: **a busca devolve um produto genérico ("Coca-Cola 2 L"), nunca o anúncio de cada loja, e a comparação mostra só mercados com preço real e atual.** Nada de linha "indisponível" ou preço vencido.
 
@@ -70,7 +70,7 @@ Detalhes em [`docs/generic-catalog.md`](docs/generic-catalog.md) e [`docs/produc
 - **Listas de compras** semanais e mensais recalculadas ("hoje sai R$ 412 no Bramil, R$ 18 a menos que semana passada"), **compartilhadas** com a casa por link de convite, com **Hora de estocar** (despensa no menor preço do período) e **equivalente mais barato** por kg ou litro.
 - Cidade preferida, lojas favoritas e **alertas de preço** com notificações internas: por preço escolhido ou por **% abaixo do preço de sempre**, avisando uma vez por promoção. Os avisos também podem ir para o **WhatsApp** (Meta Cloud API, template aprovado, com consentimento e reenvio limitado), desligado até existir a conta comercial ([passo a passo](docs/operations.md#9-avisos-de-preço-no-whatsapp-opcional)).
 - **Área administrativa** com monitor de coletas e auditoria.
-- **Freemium** aplicado no backend: plano gratuito com limites (3 mercados mais baratos, 1 lista de até 10 itens, 2 alertas) que respondem `403 PLAN_LIMIT`, e trial de 7 dias sem cartão. Enquanto não há cobrança, o beta aberto (`OPEN_BETA=true`, padrão) dá o Premium a toda conta; os limites voltam com `OPEN_BETA=false`.
+- **Freemium** aplicado no backend: plano gratuito com limites (3 mercados mais baratos, 1 lista de até 10 itens, 2 alertas) que respondem `403 PLAN_LIMIT`. O Premium vem só da assinatura paga (ou do papel de administrador): sem teste grátis e sem beta aberto.
 - **Busca aberta:** buscar, comparar e a lista de mercados funcionam sem conta (o visitante vê os 3 mercados mais baratos); listas, alertas e perfil pedem login.
 - **Premium pago** pela AbacatePay: checkout hospedado de assinatura mensal ou anual, sem dados de cartão no Gomo. Só o webhook confirmado libera o acesso, cada pagamento estende um ciclo e cancelar mantém o período já pago.
 
@@ -136,7 +136,7 @@ O guia completo do ambiente local, da coleta e das sementes está em [`docs/loca
 
 ## Status
 
-Em produção. Já estão no ar: coleta, catálogo, comparação, listas, alertas e plano gratuito. A cobrança do plano pago pela AbacatePay está pronta no código e fica desligada até as chaves serem configuradas ([passo a passo](docs/operations.md#6-pagamento-do-premium-abacatepay)); até lá, o acesso Premium vem do trial.
+Em produção. Já estão no ar: coleta, catálogo, comparação, listas, alertas e plano gratuito. A cobrança do plano pago pela AbacatePay está pronta no código e fica desligada até as chaves serem configuradas ([passo a passo](docs/operations.md#6-pagamento-do-premium-abacatepay)); até lá, a página do Premium avisa que a assinatura abre em breve e todos usam o plano grátis.
 
 ---
 

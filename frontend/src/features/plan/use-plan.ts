@@ -4,12 +4,7 @@ import type { PlanLimit } from "@/types/api";
 
 export function usePlan() {
   const { user } = useAuth();
-  return {
-    premium: Boolean(user?.premium),
-    onTrial: user?.premiumSource === "TRIAL",
-    trialEndsAt: user?.trialEndsAt ?? null,
-    trialAvailable: Boolean(user?.trialAvailable),
-  };
+  return { premium: Boolean(user?.premium) };
 }
 
 export function planLimitOf(error: unknown): PlanLimit | null {

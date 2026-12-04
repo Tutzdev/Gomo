@@ -8,17 +8,17 @@ import { PlanActions } from "@/features/plan/subscription/plan-picker";
 import { PremiumReceipt } from "@/features/plan/subscription/premium-receipt";
 import { priceLabel } from "@/features/plan/subscription/pricing";
 import { useCheckoutAction } from "@/features/plan/subscription/use-checkout-action";
-import { useTrialAction } from "@/features/plan/subscription/use-trial-action";
+import { usePlanAction } from "@/features/plan/subscription/use-plan-action";
 import { formatCurrency } from "@/lib/brand";
 import { useDefaultCityId } from "@/lib/use-default-city";
 import { subscriptionApi } from "@/services/gomo-api";
 import type { BillingCycle, PremiumValue } from "@/types/api";
 
-const questions = (paymentOpen: boolean) => [
+const questions = [
   {
     question: "Posso cancelar?",
     answer:
-      "Sim, quando quiser e sem multa, no seu perfil. O teste grátis termina na hora e a conta volta ao plano grátis, com as suas listas guardadas. Na assinatura paga, o Premium continua até o fim do período já pago.",
+      "Sim, quando quiser e sem multa, no seu perfil. O Premium continua até o fim do período já pago e depois a conta volta ao plano grátis, com as suas listas guardadas.",
   },
   {
     question: "Os preços são atualizados mesmo?",
@@ -30,18 +30,12 @@ const questions = (paymentOpen: boolean) => [
     answer:
       "O Gomo compara as cidades onde já tem preços, e novas cidades entram aos poucos. No plano grátis você já vê quais mercados da sua cidade aparecem. Se a sua cidade ainda não está lá, o Premium não muda isso, então confira no grátis primeiro.",
   },
-  {
-    question: "O que acontece depois dos 7 dias?",
-    answer: paymentOpen
-      ? "A conta volta sozinha ao plano grátis. Nada é cobrado, porque o teste não pede cartão. Para continuar no Premium, é só assinar aqui."
-      : "A conta volta sozinha ao plano grátis. Nada é cobrado, porque o teste não pede cartão.",
-  },
 ];
 
 export function SubscriptionPage() {
   const { user } = useAuth();
   const [cycle, setCycle] = useState<BillingCycle>("ANNUAL");
-  const action = useTrialAction(cycle);
+  const action = usePlanAction();
   const checkout = useCheckoutAction(cycle);
   const [searchParams] = useSearchParams();
   const returnedFromPayment = searchParams.get("pagamento") === "concluido";
@@ -84,7 +78,7 @@ export function SubscriptionPage() {
         <section className="subscription-questions" aria-labelledby="questions-title">
           <h2 id="questions-title" className="font-display text-2xl font-bold">Dúvidas comuns</h2>
           <div className="mt-4 border-t border-border-strong">
-            {questions(checkout.available).map(({ question, answer }) => (
+            {questions.map(({ question, answer }) => (
               <details key={question} className="group border-b border-border-strong">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
                   {question}

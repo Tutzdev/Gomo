@@ -392,15 +392,8 @@ export const adminApi = {
     apiRequest<unknown>(`/admin/collections?${queryString({ collectorCode, existingOnly: String(existingOnly) })}`, { method: "POST" }),
 };
 
-export const planApi = {
-  offer: () => apiRequest<{ openBeta: boolean }>("/plans/offer", { anonymous: true }),
-};
-
 export const subscriptionApi = {
   status: () => apiRequest<SubscriptionStatus>("/subscription"),
-  startTrial: (billingCycle: BillingCycle) =>
-    apiRequest<SubscriptionStatus>("/subscription/trial", { method: "POST", body: { billingCycle } }),
-  cancelTrial: () => apiRequest<SubscriptionStatus>("/subscription/trial", { method: "DELETE" }),
   checkout: (billingCycle: BillingCycle) =>
     apiRequest<{ checkoutUrl: string }>("/subscription/checkout", { method: "POST", body: { billingCycle } }),
   cancelSubscription: () => apiRequest<SubscriptionStatus>("/subscription", { method: "DELETE" }),

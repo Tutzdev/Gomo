@@ -2,7 +2,7 @@ export type UserRole = "USER" | "ADMIN";
 export type ShoppingType = "DAILY" | "WEEKLY" | "MONTHLY" | "CUSTOM";
 export type StockAvailability = "AVAILABLE" | "UNAVAILABLE" | "UNKNOWN";
 export type RecommendationStatus = "COMPLETE_STORE_FOUND" | "NO_COMPLETE_STORE";
-export type PremiumSource = "SUBSCRIPTION" | "TRIAL" | "ADMIN" | "BETA" | "NONE";
+export type PremiumSource = "SUBSCRIPTION" | "ADMIN" | "NONE";
 export type BillingCycle = "MONTHLY" | "ANNUAL";
 export type PlanLimit =
   | "SHOPPING_LISTS"
@@ -41,8 +41,6 @@ export interface User {
   subscriber: boolean;
   premium: boolean;
   premiumSource: PremiumSource;
-  trialEndsAt: string | null;
-  trialAvailable: boolean;
   paidUntil: string | null;
   pictureUrl?: string | null;
   createdAt: string;
@@ -59,9 +57,6 @@ export interface ComparisonAccess {
 export interface SubscriptionStatus {
   premium: boolean;
   premiumSource: PremiumSource;
-  trialEndsAt: string | null;
-  trialAvailable: boolean;
-  preferredBillingCycle: BillingCycle | null;
   paidUntil: string | null;
   renews: boolean;
   checkoutAvailable: boolean;

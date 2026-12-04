@@ -87,8 +87,7 @@ class PaidSubscriptionIntegrationTests {
                 .andExpect(status().isOk());
 
         currentUser().andExpect(jsonPath("$.premium").value(true))
-                .andExpect(jsonPath("$.premiumSource").value("SUBSCRIPTION"))
-                .andExpect(jsonPath("$.trialAvailable").value(false));
+                .andExpect(jsonPath("$.premiumSource").value("SUBSCRIPTION"));
         assertThat(paidUntil()).isEqualTo(paidAt.atZone(SAO_PAULO).plusMonths(1).toInstant().plus(Duration.ofDays(3)));
         subscription().andExpect(jsonPath("$.renews").value(true))
                 .andExpect(jsonPath("$.checkoutAvailable").value(true));

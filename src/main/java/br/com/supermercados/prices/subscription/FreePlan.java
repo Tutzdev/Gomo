@@ -10,7 +10,6 @@ public final class FreePlan {
     public static final int MAX_ACTIVE_ALERTS = 2;
     public static final int VISIBLE_STORES = 3;
 
-    public static final Duration TRIAL_LENGTH = Duration.ofDays(7);
     public static final Duration PREMIUM_HISTORY = Duration.ofDays(90);
 
     public static final ZoneId BILLING_ZONE = ZoneId.of("America/Sao_Paulo");

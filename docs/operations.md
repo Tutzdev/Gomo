@@ -150,7 +150,7 @@ VITE_SITE_URL="https://seudominio.com.br"
 
 ## 6. Pagamento do Premium (AbacatePay)
 
-O Premium pago usa o checkout hospedado de assinatura da AbacatePay (API v2): o Gomo nunca vê dados de cartão. Só o webhook do provedor libera o acesso; voltar da página de pagamento não prova nada. Enquanto `ABACATEPAY_ENABLED=false`, a página de planos continua oferecendo só o teste grátis.
+O Premium pago usa o checkout hospedado de assinatura da AbacatePay (API v2): o Gomo nunca vê dados de cartão. Só o webhook do provedor libera o acesso; voltar da página de pagamento não prova nada. Enquanto `ABACATEPAY_ENABLED=false`, a página do Premium avisa que a assinatura abre em breve e todas as contas ficam no plano grátis. Não há teste grátis nem beta aberto: eles só voltam quando o Gomo estiver consolidado.
 
 1. **Teste primeiro em Dev mode.** A conta nova da AbacatePay já começa nele. Em produção, a AbacatePay exige CNPJ e a análise leva até 3 dias úteis.
 2. **Crie os dois produtos** no painel, ou por `POST /products/create`, com `currency` `BRL`:

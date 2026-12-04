@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BRAND } from "@/lib/brand";
-import { planPrice, totalToday } from "./pricing";
+import { planPrice, priceLabel } from "./pricing";
 
 describe("cupom do Premium", () => {
   it("cobra o preço do plano escolhido", () => {
@@ -8,13 +8,8 @@ describe("cupom do Premium", () => {
     expect(planPrice("MONTHLY")).toBe(BRAND.monthlyPrice);
   });
 
-  it("não cobra nada hoje quando o teste grátis vem primeiro", () => {
-    expect(totalToday("ANNUAL", true)).toBe(0);
-    expect(totalToday("MONTHLY", true)).toBe(0);
-  });
-
-  it("cobra o plano hoje quando o teste grátis já foi usado", () => {
-    expect(totalToday("ANNUAL", false)).toBe(BRAND.annualPrice);
-    expect(totalToday("MONTHLY", false)).toBe(BRAND.monthlyPrice);
+  it("mostra o preço com o período do plano", () => {
+    expect(priceLabel("ANNUAL")).toMatch(/\/ano$/);
+    expect(priceLabel("MONTHLY")).toMatch(/\/mês$/);
   });
 });

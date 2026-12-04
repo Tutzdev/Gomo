@@ -63,7 +63,6 @@ public class AccountDeletionService {
                 role = 'USER',
                 email_verified_at = NULL,
                 subscriber = FALSE,
-                preferred_billing_cycle = NULL,
                 premium_paid_until = NULL,
                 updated_at = ?,
                 version = version + 1

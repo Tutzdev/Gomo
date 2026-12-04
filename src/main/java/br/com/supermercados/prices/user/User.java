@@ -7,9 +7,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
-import br.com.supermercados.prices.subscription.BillingCycle;
 import br.com.supermercados.prices.subscription.PremiumSource;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import java.util.UUID;
@@ -39,16 +37,6 @@ public class User {
 
     @Column(nullable = false)
     private boolean subscriber;
-
-    @Column(name = "premium_trial_started_at")
-    private Instant premiumTrialStartedAt;
-
-    @Column(name = "premium_trial_ends_at")
-    private Instant premiumTrialEndsAt;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "preferred_billing_cycle", length = 16)
-    private BillingCycle preferredBillingCycle;
 
     @Column(name = "premium_paid_until")
     private Instant premiumPaidUntil;
@@ -122,28 +110,6 @@ public class User {
         }
     }
 
-    public boolean isTrialAvailable(Instant now) {
-        return premiumTrialStartedAt == null && premiumPaidUntil == null && premiumSource(now) == PremiumSource.NONE;
-    }
-
-    public void startPremiumTrial(Duration length, BillingCycle billingCycle, Instant now) {
-        if (!isTrialAvailable(now)) {
-            throw new IllegalStateException("Premium trial is not available for this account");
-        }
-
-        premiumTrialStartedAt = now;
-        premiumTrialEndsAt = now.plus(length);
-        preferredBillingCycle = billingCycle;
-        updatedAt = now;
-    }
-
-    public void cancelPremiumTrial(Instant now) {
-        if (isTrialActive(now)) {
-            premiumTrialEndsAt = now;
-            updatedAt = now;
-        }
-    }
-
     public PremiumSource premiumSource(Instant now) {
         if (role == UserRole.ADMIN) {return PremiumSource.ADMIN;}
 
@@ -151,13 +117,7 @@ public class User {
             return PremiumSource.SUBSCRIPTION;
         }
 
-        if (isTrialActive(now)) {return PremiumSource.TRIAL;}
-
         return PremiumSource.NONE;
-    }
-
-    private boolean isTrialActive(Instant now) {
-        return premiumTrialEndsAt != null && premiumTrialEndsAt.isAfter(now);
     }
 
     public void changePassword(String passwordHash, Instant now) {
@@ -191,14 +151,6 @@ public class User {
 
     public boolean isSubscriber() {
         return subscriber;
-    }
-
-    public Instant getPremiumTrialEndsAt() {
-        return premiumTrialEndsAt;
-    }
-
-    public BillingCycle getPreferredBillingCycle() {
-        return preferredBillingCycle;
     }
 
     public Instant getPremiumPaidUntil() {

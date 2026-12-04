@@ -2,9 +2,9 @@ import { Check } from "lucide-react";
 import { BRAND, formatCurrency } from "@/lib/brand";
 import type { BillingCycle } from "@/types/api";
 import { PlanActions } from "./plan-picker";
-import { planPrice, totalToday } from "./pricing";
+import { planPrice } from "./pricing";
 import type { CheckoutAction } from "./use-checkout-action";
-import type { TrialAction } from "./use-trial-action";
+import type { PlanAction } from "./use-plan-action";
 
 const ANNUAL_DISCOUNT = Math.round((1 - BRAND.annualPrice / (BRAND.monthlyPrice * 12)) * 100);
 
@@ -25,17 +25,16 @@ export function PremiumReceipt({
 }: {
   cycle: BillingCycle;
   onCycleChange: (cycle: BillingCycle) => void;
-  action: TrialAction;
+  action: PlanAction;
   checkout: CheckoutAction;
 }) {
   const annual = cycle === "ANNUAL";
-  const trialFirst = action.kind === "sign-up" || action.kind === "start-trial";
 
   return (
     <div className="receipt-wrap">
       <section className="receipt" aria-labelledby="receipt-title">
         <h2 id="receipt-title" className="text-center font-display text-2xl font-bold">Gomo Premium</h2>
-        <p className="mt-1 text-center text-sm text-muted">7 dias grátis, sem cartão</p>
+        <p className="mt-1 text-center text-sm text-muted">Tudo do plano grátis, sem os limites</p>
 
         <CycleSwitch cycle={cycle} onChange={onCycleChange} />
 
@@ -53,7 +52,7 @@ export function PremiumReceipt({
 
         {action.kind !== "has-premium" ? (
           <dl className="receipt__totals">
-            <div className="receipt__line">
+            <div className="receipt__line receipt__line--total">
               <dt>Plano {annual ? "anual" : "mensal"}</dt>
               <dd>{formatCurrency(planPrice(cycle))}</dd>
             </div>
@@ -62,16 +61,6 @@ export function PremiumReceipt({
                 ? `${formatCurrency(BRAND.annualPrice / 12)} por mês, ${ANNUAL_DISCOUNT}% a menos que o mensal`
                 : "Sem fidelidade, cancele quando quiser"}
             </p>
-            {trialFirst ? (
-              <div className="receipt__line">
-                <dt>Primeiros 7 dias</dt>
-                <dd>grátis</dd>
-              </div>
-            ) : null}
-            <div className="receipt__line receipt__line--total">
-              <dt>Total hoje</dt>
-              <dd>{formatCurrency(totalToday(cycle, trialFirst))}</dd>
-            </div>
           </dl>
         ) : null}
 

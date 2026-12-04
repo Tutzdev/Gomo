@@ -17,7 +17,7 @@ import type { BasicItem, CatalogItem, Product } from "@/types/api";
 import { PlanLimitNotice } from "@/features/plan/plan-locks";
 import { useLimitUpsell } from "@/features/plan/use-limit-upsell";
 import { planLimitOf } from "@/features/plan/use-plan";
-import { useVisitorOffer } from "@/features/plan/use-visitor-offer";
+import { useSignUpPath } from "@/features/plan/use-sign-up-path";
 import {
   DEFAULT_LIST_NAME,
   LIST_ITEM_ADDED_EVENT,
@@ -82,7 +82,7 @@ function VisitorAddToList({ item }: { item: ItemToAdd }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const { signUpPath } = useVisitorOffer();
+  const signUpPath = useSignUpPath();
   const loginPath = `/entrar?depois=${encodeURIComponent(pathname + search)}`;
 
   const continueTo = (path: string) => {

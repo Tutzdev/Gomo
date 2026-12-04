@@ -54,38 +54,6 @@ public class SubscriptionService {
         return status(requireUser(userId), clock.instant());
     }
 
-    @Transactional
-    public SubscriptionStatusResponse startTrial(UUID userId, StartTrialRequest request) {
-        User user = requireUser(userId);
-        Instant now = clock.instant();
-
-        if (premiumAccess.hasPremium(user, now)) {
-            throw new ApiException(HttpStatus.CONFLICT, "Sua conta já tem acesso Premium.");
-        }
-
-        if (!user.isTrialAvailable(now)) {
-            throw new ApiException(HttpStatus.CONFLICT, "O teste grátis do Premium já foi usado nesta conta.");
-        }
-
-        user.startPremiumTrial(FreePlan.TRIAL_LENGTH, request.billingCycle(), now);
-
-        return status(user, now);
-    }
-
-    @Transactional
-    public SubscriptionStatusResponse cancelTrial(UUID userId) {
-        User user = requireUser(userId);
-        Instant now = clock.instant();
-
-        if (user.premiumSource(now) != PremiumSource.TRIAL) {
-            throw new ApiException(HttpStatus.CONFLICT, "Não há teste grátis ativo para cancelar.");
-        }
-
-        user.cancelPremiumTrial(now);
-
-        return status(user, now);
-    }
-
     @Transactional(readOnly = true)
     public PremiumValueResponse premiumValue(UUID userId, UUID cityId) {
         var recentLists = shoppingLists.findOwnedLists(
@@ -117,7 +85,6 @@ public class SubscriptionService {
 
     private SubscriptionStatusResponse status(User user, Instant now) {
         PremiumSource source = premiumAccess.sourceOf(user, now);
-        Instant trialEndsAt = source == PremiumSource.TRIAL ? user.getPremiumTrialEndsAt() : null;
         Instant paidUntil = source == PremiumSource.SUBSCRIPTION ? user.getPremiumPaidUntil() : null;
 
         var usage = new SubscriptionStatusResponse.Usage(
@@ -127,9 +94,6 @@ public class SubscriptionService {
         return new SubscriptionStatusResponse(
             source != PremiumSource.NONE,
             source,
-            trialEndsAt,
-            premiumAccess.trialAvailable(user, now),
-            user.getPreferredBillingCycle(),
             paidUntil,
             paidSubscriptions.activeSubscriptionId(user.getId()).isPresent(),
             paidSubscriptions.checkoutAvailable(),

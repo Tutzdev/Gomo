@@ -12,12 +12,10 @@ import { buildHistoryDays, formatDay } from "./price-history-data";
 import { PriceVerdictBanner } from "./price-verdict-banner";
 import { useUpsell } from "./upsell-context";
 import { usePlan } from "./use-plan";
-import { useVisitorOffer } from "./use-visitor-offer";
+import { useSignUpPath } from "./use-sign-up-path";
 
 export function PriceHistoryPanel({ itemId, productId, cityId, storeIds }: { itemId: string; productId: string; cityId: string; storeIds?: string[] }) {
   const { premium } = usePlan();
-  const { user } = useAuth();
-  const { openBeta } = useVisitorOffer();
 
   return (
     <section className="surface mt-5 overflow-hidden" aria-labelledby={`history-${itemId}`}>
@@ -31,7 +29,7 @@ export function PriceHistoryPanel({ itemId, productId, cityId, storeIds }: { ite
         </div>
         {!premium ? (
           <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary-dark">
-            {!user && openBeta ? "Grátis com conta" : "Premium"}
+            Premium
           </span>
         ) : null}
       </header>
@@ -117,7 +115,7 @@ function PremiumHistory({ itemId, productId, cityId, storeIds }: { itemId: strin
 export function LockedPriceHistory() {
   const { showUpsell } = useUpsell();
   const { user } = useAuth();
-  const { signUpPath, openBeta } = useVisitorOffer();
+  const signUpPath = useSignUpPath();
   return (
     <div className="locked-history">
       <svg className="locked-history__chart" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden>
@@ -135,7 +133,7 @@ export function LockedPriceHistory() {
           </button>
         ) : (
           <Link to={signUpPath} className="locked-history__button">
-            {openBeta ? "Ver com uma conta grátis" : "Criar conta para ver"}
+            Criar conta para ver
           </Link>
         )}
       </div>

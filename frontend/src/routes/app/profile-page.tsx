@@ -166,7 +166,6 @@ function DeleteAccountSection() {
 }
 
 function PlanSection({ user, onChanged }: { user: User; onChanged: () => Promise<void> }) {
-  const cancelTrial = useMutation({ mutationFn: subscriptionApi.cancelTrial, onSuccess: onChanged });
   const paid = user.premiumSource === "SUBSCRIPTION" && Boolean(user.paidUntil);
   const status = useQuery({ queryKey: ["subscription-status", user.id], queryFn: subscriptionApi.status, enabled: paid });
   const [confirmingCancel, setConfirmingCancel] = useState(false);
@@ -179,7 +178,6 @@ function PlanSection({ user, onChanged }: { user: User; onChanged: () => Promise
     },
   });
   const formatDay = (value: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long" }).format(new Date(value));
-  const trialEndsAt = user.trialEndsAt ? formatDay(user.trialEndsAt) : null;
   const paidUntil = user.paidUntil ? formatDay(user.paidUntil) : null;
   const renews = Boolean(status.data?.renews);
 
@@ -188,30 +186,19 @@ function PlanSection({ user, onChanged }: { user: User; onChanged: () => Promise
       <h3 className="font-bold">Plano</h3>
       <div className="mt-3">
         <StatusBadge tone={user.premium ? "success" : "neutral"}>
-          {user.premiumSource === "TRIAL" ? "Teste Premium" : user.premiumSource === "BETA" ? "Beta" : user.premium ? "Premium" : "Plano grátis"}
+          {user.premium ? "Premium" : "Plano grátis"}
         </StatusBadge>
       </div>
       <p className="mt-3 text-sm leading-6 text-muted">
-        {user.premiumSource === "TRIAL"
-          ? `Seu teste vai até ${trialEndsAt}. Depois disso a conta volta ao plano grátis, sem cobrança.`
-          : paid
-            ? renews
-              ? `Assinatura ativa, com renovação automática. Seu Premium está garantido até ${paidUntil}.`
-              : `Assinatura cancelada, sem novas cobranças. Seu Premium continua até ${paidUntil}.`
-            : user.premiumSource === "BETA"
-            ? "Durante o beta, toda conta tem todos os recursos do Premium, sem custo e sem cadastrar cartão."
-            : user.premium
+        {paid
+          ? renews
+            ? `Assinatura ativa, com renovação automática. Seu Premium está garantido até ${paidUntil}.`
+            : `Assinatura cancelada, sem novas cobranças. Seu Premium continua até ${paidUntil}.`
+          : user.premium
             ? "Sua conta tem todos os recursos do Premium."
             : "Compare os 3 mercados mais baratos, com 1 lista de até 10 produtos e 2 alertas."}
       </p>
-      {user.premiumSource === "TRIAL" ? (
-        <>
-          <NativeButton variant="secondary" className="mt-4" loading={cancelTrial.isPending} onClick={() => cancelTrial.mutate()}>
-            Cancelar teste agora
-          </NativeButton>
-          <InlineError>{cancelTrial.error?.message}</InlineError>
-        </>
-      ) : paid && renews ? (
+      {paid && renews ? (
         <>
           <NativeButton variant="secondary" className="mt-4" onClick={() => { cancelSubscription.reset(); setConfirmingCancel(true); }}>
             Cancelar assinatura
@@ -229,7 +216,7 @@ function PlanSection({ user, onChanged }: { user: User; onChanged: () => Promise
         </>
       ) : !user.premium ? (
         <NativeButton to="/assinar?origem=perfil" className="mt-4">
-          {user.trialAvailable ? "Testar o Premium por 7 dias" : "Conhecer o Premium"}
+          Conhecer o Premium
         </NativeButton>
       ) : null}
     </div>

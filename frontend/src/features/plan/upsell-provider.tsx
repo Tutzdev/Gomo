@@ -5,7 +5,6 @@ import { NativeButton } from "@/components/ui/native-button";
 import { BRAND, formatCurrency } from "@/lib/brand";
 import { UpsellApiContext, type UpsellApi } from "./upsell-context";
 import { upsellCopy, type UpsellContext, type UpsellTrigger } from "./upsell-copy";
-import { usePlan } from "./use-plan";
 
 const INTERRUPTIVE_SHOWN_KEY = "gomo.upsell.interruptive-shown";
 
@@ -60,7 +59,6 @@ function UpgradeDialog({
   context: UpsellContext;
   onClose: () => void;
 }) {
-  const { trialAvailable } = usePlan();
   const copy = trigger ? upsellCopy(trigger, context) : null;
   const Icon = copy?.icon;
   const monthlyOnAnnual = BRAND.annualPrice / 12;
@@ -104,15 +102,12 @@ function UpgradeDialog({
                 </p>
                 <div className="mt-4 grid gap-2">
                   <NativeButton to={`/assinar?origem=${trigger?.toLowerCase()}`} size="lg" glow className="w-full">
-                    {trialAvailable ? "Testar 7 dias grátis" : "Conhecer o Premium"}
+                    Conhecer o Premium
                   </NativeButton>
                   <Dialog.Close asChild>
                     <NativeButton variant="ghost" className="w-full">Agora não</NativeButton>
                   </Dialog.Close>
                 </div>
-                {trialAvailable ? (
-                  <p className="mt-3 text-center text-xs text-muted">Sem cartão e sem cobrança no teste.</p>
-                ) : null}
               </div>
             </>
           ) : null}

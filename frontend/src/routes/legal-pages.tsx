@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
 import { analyticsSettings } from "@/lib/observability";
 
-const UPDATED_AT = "1º de dezembro de 2026";
+const UPDATED_AT = "3 de dezembro de 2026";
 const RESPONSIBLE = import.meta.env.VITE_LEGAL_RESPONSIBLE?.trim();
 const CONTACT_EMAIL = import.meta.env.VITE_LEGAL_CONTACT_EMAIL?.trim();
 const ANALYTICS = analyticsSettings();
@@ -23,7 +23,7 @@ export function PrivacyPage() {
       <ul>
         <li><strong>Conta:</strong> nome, e-mail e a confirmação do e-mail. A senha é guardada apenas como hash (BCrypt): ninguém, nem a equipe do Gomo, consegue lê-la.</li>
         <li><strong>O que você cria no app:</strong> listas de compras, alertas de preço e as notificações deles, cidade preferida e mercados favoritos.</li>
-        <li><strong>Plano:</strong> se a conta é grátis ou Premium e as datas do teste grátis.</li>
+        <li><strong>Plano:</strong> se a conta é grátis ou Premium e até quando o Premium está pago.</li>
         <li><strong>Sessão:</strong> um código de acesso guardado num cookie do Gomo, que só o nosso servidor lê (o cookie é HttpOnly e não serve para rastrear você). Do nosso lado ele fica só como hash e vale por 12 horas; sair da conta apaga o cookie.</li>
         <li><strong>Segurança:</strong> o endereço IP de quem tenta entrar ou criar conta é usado, apenas na memória do servidor e por no máximo uma hora, para limitar tentativas repetidas. O servidor também mantém registros técnicos de acesso por um período curto, para investigar falhas e abusos.</li>
       </ul>
@@ -129,8 +129,9 @@ export function TermsPage() {
 
       <h2>Planos</h2>
       <p>
-        O plano grátis tem limites descritos na página de <Link to="/assinar">planos</Link>. O teste do Premium dura
-        7 dias, não pede cartão e, ao terminar, a conta volta sozinha ao plano grátis, sem cobrança.
+        O plano grátis tem limites descritos na página de <Link to="/assinar">planos</Link>. O Premium é uma assinatura
+        mensal ou anual, sem fidelidade: ao cancelar, ele continua até o fim do período pago e a conta volta ao plano
+        grátis.
       </p>
 
       <h2>Disponibilidade</h2>

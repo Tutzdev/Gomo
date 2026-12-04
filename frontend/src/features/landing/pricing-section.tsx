@@ -54,10 +54,7 @@ export function PricingSection({ signUpPath }: { signUpPath: string }) {
           </article>
 
           <article className="plan plan--premium" aria-labelledby="plan-premium">
-            <div className="plan__head">
-              <h3 id="plan-premium" className="plan__name">Premium</h3>
-              <span className="plan__badge">7 dias grátis</span>
-            </div>
+            <h3 id="plan-premium" className="plan__name">Premium</h3>
             <p className="plan__price" aria-label={`${formatCurrency(BRAND.monthlyPrice)} por mês`}>
               <span className="plan__currency" aria-hidden>R$</span>
               <span aria-hidden>{amount(BRAND.monthlyPrice)}</span>
@@ -69,7 +66,7 @@ export function PricingSection({ signUpPath }: { signUpPath: string }) {
             </p>
             <PlanList lead="Tudo do Grátis, e mais:" items={premiumItems} />
             <NativeButton to="/assinar" size="lg" className="landing-button plan__button">
-              Testar 7 dias grátis
+              Conhecer o Premium
             </NativeButton>
           </article>
         </div>

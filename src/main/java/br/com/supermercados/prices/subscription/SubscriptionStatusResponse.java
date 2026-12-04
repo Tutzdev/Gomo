@@ -5,9 +5,6 @@ import java.time.Instant;
 public record SubscriptionStatusResponse(
         boolean premium,
         PremiumSource premiumSource,
-        Instant trialEndsAt,
-        boolean trialAvailable,
-        BillingCycle preferredBillingCycle,
         Instant paidUntil,
         boolean renews,
         boolean checkoutAvailable,

@@ -11,7 +11,6 @@ services:
       SITE_URL: ${SITE_URL:-}
       ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-}
       SUBSCRIBER_BOOTSTRAP_EMAIL: ${SUBSCRIBER_BOOTSTRAP_EMAIL:-}
-      OPEN_BETA: "${OPEN_BETA:-true}"
       MAIL_ENABLED: ${MAIL_ENABLED:-true}
       MAIL_FROM: ${MAIL_FROM:-no-reply@localhost}
       SPRING_MAIL_HOST: mailpit

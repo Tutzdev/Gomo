@@ -44,19 +44,6 @@ public class SubscriptionController {
         return subscriptions.status(user.id());
     }
 
-    @PostMapping("/trial")
-    public SubscriptionStatusResponse startTrial(
-        @AuthenticationPrincipal AuthenticatedUser user,
-        @Valid @RequestBody StartTrialRequest request) {
-
-        return subscriptions.startTrial(user.id(), request);
-    }
-
-    @DeleteMapping("/trial")
-    public SubscriptionStatusResponse cancelTrial(@AuthenticationPrincipal AuthenticatedUser user) {
-        return subscriptions.cancelTrial(user.id());
-    }
-
     @GetMapping("/premium-value")
     public PremiumValueResponse premiumValue(
         @AuthenticationPrincipal AuthenticatedUser user,

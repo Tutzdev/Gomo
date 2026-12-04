@@ -344,23 +344,25 @@ class ProductEquivalenceIntegrationTests {
 
     private String premiumToken() throws Exception {
         if (premiumToken == null) {
-            premiumToken = registerAndLogin();
-            mvc.perform(post("/api/v1/subscription/trial").header(HttpHeaders.AUTHORIZATION, "Bearer " + premiumToken)
-                            .contentType(MediaType.APPLICATION_JSON).content("{\"billingCycle\":\"MONTHLY\"}"))
-                    .andExpect(status().isOk());
-            // The whole test is one transaction: reload the token so it carries the account's new plan.
+            String email = UUID.randomUUID() + "@example.test";
+            register(email);
+            premiumToken = login(email);
             entityManager.flush();
+            jdbc.update("UPDATE app_users SET subscriber = TRUE WHERE email = ?", email);
+            // The whole test is one transaction: reload the token so it carries the account's new plan.
             entityManager.clear();
         }
         return premiumToken;
     }
 
-    private String registerAndLogin() throws Exception {
-        String email = UUID.randomUUID() + "@example.test";
+    private void register(String email) throws Exception {
         mvc.perform(post("/api/v1/auth/register").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("name", "Synthetic user", "email", email,
                                 "password", "synthetic-test-password"))))
                 .andExpect(status().isAccepted());
+    }
+
+    private String login(String email) throws Exception {
         return read(mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("email", email, "password", "synthetic-test-password"))))
                 .andExpect(status().isOk())).path("accessToken").asString();

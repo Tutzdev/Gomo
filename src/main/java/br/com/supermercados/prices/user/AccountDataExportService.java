@@ -21,9 +21,7 @@ public class AccountDataExportService {
     private static final String ACCOUNT = """
             SELECT name AS "nome", email AS "email", created_at AS "contaCriadaEm", updated_at AS "atualizadaEm",
                 email_verified_at AS "emailConfirmadoEm", last_login_at AS "ultimoAcessoEm", role AS "papel",
-                subscriber AS "assinante", premium_trial_started_at AS "testePremiumComecouEm",
-                premium_trial_ends_at AS "testePremiumTerminaEm", preferred_billing_cycle AS "cicloDePagamentoPreferido",
-                premium_paid_until AS "premiumPagoAte"
+                subscriber AS "assinante", premium_paid_until AS "premiumPagoAte"
             FROM app_users WHERE id = ?
             """;
 

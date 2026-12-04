@@ -2,33 +2,16 @@ package br.com.supermercados.prices.subscription;
 
 import br.com.supermercados.prices.user.User;
 import java.time.Instant;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
 public class PremiumAccess {
 
-    private final boolean openBeta;
-
-    public PremiumAccess(@Value("${app.subscription.open-beta:false}") boolean openBeta) {
-        this.openBeta = openBeta;
-    }
-
-    public boolean openBeta() {
-        return openBeta;
-    }
-
     public PremiumSource sourceOf(User user, Instant now) {
-        PremiumSource source = user.premiumSource(now);
-
-        return source == PremiumSource.NONE && openBeta ? PremiumSource.BETA : source;
+        return user.premiumSource(now);
     }
 
     public boolean hasPremium(User user, Instant now) {
         return sourceOf(user, now) != PremiumSource.NONE;
-    }
-
-    public boolean trialAvailable(User user, Instant now) {
-        return !openBeta && user.isTrialAvailable(now);
     }
 }
