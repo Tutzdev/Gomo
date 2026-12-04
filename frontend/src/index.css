@@ -960,9 +960,6 @@ a {
 }
 
 .receipt__line--total {
-  margin-top: 0.5rem;
-  border-top: 2px dashed var(--border-strong);
-  padding-top: 1rem;
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
