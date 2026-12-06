@@ -138,6 +138,7 @@ public class AccountService {
 
         User user = requireUser(userId);
 
+        requireOwnPassword(user);
         requireCurrentPassword(user, currentPassword);
         passwordPolicy.validate(newPassword);
         requireDifferentPassword(user, newPassword);
@@ -167,6 +168,14 @@ public class AccountService {
     private User requireUser(UUID userId) {
         return users.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
+    }
+
+    private static void requireOwnPassword(User user) {
+        if (!user.hasPassword()) {
+            throw new ApiException(
+                HttpStatus.BAD_REQUEST,
+                "Sua conta entra com o Google. Para criar uma senha, use Esqueci minha senha.");
+        }
     }
 
     private void requireCurrentPassword(User user, String currentPassword) {

@@ -10,6 +10,7 @@ import jakarta.persistence.Version;
 import br.com.supermercados.prices.subscription.PremiumSource;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -41,6 +42,15 @@ public class User {
     @Column(name = "premium_paid_until")
     private Instant premiumPaidUntil;
 
+    @Column(name = "google_subject", unique = true)
+    private String googleSubject;
+
+    @Column(name = "picture_url", length = 2048)
+    private String pictureUrl;
+
+    @Column(name = "has_password", nullable = false)
+    private boolean hasPassword;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -64,8 +74,27 @@ public class User {
         this.passwordHash = passwordHash;
         this.role = UserRole.USER;
         this.subscriber = false;
+        this.hasPassword = true;
         this.createdAt = now;
         this.updatedAt = now;
+    }
+
+    public static User fromGoogle(
+        String name,
+        String email,
+        String unusablePasswordHash,
+        String googleSubject,
+        String pictureUrl,
+        Instant now) {
+
+        User user = new User(name, email, unusablePasswordHash, now);
+
+        user.hasPassword = false;
+        user.googleSubject = googleSubject;
+        user.pictureUrl = pictureUrl;
+        user.emailVerifiedAt = now;
+
+        return user;
     }
 
     public static String normalizeEmail(String email) {
@@ -122,6 +151,25 @@ public class User {
 
     public void changePassword(String passwordHash, Instant now) {
         this.passwordHash = passwordHash;
+        hasPassword = true;
+        updatedAt = now;
+    }
+
+    public void linkGoogle(String googleSubject, Instant now) {
+        this.googleSubject = googleSubject;
+        updatedAt = now;
+    }
+
+    public void dropPassword(String unusablePasswordHash, Instant now) {
+        passwordHash = unusablePasswordHash;
+        hasPassword = false;
+        updatedAt = now;
+    }
+
+    public void updatePicture(String pictureUrl, Instant now) {
+        if (Objects.equals(this.pictureUrl, pictureUrl)) {return;}
+
+        this.pictureUrl = pictureUrl;
         updatedAt = now;
     }
 
@@ -155,6 +203,18 @@ public class User {
 
     public Instant getPremiumPaidUntil() {
         return premiumPaidUntil;
+    }
+
+    public String getGoogleSubject() {
+        return googleSubject;
+    }
+
+    public String getPictureUrl() {
+        return pictureUrl;
+    }
+
+    public boolean hasPassword() {
+        return hasPassword;
     }
 
     public Instant getCreatedAt() {

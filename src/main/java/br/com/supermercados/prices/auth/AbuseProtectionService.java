@@ -41,6 +41,10 @@ public class AbuseProtectionService {
         limiter.check("account-message-account", emailKey(email), accountMessageLimit, Duration.ofHours(1));
     }
 
+    public void checkGoogleSignIn(String remoteAddress) {
+        limiter.check("google-sign-in-ip", safe(remoteAddress), loginLimit, Duration.ofMinutes(1));
+    }
+
     public void checkAccountConfirmation(String remoteAddress) {
         limiter.check("account-confirmation-ip", safe(remoteAddress), loginLimit, Duration.ofMinutes(1));
     }

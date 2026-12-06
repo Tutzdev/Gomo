@@ -11,7 +11,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import br.com.supermercados.prices.auth.AccountDeletionService;
 import br.com.supermercados.prices.auth.AuthenticatedUser;
@@ -84,11 +83,11 @@ public class UserController {
         @Valid @RequestBody DeleteAccountRequest request,
         HttpServletResponse response) {
 
-        deletion.verifyPassword(principal.id(), request.password());
+        deletion.verifyOwner(principal.id(), request.password(), request.confirmation());
         paidSubscriptions.cancelBeforeAccountDeletion(principal.id());
-        deletion.delete(principal.id(), request.password());
+        deletion.delete(principal.id(), request.password(), request.confirmation());
         cookies.clear(response);
     }
 
-    public record DeleteAccountRequest(@NotBlank @Size(max = 72) String password) {}
+    public record DeleteAccountRequest(@Size(max = 72) String password, @Size(max = 16) String confirmation) {}
 }

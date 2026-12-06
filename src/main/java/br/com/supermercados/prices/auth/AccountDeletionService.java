@@ -19,6 +19,8 @@ import br.com.supermercados.prices.common.ApiException;
 @Service
 public class AccountDeletionService {
 
+    private static final String NO_PASSWORD_CONFIRMATION = "EXCLUIR";
+
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final List<String> PERSONAL_DATA = List.of(
@@ -61,6 +63,9 @@ public class AccountDeletionService {
                 name = 'Conta excluída',
                 email = ?,
                 password_hash = ?,
+                has_password = FALSE,
+                google_subject = NULL,
+                picture_url = NULL,
                 role = 'USER',
                 email_verified_at = NULL,
                 subscriber = FALSE,
@@ -69,6 +74,8 @@ public class AccountDeletionService {
                 version = version + 1
             WHERE id = ?
             """;
+
+    private static final String CREDENTIALS = "SELECT password_hash, has_password FROM app_users WHERE id = ?";
 
     private final JdbcTemplate jdbc;
     private final PasswordEncoder passwordEncoder;
@@ -81,8 +88,8 @@ public class AccountDeletionService {
     }
 
     @Transactional(readOnly = true)
-    public void verifyPassword(UUID userId, String password) {
-        checkPassword(userId, password, "SELECT password_hash FROM app_users WHERE id = ?");
+    public void verifyOwner(UUID userId, String password, String confirmation) {
+        checkOwner(userId, password, confirmation, CREDENTIALS);
     }
 
     @Transactional
@@ -105,8 +112,8 @@ public class AccountDeletionService {
     }
 
     @Transactional
-    public void delete(UUID userId, String password) {
-        checkPassword(userId, password, "SELECT password_hash FROM app_users WHERE id = ? FOR UPDATE");
+    public void delete(UUID userId, String password, String confirmation) {
+        checkOwner(userId, password, confirmation, CREDENTIALS + " FOR UPDATE");
         deletePersonalData(userId);
 
         if (hasPublicRecords(userId)) {
@@ -146,13 +153,36 @@ public class AccountDeletionService {
         return "excluida:" + HexFormat.of().formatHex(randomBytes);
     }
 
-    private void checkPassword(UUID userId, String password, String query) {
-        List<String> hashes = jdbc.queryForList(query, String.class, userId);
+    private void checkOwner(
+        UUID userId,
+        String password,
+        String confirmation,
+        String query) {
 
-        if (hashes.isEmpty()) {throw new ApiException(HttpStatus.NOT_FOUND, "Usuário não encontrado.");}
+        List<Credentials> found = jdbc.query(
+            query,
+            (row, index) -> new Credentials(row.getString("password_hash"), row.getBoolean("has_password")),
+            userId);
 
-        if (password == null || !passwordEncoder.matches(password, hashes.getFirst())) {
+        if (found.isEmpty()) {throw new ApiException(HttpStatus.NOT_FOUND, "Usuário não encontrado.");}
+
+        Credentials credentials = found.getFirst();
+
+        if (!credentials.hasPassword()) {
+            requireConfirmation(confirmation);
+            return;
+        }
+
+        if (password == null || !passwordEncoder.matches(password, credentials.passwordHash())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Senha incorreta.");
         }
     }
+
+    private static void requireConfirmation(String confirmation) {
+        if (!NO_PASSWORD_CONFIRMATION.equals(confirmation)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Digite EXCLUIR para confirmar a exclusão da conta.");
+        }
+    }
+
+    private record Credentials(String passwordHash, boolean hasPassword) {}
 }

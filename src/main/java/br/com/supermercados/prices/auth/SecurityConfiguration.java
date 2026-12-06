@@ -37,6 +37,8 @@ public class SecurityConfiguration {
 
     private static final String SESSION_CHECK = "/api/v1/auth/session";
 
+    private static final String GOOGLE_SIGN_IN = "/api/v1/auth/google/**";
+
     private static final String[] HEALTH_CHECK = {"/actuator/health", "/actuator/health/**"};
 
     private static final String[] ADMIN_ACTUATOR = {
@@ -103,6 +105,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, PUBLIC_ACCOUNT_ACTIONS).permitAll()
                         .requestMatchers(HttpMethod.POST, PAYMENT_WEBHOOK).permitAll()
                         .requestMatchers(HttpMethod.GET, SESSION_CHECK).permitAll()
+                        .requestMatchers(HttpMethod.GET, GOOGLE_SIGN_IN).permitAll()
                         .requestMatchers(HEALTH_CHECK).permitAll()
                         .requestMatchers(ADMIN_ACTUATOR).hasRole("ADMIN")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
