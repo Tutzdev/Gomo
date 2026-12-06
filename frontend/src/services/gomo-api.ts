@@ -1,5 +1,7 @@
 import { apiRequest, queryString } from "@/lib/api";
 import type {
+  AccountDeletionConfirmation,
+  GoogleSignInConfig,
   SupermarketChain,
   Checklist,
   ChecklistItem,
@@ -85,8 +87,10 @@ export const authApi = {
       headers: { Authorization: `Bearer ${legacyToken}` },
       authenticated: false,
     }),
-  deleteAccount: (password: string) =>
-    apiRequest<void>("/users/me", { method: "DELETE", body: { password } }),
+  deleteAccount: (confirmation: AccountDeletionConfirmation) =>
+    apiRequest<void>("/users/me", { method: "DELETE", body: confirmation }),
+  googleConfig: () =>
+    apiRequest<GoogleSignInConfig>("/auth/google/config", { authenticated: false }),
   exportData: () => apiRequest<Record<string, unknown>>("/users/me/export"),
   updateUser: (name: string) =>
     apiRequest<User>("/users/me", { method: "PATCH", body: { name } }),

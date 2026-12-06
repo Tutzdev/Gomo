@@ -4,11 +4,14 @@ import { useEffect, useState } from "react";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
+import { RouteLoadingPage } from "@/app/route-loading-page";
 import { BrandLogo } from "@/components/brand-logo";
 import { InlineError } from "@/components/ui/feedback";
 import { TextField } from "@/components/ui/form-field";
 import { NativeButton } from "@/components/ui/native-button";
 import { useAuth } from "@/features/auth/auth-context";
+import { cameBackFromGoogle, googleErrorMessage, useGoogleSignInEnabled } from "@/features/auth/google-sign-in";
+import { AuthDivider, GoogleSignInButton } from "@/features/auth/google-sign-in-button";
 import { LIST_ITEM_ADDED_EVENT, addPendingListItem } from "@/features/catalog/pending-list-item";
 import { ApiError } from "@/lib/api";
 import { authApi, shoppingListApi } from "@/services/gomo-api";
@@ -46,6 +49,10 @@ export function AuthPage() {
     searchParams.get("modo") === "cadastro" ? "register" : "login",
   );
   const destination = internalPath(searchParams.get("depois")) ?? "/app";
+  const googleEnabled = useGoogleSignInEnabled();
+  const googleError = googleErrorMessage(searchParams.get("erro"));
+
+  if (user && cameBackFromGoogle(searchParams)) return <GoogleReturn destination={destination} />;
 
   if (user) return <Navigate to={destination} replace />;
 
@@ -67,10 +74,17 @@ export function AuthPage() {
     <AuthFrame>
       <div className={`auth-switcher ${mode === "register" ? "auth-switcher--register" : ""}`}>
         <div className="auth-form-panel auth-form-panel--login">
-          <LoginForm onSubmit={handleLogin} />
+          <LoginForm
+            onSubmit={handleLogin}
+            google={googleEnabled ? destination : null}
+            initialError={googleError}
+          />
         </div>
         <div className="auth-form-panel auth-form-panel--register">
-          <RegisterForm onSubmit={handleRegister} />
+          <RegisterForm
+            onSubmit={handleRegister}
+            google={googleEnabled ? destination : null}
+          />
         </div>
         <div className="auth-brand-panel" aria-hidden="true">
           <div className="max-w-sm">
@@ -106,9 +120,47 @@ export function AuthPage() {
   );
 }
 
-function LoginForm({ onSubmit }: { onSubmit: (values: LoginValues) => Promise<void> }) {
+function GoogleReturn({ destination }: { destination: string }) {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+
+    void finishPendingListItem().finally(() => {
+      if (active) {navigate(destination, { replace: true });}
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [destination, navigate]);
+
+  return <RouteLoadingPage />;
+}
+
+function GoogleOption({ destination, label }: { destination: string | null; label: string }) {
+  if (!destination) {return null;}
+
+  return (
+    <div className="mt-7">
+      <GoogleSignInButton
+        destination={destination}
+        label={label}
+      />
+      <AuthDivider />
+    </div>
+  );
+}
+
+interface LoginFormProps {
+  onSubmit: (values: LoginValues) => Promise<void>;
+  google: string | null;
+  initialError: string | null;
+}
+
+function LoginForm({ onSubmit, google, initialError }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
+  const [apiError, setApiError] = useState<string | null>(initialError);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
 
   const submit = handleSubmit(async (values) => {
@@ -121,7 +173,11 @@ function LoginForm({ onSubmit }: { onSubmit: (values: LoginValues) => Promise<vo
       <p className="text-sm font-extrabold uppercase tracking-[0.14em] text-primary">Acessar a Gomo</p>
       <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.04em]">Entre na sua conta</h1>
       <p className="mt-2 text-sm leading-6 text-muted">Continue suas listas, comparações e alertas.</p>
-      <div className="mt-7 space-y-4">
+      <GoogleOption
+        destination={google}
+        label="Entrar com o Google"
+      />
+      <div className={google ? "space-y-4" : "mt-7 space-y-4"}>
         <TextField id="login-email" label="E-mail" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
         <PasswordField id="login-password" label="Senha" visible={showPassword} onVisibilityChange={setShowPassword} autoComplete="current-password" error={errors.password?.message} registration={register("password")} />
       </div>
@@ -132,7 +188,12 @@ function LoginForm({ onSubmit }: { onSubmit: (values: LoginValues) => Promise<vo
   );
 }
 
-function RegisterForm({ onSubmit }: { onSubmit: (values: RegisterValues) => Promise<boolean> }) {
+interface RegisterFormProps {
+  onSubmit: (values: RegisterValues) => Promise<boolean>;
+  google: string | null;
+}
+
+function RegisterForm({ onSubmit, google }: RegisterFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
@@ -169,7 +230,11 @@ function RegisterForm({ onSubmit }: { onSubmit: (values: RegisterValues) => Prom
       <p className="text-sm font-extrabold uppercase tracking-[0.14em] text-primary">Começar</p>
       <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.04em]">Crie sua conta</h1>
       <p className="mt-2 text-sm leading-6 text-muted">Organize suas compras e compare preços com contexto.</p>
-      <div className="mt-7 space-y-4">
+      <GoogleOption
+        destination={google}
+        label="Criar conta com o Google"
+      />
+      <div className={google ? "space-y-4" : "mt-7 space-y-4"}>
         <TextField id="register-name" label="Nome" autoComplete="name" error={errors.name?.message} {...register("name")} />
         <TextField id="register-email" label="E-mail" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
         <PasswordField id="register-password" label="Senha" visible={showPassword} onVisibilityChange={setShowPassword} autoComplete="new-password" hint="Use de 12 a 72 caracteres." error={errors.password?.message} registration={register("password")} />

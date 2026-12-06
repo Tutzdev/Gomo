@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, Download, KeyRound, LogOut, MailCheck, MapPin, Trash2, UserRound } from "lucide-react";
+import { BadgeCheck, Download, KeyRound, LogOut, MailCheck, MapPin, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ErrorState, InlineError, LoadingState } from "@/components/ui/feedback";
 import { SelectField, TextField } from "@/components/ui/form-field";
+import { GoogleIcon } from "@/components/ui/google-icon";
 import { NativeButton } from "@/components/ui/native-button";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { PageHeading, StatusBadge } from "@/components/page/page-elements";
 import { useAuth } from "@/features/auth/auth-context";
 import { ApiError } from "@/lib/api";
@@ -35,7 +37,7 @@ export function ProfilePage() {
       <PageHeading title="Perfil" description="Seus dados, sua cidade e a confirmação do seu e-mail." />
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="surface anim-trigger p-5 sm:p-6">
-          <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-primary-soft text-primary"><UserRound className="size-5" aria-hidden /></span><div><h2 className="font-bold">Dados da conta</h2><p className="text-sm text-muted">Seu nome e o e-mail usado para entrar.</p></div></div>
+          <AccountHeader user={user} />
           <form className="mt-6 space-y-4" onSubmit={(event) => { event.preventDefault(); updateProfile.mutate(); }}>
             <TextField id="profile-name" label="Nome" value={name} maxLength={120} onChange={(event) => setName(event.target.value)} required />
             <TextField id="profile-email" label="E-mail" value={user.email} disabled readOnly />
@@ -56,14 +58,41 @@ export function ProfilePage() {
           <InlineError>{profileMessage}</InlineError>
         </section>
       </div>
-      <SecuritySection />
+      <SecuritySection hasPassword={user.hasPassword !== false} />
       <ExportDataSection />
-      <DeleteAccountSection />
+      <DeleteAccountSection hasPassword={user.hasPassword !== false} />
     </>
   );
 }
 
-function SecuritySection() {
+function AccountHeader({ user }: { user: User }) {
+  return (
+    <div className="flex items-center gap-4">
+      <UserAvatar
+        pictureUrl={user.pictureUrl}
+        name={user.name}
+        className="size-14 ring-2 ring-primary-soft ring-offset-2"
+      />
+      <div className="min-w-0">
+        <h2 className="font-bold">Dados da conta</h2>
+        <p className="text-sm text-muted">Seu nome e o e-mail usado para entrar.</p>
+        {user.pictureUrl ? <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-muted"><GoogleIcon className="size-3.5" />Foto da sua conta Google</p> : null}
+      </div>
+    </div>
+  );
+}
+
+function GoogleOnlyPassword() {
+  return (
+    <div className="grid content-start gap-3 rounded-lg border border-border p-4">
+      <p className="inline-flex items-center gap-2 text-sm font-semibold"><GoogleIcon className="size-4" />Você entra com o Google</p>
+      <p className="text-sm leading-6 text-muted">Sua conta ainda não tem senha. Se quiser entrar também com e-mail e senha, crie uma pelo link de redefinição que enviamos para o seu e-mail.</p>
+      <NativeButton to="/recuperar-senha" variant="secondary" className="justify-self-start">Criar uma senha</NativeButton>
+    </div>
+  );
+}
+
+function SecuritySection({ hasPassword }: { hasPassword: boolean }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [currentPassword, setCurrentPassword] = useState("");
@@ -95,7 +124,7 @@ function SecuritySection() {
     <section className="surface anim-trigger mt-6 p-5 sm:p-6">
       <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-primary-soft text-primary"><KeyRound className="size-5" aria-hidden /></span><div><h2 className="font-bold">Senha e acesso</h2><p className="text-sm text-muted">Troque a senha ou saia da conta em todos os aparelhos.</p></div></div>
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
-        <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); setMessage(null); changePassword.mutate(); }}>
+        {hasPassword ? <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); setMessage(null); changePassword.mutate(); }}>
           <TextField id="current-password" label="Senha atual" type="password" autoComplete="current-password" value={currentPassword} maxLength={72} onChange={(event) => setCurrentPassword(event.target.value)} required />
           <TextField id="new-password" label="Nova senha" type="password" autoComplete="new-password" value={newPassword} maxLength={72} onChange={(event) => setNewPassword(event.target.value)} error={tooShort ? "Use pelo menos 12 caracteres." : undefined} required />
           <TextField id="new-password-confirmation" label="Repita a nova senha" type="password" autoComplete="new-password" value={confirmation} maxLength={72} onChange={(event) => setConfirmation(event.target.value)} error={mismatch ? "As senhas não são iguais." : undefined} required />
@@ -103,7 +132,7 @@ function SecuritySection() {
           <InlineError>{changePassword.isError ? message : null}</InlineError>
           {changePassword.isSuccess && message ? <p className="rounded-lg bg-success-soft p-3 text-sm text-success" role="status">{message}</p> : null}
           <NativeButton type="submit" loading={changePassword.isPending} disabled={!currentPassword || newPassword.length < 12 || confirmation !== newPassword}>Alterar senha</NativeButton>
-        </form>
+        </form> : <GoogleOnlyPassword />}
         <div>
           <h3 className="font-bold">Sair de todos os aparelhos</h3>
           <p className="mt-2 text-sm leading-6 text-muted">Encerra a conta em todos os celulares e computadores, inclusive neste. Use se perdeu um aparelho ou entrou num computador que não é seu.</p>
@@ -138,13 +167,13 @@ function ExportDataSection() {
   );
 }
 
-function DeleteAccountSection() {
+function DeleteAccountSection({ hasPassword }: { hasPassword: boolean }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirming, setConfirming] = useState(false);
   const deletion = useMutation({
-    mutationFn: () => authApi.deleteAccount(password),
+    mutationFn: () => authApi.deleteAccount(hasPassword ? { password } : { confirmation: "EXCLUIR" }),
     onSuccess: async () => {
       await logout().catch(() => undefined);
       navigate("/", { replace: true });
@@ -156,9 +185,9 @@ function DeleteAccountSection() {
     <section className="surface anim-trigger mt-6 border-danger/25 p-5 sm:p-6">
       <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-danger-soft text-danger"><Trash2 className="size-5" aria-hidden /></span><div><h2 className="font-bold">Excluir conta</h2><p className="text-sm text-muted">Apaga na hora suas listas, alertas, preferências e sessões, e cancela a assinatura paga, se houver. Não dá para desfazer.</p></div></div>
       <form className="mt-6 grid gap-4 sm:max-w-md" onSubmit={(event) => { event.preventDefault(); deletion.reset(); setConfirming(true); }}>
-        <TextField id="delete-password" label="Confirme com sua senha" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+        {hasPassword ? <TextField id="delete-password" label="Confirme com sua senha" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /> : <TextField id="delete-confirmation" label="Digite EXCLUIR para confirmar" autoComplete="off" value={password} onChange={(event) => setPassword(event.target.value)} required />}
         <p className="text-xs leading-5 text-muted">Veja a <Link to="/privacidade" className="font-semibold text-primary hover:underline">Política de Privacidade</Link>.</p>
-        <NativeButton type="submit" variant="danger" disabled={!password}>Excluir minha conta</NativeButton>
+        <NativeButton type="submit" variant="danger" disabled={hasPassword ? !password : password.trim().toUpperCase() !== "EXCLUIR"}>Excluir minha conta</NativeButton>
       </form>
       <ConfirmDialog open={confirming} onOpenChange={setConfirming} title="Excluir sua conta?" description="Suas listas, alertas e preferências serão apagados agora. Você poderá criar uma conta nova depois, mas não recuperar esta." confirmLabel="Excluir conta" loading={deletion.isPending} error={error} onConfirm={() => deletion.mutate()} />
     </section>

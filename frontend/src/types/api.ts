@@ -43,6 +43,7 @@ export interface User {
   premiumSource: PremiumSource;
   paidUntil: string | null;
   pictureUrl?: string | null;
+  hasPassword?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -699,3 +700,9 @@ export interface Checklist {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface GoogleSignInConfig {
+  enabled: boolean;
+}
+
+export type AccountDeletionConfirmation = { password: string } | { confirmation: "EXCLUIR" };
