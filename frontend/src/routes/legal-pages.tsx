@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
 import { analyticsSettings } from "@/lib/observability";
 
-const UPDATED_AT = "3 de dezembro de 2026";
+const UPDATED_AT = "6 de dezembro de 2026";
 const RESPONSIBLE = import.meta.env.VITE_LEGAL_RESPONSIBLE?.trim();
 const CONTACT_EMAIL = import.meta.env.VITE_LEGAL_CONTACT_EMAIL?.trim();
 const ANALYTICS = analyticsSettings();
@@ -22,6 +22,7 @@ export function PrivacyPage() {
       <h2>Dados que guardamos</h2>
       <ul>
         <li><strong>Conta:</strong> nome, e-mail e a confirmação do e-mail. A senha é guardada apenas como hash (BCrypt): ninguém, nem a equipe do Gomo, consegue lê-la.</li>
+        <li><strong>Entrar com o Google:</strong> se você escolher essa opção, o Google nos envia seu nome, e-mail, a foto do perfil e um código que identifica sua conta Google. Não recebemos sua senha do Google nem acesso a outros dados dela. A foto aparece só para você, no menu da conta e no perfil.</li>
         <li><strong>O que você cria no app:</strong> listas de compras, as compras que você anota e marca em “Minhas compras”, alertas de preço e as notificações deles, cidade preferida e mercados favoritos.</li>
         <li><strong>Plano:</strong> se a conta é grátis ou Premium e até quando o Premium está pago.</li>
         <li><strong>Sessão:</strong> um código de acesso guardado num cookie do Gomo, que só o nosso servidor lê (o cookie é HttpOnly e não serve para rastrear você). Do nosso lado ele fica só como hash e vale por 12 horas; sair da conta apaga o cookie.</li>
@@ -41,7 +42,7 @@ export function PrivacyPage() {
       <h2>Com quem os dados são compartilhados</h2>
       <p>
         Somente com os fornecedores que fazem o Gomo funcionar: a empresa que hospeda o servidor e o banco de dados
-        e o serviço de envio de e-mails.
+        e o serviço de envio de e-mails. Quem entra com o Google é atendido pelo próprio Google no momento do login.
         {ANALYTICS ? <> Para medir o uso, o {ANALYTICS_NAME} recebe os dados de visita descritos acima.</> : null}
         {ERROR_REPORTING ? <> Para corrigir erros, o Sentry recebe os relatórios de erro descritos acima.</> : null}
         {" "}Eles tratam os dados apenas para prestar esse serviço. Os preços exibidos vêm dos sites públicos dos
