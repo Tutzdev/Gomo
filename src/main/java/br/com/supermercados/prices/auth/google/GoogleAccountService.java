@@ -65,7 +65,6 @@ class GoogleAccountService {
         if (user.getGoogleSubject() != null) {throw new GoogleSignInException("e-mail ligado a outra conta Google");}
 
         if (!user.isEmailVerified()) {
-            // Quem cadastrou este e-mail sem confirmá-lo não é o dono: a senha e as sessões dessa conta caem.
             user.dropPassword(unusablePasswordHash(), now);
             tokens.revokeAll(user.getId());
         }

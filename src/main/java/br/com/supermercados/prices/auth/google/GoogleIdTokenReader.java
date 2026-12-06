@@ -13,8 +13,6 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-// O id_token chega direto do endpoint de token do Google por HTTPS, então a conferência de TLS vale como a da
-// assinatura (OpenID Connect Core 3.1.3.7); aqui conferimos emissor, público, validade e o e-mail confirmado.
 @Component
 class GoogleIdTokenReader {
 
