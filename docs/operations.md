@@ -217,3 +217,35 @@ Desligado enquanto `WHATSAPP_ENABLED=false`: o cartão "Avisos no WhatsApp" nem 
    Faltando o id ou o token, a aplicação não sobe e o log diz o que falta.
 
 Como a entrega funciona: o aviso continua nascendo no sininho, dentro da coleta. Um job (`WhatsAppAlertDispatcher`, a cada minuto) manda os avisos novos de quem autorizou o número e grava cada tentativa em `whatsapp_deliveries`. Uma recusa espera 10 minutos para a próxima tentativa, até 3; aviso com mais de 6 horas não sai mais, porque o preço já pode ter mudado. Trocar o número renova o consentimento, então nada antigo vai para o número novo. O número entra na exportação de dados e sai junto com a conta.
+
+## 10. Entrar com o Google (opcional)
+
+Desligado enquanto `GOOGLE_CLIENT_ID` ou `GOOGLE_CLIENT_SECRET` estiverem vazios: `GET /api/v1/auth/google/config` responde `{"enabled": false}` e o botão "Continuar com Google" nem aparece.
+
+O login acontece todo no servidor (OAuth 2.0 com *authorization code* e PKCE): o site só abre `/api/v1/auth/google/start`, a API manda para o Google e o Google volta para `/api/v1/auth/google/callback`. Nenhum script do Google é carregado no site, então a CSP do Nginx (`script-src self`) não muda.
+
+1. **Crie o projeto** no [Google Cloud Console](https://console.cloud.google.com/) e configure a **tela de consentimento OAuth** (Google Auth Platform > Branding): nome Gomo, e-mail de suporte, logo, links da Política de Privacidade e dos Termos, e o domínio autorizado. Escopos: só `openid`, `email` e `profile` (não pedem verificação do Google). Publique o app (Audience > *In production*); em *Testing* só os e-mails de teste conseguem entrar.
+2. **Crie o cliente OAuth** (Clients > Create client > *Web application*) com a URI de redirecionamento autorizada:
+
+   ```
+   https://gomo.187-127-28-99.sslip.io/api/v1/auth/google/callback
+   ```
+
+   Troque pelo domínio definitivo quando ele existir (e mantenha as duas URIs durante a troca). Para o ambiente local, acrescente `http://localhost:8081/api/v1/auth/google/callback` e rode a API com `SITE_URL=http://localhost:5173`, para que a volta caia no Vite.
+3. **Configure** em `/etc/gomo/gomo.env` e reinicie o serviço:
+
+   ```bash
+   GOOGLE_CLIENT_ID=....apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=...
+   # Opcional: sem ele, a API usa o próprio endereço público + /api/v1/auth/google/callback
+   GOOGLE_REDIRECT_URI=https://gomo.187-127-28-99.sslip.io/api/v1/auth/google/callback
+   ```
+
+Como as contas ficam:
+
+- **Vínculo:** a conta é achada pelo id do Google (`app_users.google_subject`); se ainda não houver, pelo e-mail confirmado no Google, e a conta existente ganha o vínculo e o e-mail confirmado. Se essa conta tinha sido criada com senha e o e-mail nunca foi confirmado, a senha e as sessões dela caem: quem a criou não provou ser dono do e-mail.
+- **Conta nova:** nome e foto do Google, e-mail confirmado, plano gratuito e nenhuma senha (`has_password = false`). Para criar uma senha, a pessoa usa "Esqueci minha senha". Trocar senha responde 400 explicando isso, e a exclusão da conta pede a palavra `EXCLUIR` no lugar da senha.
+- **Foto:** `picture_url` é atualizada a cada login com o Google (só endereços https). A foto é carregada do servidor do Google pelo navegador de quem está logado.
+- **Segurança:** o `state` e o *code verifier* do PKCE ficam num cookie HttpOnly de 10 minutos (`__Secure-gomo_google`, só no caminho `/api/v1/auth/google`). O `id_token` vem direto do endpoint de token do Google por HTTPS; a API confere emissor, público (`aud`/`azp`), validade e `email_verified`. O destino depois do login (`next`) só aceita caminho do próprio site. Início e retorno entram no limite de tentativas por IP do login.
+- **Erros:** a volta vai para `/entrar?erro=google` (ou `/entrar?erro=google-cancelado` quando a pessoa cancela no Google). O motivo fica no log da API, sem dados pessoais.
+- **LGPD:** o id do Google e a foto entram na exportação de dados (`idNoGoogle`, `fotoDoGoogle`) e saem com a conta.
