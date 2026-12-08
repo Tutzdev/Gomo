@@ -2,7 +2,6 @@ import { ArrowRight, Check, ChevronDown, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { NativeButton } from "@/components/ui/native-button";
-import { useAuth } from "@/features/auth/auth-context";
 import { formatCurrency } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { HeroShowcase } from "./hero-showcase";
@@ -10,7 +9,7 @@ import { productSearchPath } from "./product-search-path";
 import { useHeroComparison, type HeroProduct } from "./use-hero-comparison";
 import "./hero.css";
 
-export function HeroSection({ signUpPath }: { signUpPath: string }) {
+export function HeroSection() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const comparison = useHeroComparison(selectedId);
 
@@ -45,8 +44,6 @@ export function HeroSection({ signUpPath }: { signUpPath: string }) {
             <p className="hero__note">
               Não precisa de cadastro para pesquisar. A conta serve para salvar listas e alertas.
             </p>
-
-            <HeroAccountButton signUpPath={signUpPath} />
           </div>
         </div>
 
@@ -109,34 +106,6 @@ function HeroSearch() {
         </NativeButton>
       </div>
     </form>
-  );
-}
-
-function HeroAccountButton({ signUpPath }: { signUpPath: string }) {
-  const { user } = useAuth();
-
-  if (user) {
-    return (
-      <NativeButton
-        to="/app"
-        variant="secondary"
-        size="lg"
-        className="landing-button"
-      >
-        Abrir o Gomo
-      </NativeButton>
-    );
-  }
-
-  return (
-    <NativeButton
-      to={signUpPath}
-      variant="secondary"
-      size="lg"
-      className="landing-button"
-    >
-      Criar conta grátis
-    </NativeButton>
   );
 }
 

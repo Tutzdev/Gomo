@@ -1,20 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { catalogApi } from "@/services/gomo-api";
-import type { CatalogItem, CatalogItemDetail } from "@/types/api";
-import { useLandingCatalog } from "./use-landing-catalog";
+import { useAuth } from "@/features/auth/auth-context";
+import { useDefaultCityId } from "@/lib/use-default-city";
+import { basicItemApi, catalogApi } from "@/services/gomo-api";
 
-const MIN_PRICED_STORES = 5;
-const PRODUCT_OPTIONS = 5;
-const MAX_NAME_LENGTH = 26;
-const MAX_GAP_RATIO = 2;
+const VISIBLE_STORES = 3;
 
-const EVERYDAY_WORDS = [
-  "arroz", "feijao", "cafe", "acucar", "oleo", "leite", "manteiga", "margarina", "macarrao", "farinha",
-  "coca-cola", "guarana", "refrigerante", "cerveja", "sabao", "detergente", "amaciante", "papel higienico",
-  "creme dental", "achocolatado", "maionese", "biscoito", "queijo", "presunto", "ovos", "frango",
-];
-
-interface HeroOffer {
+export interface HeroOffer {
   store: string;
   price: number;
 }
@@ -27,121 +18,107 @@ export interface HeroProduct {
 export interface HeroComparison {
   products: HeroProduct[];
   product: HeroProduct;
-  cityName: string;
+  offers: HeroOffer[];
   lowest: number;
   highest: number;
-  lowestStore: string;
-  pricedStores: number;
-  offers: HeroOffer[];
-  lockedStores: number;
-  collectedAt: Date | null;
-  live: boolean;
 }
 
-/*
- * O exemplo de quando a API não responde: preços reais da Coca-Cola 2 L coletados em 05/10/2026.
- * Ao atualizar, troque os números aqui e a data em FALLBACK_COLLECTED_ON.
- */
-export const FALLBACK_COLLECTED_ON = "5/10";
+interface HeroSource extends HeroProduct {
+  catalogName?: string;
+  basicItem?: string;
+  fallback: HeroOffer[];
+}
 
-const fallbackOffers: HeroOffer[] = [
-  { store: "Hortifruti Aterrado", price: 10.49 },
-  { store: "Pérola Água Limpa", price: 10.79 },
-  { store: "Spani Volta Redonda", price: 11.5 },
-  { store: "Ville Sessenta", price: 11.9 },
-  { store: "Nagumo Ponte Alta", price: 12.59 },
-  { store: "Royal Retiro", price: 12.79 },
-  { store: "Bramil Santo Agostinho", price: 13.69 },
+const SOURCES: HeroSource[] = [
+  {
+    id: "coca-cola",
+    name: "Coca-Cola 2 L",
+    catalogName: "Coca-Cola 2 L",
+    fallback: [
+      { store: "Hortifruti Aterrado", price: 10.49 },
+      { store: "Ville Sessenta", price: 11.9 },
+      { store: "Bramil Santo Agostinho", price: 13.69 },
+    ],
+  },
+  {
+    id: "arroz",
+    name: "Arroz 5 kg",
+    basicItem: "arroz-branco",
+    fallback: [
+      { store: "Nagumo Ponte Alta", price: 20.7 },
+      { store: "Ville Sessenta", price: 20.89 },
+      { store: "Atacadão São Geraldo", price: 21.9 },
+    ],
+  },
+  {
+    id: "feijao",
+    name: "Feijão 1 kg",
+    basicItem: "feijao-carioca",
+    fallback: [
+      { store: "Atacadão São Geraldo", price: 4.49 },
+      { store: "Nagumo Ponte Alta", price: 7.45 },
+      { store: "Ville Sessenta", price: 10.99 },
+    ],
+  },
 ];
 
-const fallback: HeroComparison = {
-  products: [{ id: "exemplo", name: "Coca-Cola 2 L" }],
-  product: { id: "exemplo", name: "Coca-Cola 2 L" },
-  cityName: "Volta Redonda",
-  lowest: fallbackOffers[0].price,
-  highest: fallbackOffers.at(-1)!.price,
-  lowestStore: fallbackOffers[0].store,
-  pricedStores: fallbackOffers.length,
-  offers: fallbackOffers,
-  lockedStores: 0,
-  collectedAt: null,
-  live: false,
-};
+export const HERO_PRODUCTS: HeroProduct[] = SOURCES.map(({ id, name }) => ({ id, name }));
 
 export function useHeroComparison(selectedId: string | null): HeroComparison {
-  const { cityId, catalog } = useLandingCatalog();
-  const cities = useQuery({
-    queryKey: ["cities", "public"],
-    queryFn: () => catalogApi.cities(undefined, 0, 100),
+  const { user } = useAuth();
+  const cityId = useDefaultCityId({ signedIn: Boolean(user) });
+  const source = SOURCES.find((item) => item.id === selectedId) ?? SOURCES[0];
+
+  const offers = useQuery({
+    queryKey: ["hero-offers", source.id, cityId],
+    queryFn: () => loadOffers(source, cityId),
+    enabled: Boolean(cityId),
     staleTime: 10 * 60 * 1000,
+    retry: false,
   });
 
-  const products = heroProducts(catalog.data?.content ?? []);
-  const selected = products.find((item) => item.id === selectedId) ?? products[0];
+  const loaded = offers.data ?? [];
+  const rows = heroRows(loaded.length >= 2 ? loaded : source.fallback);
+  const prices = rows.map((row) => row.price);
 
-  const detail = useQuery({
-    queryKey: ["public-catalog-item", selected?.id, cityId],
-    queryFn: () => catalogApi.publicCatalogItem(selected!.id, cityId),
-    enabled: Boolean(selected && cityId),
-    staleTime: 10 * 60 * 1000,
-    placeholderData: (previous) => previous,
-  });
-
-  const product = products.find((item) => item.id === detail.data?.item.id);
-  const offers = detail.data ? toOffers(detail.data) : [];
-  if (!product || offers.length < 2) return fallback;
-
-  const collectedAt = product.pricesCollectedAt;
   return {
-    products: products.map(({ id, name }) => ({ id, name: displayName(name) })),
-    product: { id: product.id, name: displayName(product.name) },
-    cityName: cities.data?.content.find((city) => city.id === cityId)?.name ?? fallback.cityName,
-    lowest: product.lowestPrice!,
-    highest: product.highestPrice!,
-    lowestStore: product.lowestPriceStore ?? offers[0].store,
-    pricedStores: product.pricedStores,
-    offers,
-    lockedStores: detail.data?.access.lockedStores ?? 0,
-    collectedAt: collectedAt ? new Date(collectedAt) : null,
-    live: true,
+    products: HERO_PRODUCTS,
+    product: { id: source.id, name: source.name },
+    offers: rows,
+    lowest: Math.min(...prices),
+    highest: Math.max(...prices),
   };
 }
 
-function heroProducts(items: CatalogItem[]) {
-  const candidates = items
-    .filter(
-      (item) =>
-        item.lowestPrice !== null &&
-        item.highestPrice !== null &&
-        item.highestPrice > item.lowestPrice &&
-        item.highestPrice / item.lowestPrice <= MAX_GAP_RATIO &&
-        item.pricedStores >= MIN_PRICED_STORES &&
-        item.name.length <= MAX_NAME_LENGTH,
-    )
-    .sort((a, b) => b.highestPrice! / b.lowestPrice! - a.highestPrice! / a.lowestPrice!);
-  const everyday = candidates.filter(isEveryday);
-  return [...everyday, ...candidates.filter((item) => !isEveryday(item))].slice(0, PRODUCT_OPTIONS);
+export function heroRows(offers: HeroOffer[]) {
+  const sorted = [...offers].sort((a, b) => a.price - b.price);
+
+  if (sorted.length <= VISIBLE_STORES) {
+    return sorted;
+  }
+
+  return [sorted[0], sorted[Math.floor(sorted.length / 2)], sorted.at(-1)!];
 }
 
-function isEveryday(item: CatalogItem) {
-  const name = ` ${normalize(item.name)}`;
-  return EVERYDAY_WORDS.some((word) => name.includes(` ${word}`));
-}
+async function loadOffers(source: HeroSource, cityId: string): Promise<HeroOffer[]> {
+  if (source.basicItem) {
+    const comparison = await basicItemApi.compare(source.basicItem, cityId);
+    return comparison.offers.flatMap((offer) =>
+      offer.price.unitPrice !== null ? [{ store: offer.storeName, price: offer.price.unitPrice }] : [],
+    );
+  }
 
-function displayName(name: string) {
-  return name.replace(/[`´']/g, "’");
-}
+  const found = await catalogApi.catalogItems({ query: source.catalogName, cityId, size: 10 });
+  const item = found.content.find((candidate) => candidate.name === source.catalogName);
 
-function normalize(text: string) {
-  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-}
+  if (!item) {
+    return [];
+  }
 
-function toOffers(detail: CatalogItemDetail): HeroOffer[] {
-  return detail.offers
-    .flatMap((offer) =>
-      offer.price.status === "KNOWN" && offer.price.unitPrice !== null
-        ? [{ store: offer.storeName, price: offer.price.unitPrice }]
-        : [],
-    )
-    .sort((a, b) => a.price - b.price);
+  const detail = await catalogApi.publicCatalogItem(item.id, cityId);
+  return detail.offers.flatMap((offer) =>
+    offer.price.status === "KNOWN" && offer.price.unitPrice !== null
+      ? [{ store: offer.storeName, price: offer.price.unitPrice }]
+      : [],
+  );
 }

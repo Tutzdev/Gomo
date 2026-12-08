@@ -113,8 +113,7 @@
   height: calc(var(--logo-height) * 0.86 * var(--logo-scale, 1));
 }
 
-.market-logo__name,
-.market-logo--name {
+.market-logo__name {
   color: #2f2729;
   font-family: var(--font-landing-hero);
   font-size: 1.375rem;
@@ -140,8 +139,7 @@
     height: 2.75rem;
   }
 
-  .market-logo__name,
-  .market-logo--name {
+  .market-logo__name {
     font-size: 1.125rem;
   }
 }

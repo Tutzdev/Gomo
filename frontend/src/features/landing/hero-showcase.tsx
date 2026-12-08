@@ -1,10 +1,7 @@
 import type { CSSProperties } from "react";
 import {
-  Clock3,
   House,
   ListChecks,
-  Lock,
-  MapPin,
   Plus,
   Search,
   Settings,
@@ -17,7 +14,7 @@ import {
 import gomoLogo from "../../../../gomo-logo.png";
 import { formatCurrency } from "@/lib/brand";
 import { cn } from "@/lib/cn";
-import { FALLBACK_COLLECTED_ON, type HeroComparison } from "./use-hero-comparison";
+import type { HeroComparison } from "./use-hero-comparison";
 
 const sidebar: { label: string; icon: LucideIcon; active?: boolean }[] = [
   { label: "Início", icon: House },
@@ -29,31 +26,20 @@ const sidebar: { label: string; icon: LucideIcon; active?: boolean }[] = [
   { label: "Perfil", icon: Settings },
 ];
 
-const VISIBLE_ROWS = 6;
-
 export function HeroShowcase({ comparison }: { comparison: HeroComparison }) {
-  const { product, offers, lowest, highest, cityName } = comparison;
-  const rows = offers.slice(0, VISIBLE_ROWS);
-  const cheapest = rows[0]?.price ?? lowest;
-  const updatedAt = comparison.collectedAt
-    ? new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(comparison.collectedAt)
-    : null;
+  const { product, offers, lowest, highest } = comparison;
 
   return (
     <figure className="hero-board">
       <figcaption className="sr-only">
-        O painel do Gomo comparando {product.name} em {comparison.pricedStores} mercados de {cityName}, de{" "}
-        {formatCurrency(lowest)} a {formatCurrency(highest)}.
+        O painel do Gomo comparando {product.name} em {offers.length} mercados, de {formatCurrency(lowest)} a{" "}
+        {formatCurrency(highest)}.
       </figcaption>
 
       <div className="hero-board__frame" aria-hidden>
         <div className="hero-board__app">
           <aside className="hero-board__sidebar">
             <img src={gomoLogo} alt="" className="hero-board__logo" />
-            <span className="hero-board__city">
-              <MapPin />
-              {cityName}
-            </span>
             <ul>
               {sidebar.map(({ label, icon: Icon, active }) => (
                 <li key={label} className={active ? "is-active" : undefined}>
@@ -70,22 +56,11 @@ export function HeroShowcase({ comparison }: { comparison: HeroComparison }) {
                 <Search />
                 <span className="truncate">{product.name}</span>
               </span>
-              <span className="hero-board__chip">
-                <Clock3 />
-                {updatedAt ? `Atualizado às ${updatedAt}` : "4 coletas por dia"}
-              </span>
             </div>
 
             <section className="hero-board__compare">
               <header className="hero-board__product">
-                <div className="min-w-0">
-                  <p className="hero-board__product-name">{product.name}</p>
-                  <p className="hero-board__product-meta">
-                    {comparison.live
-                      ? `Preço atual em ${comparison.pricedStores} mercados de ${cityName}`
-                      : `Exemplo com preços de ${FALLBACK_COLLECTED_ON} em ${comparison.pricedStores} mercados de ${cityName}`}
-                  </p>
-                </div>
+                <p className="hero-board__product-name min-w-0">{product.name}</p>
                 <span className="hero-board__actions">
                   <span className="hero-board__button">
                     <Plus />Adicionar à lista
@@ -104,7 +79,7 @@ export function HeroShowcase({ comparison }: { comparison: HeroComparison }) {
               ) : null}
 
               <ol className="hero-board__ranking">
-                {rows.map((offer, index) => (
+                {offers.map((offer, index) => (
                   <li
                     key={offer.store}
                     className={cn(index === 0 && "is-cheapest")}
@@ -117,16 +92,10 @@ export function HeroShowcase({ comparison }: { comparison: HeroComparison }) {
                     </span>
                     <span className="hero-board__price">
                       <strong>{formatCurrency(offer.price)}</strong>
-                      <span>{index === 0 ? "Mais barato" : `+${formatCurrency(offer.price - cheapest)}`}</span>
+                      <span>{index === 0 ? "Mais barato" : `+${formatCurrency(offer.price - lowest)}`}</span>
                     </span>
                   </li>
                 ))}
-                {comparison.lockedStores > 0 ? (
-                  <li className="hero-board__locked" style={{ "--row": rows.length } as CSSProperties}>
-                    <Lock />
-                    Mais {comparison.lockedStores} mercados no Premium
-                  </li>
-                ) : null}
               </ol>
             </section>
           </div>

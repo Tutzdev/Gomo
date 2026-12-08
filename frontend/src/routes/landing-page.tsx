@@ -24,7 +24,7 @@ export function LandingPage() {
       <PublicNavbar />
 
       <main id="conteudo-principal">
-        <HeroSection signUpPath={signUpPath} />
+        <HeroSection />
         <MarketsSection />
         <FeaturesSection />
         <PricingSection signUpPath={signUpPath} />

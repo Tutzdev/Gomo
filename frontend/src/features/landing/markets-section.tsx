@@ -18,7 +18,7 @@ const MIN_ITEMS_PER_COPY = 12;
 export function MarketsSection() {
   const cities = useCityMarkets();
   const defaultCityId = useDefaultCityId();
-  const chains = allChains(cities, defaultCityId);
+  const chains = allChains(cities, defaultCityId).filter((chain) => marketLogo(chain.name));
 
   if (!chains.length) return <section className="markets markets--loading" aria-hidden />;
   return <MarketsContent chains={chains} />;
@@ -101,9 +101,7 @@ function MarketRow({ chains }: { chains: CityMarkets["chains"] }) {
 
 function MarketLogoItem({ name }: { name: string }) {
   const logo = marketLogo(name);
-  if (!logo) {
-    return <span className="market-logo market-logo--name">{displayName(name)}</span>;
-  }
+  if (!logo) return null;
   const style = { "--logo-scale": logo.scale ?? 1 } as CSSProperties;
   if (logo.kind === "wordmark") {
     return (
@@ -118,8 +116,4 @@ function MarketLogoItem({ name }: { name: string }) {
       <span className="market-logo__name">{name}</span>
     </span>
   );
-}
-
-function displayName(chainName: string) {
-  return chainName.replace(/\s+Supermercados?$/i, "");
 }
