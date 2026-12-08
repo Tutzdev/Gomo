@@ -52,8 +52,24 @@ class CollectionSchedulerTest {
     void weeklyImportBringsInProductsTheMarketsLaunched() {
         scheduler(true, true).importNewProducts();
 
-        verify(coordinator).collectAll();
+        verify(coordinator).collectAllExcept(Set.of());
         verify(coordinator, never()).refreshExistingExcept(any());
+    }
+
+    @Test
+    void aSourceThatRefusedTheWeeklyImportSkipsTheRestOfTheDay() {
+        when(coordinator.collectAllExcept(Set.of())).thenReturn(List.of(
+            run("bramil_barra_mansa_centro", CollectionStatus.FAILED, REFUSED)));
+
+        CollectionScheduler scheduler = scheduler(true, true);
+        clock.advance(Duration.ofHours(-3));
+
+        scheduler.importNewProducts();
+        clock.advance(Duration.ofHours(3));
+        scheduler.collectDaily();
+
+        verify(coordinator).refreshExistingExcept(Set.of("bramil_barra_mansa_centro"));
+        verify(coordinator, never()).refreshExistingExcept(Set.of());
     }
 
     @Test

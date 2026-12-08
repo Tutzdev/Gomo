@@ -109,8 +109,14 @@ public class CollectionScheduler {
     public void importNewProducts() {
         if (!enabled || coordinator.isRunning()) {return;}
 
+        LocalDate today = today();
+
         try {
-            coordinator.collectAll();
+            List<CollectionRunResponse> runs = coordinator.collectAllExcept(skippedOn(today));
+
+            if (runs != null) {
+                runs.forEach(run -> remember(run, today));
+            }
         } catch (RuntimeException exception) {
             LOGGER.error("Não foi possível iniciar a importação semanal: {}", exception.getMessage(), exception);
         }

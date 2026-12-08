@@ -85,6 +85,8 @@ Desde a coleta das 6h de 25/11/2026, a API da VipCommerce responde HTTP 403 ao s
 
 Os preços dessas lojas venceram, e elas saíram das comparações. O 403 é tratado como recusa de acesso: o Gomo não troca a identificação nem usa proxy ou navegador para contorná-lo. A volta depende de autorização da VipCommerce ou das redes. Com o banco vazio, as fontes ativas continuam sendo consultadas depois da carga dos snapshots, inclusive estas.
 
+Conferido em 08/12/2026: a tentativa diária das 6h continua recebendo 403 da Azion na primeira consulta, nas sete lojas. Os domínios `bramilemcasa.com.br`, `perolasupermercados.com.br`, `spanionline.com.br` e `royalsupermercados.com.br` ainda apontam para os servidores da VipCommerce, então nenhuma das redes abriu loja própria em outra plataforma. A importação semanal de domingo às 3h também tentava essas lojas, e a rodada das 6h repetia a tentativa; agora uma recusa na importação semanal vale para o resto do dia. As três lojas da Instabuy (365, Venturão Valença e Venturão Barra do Piraí) seguem com o coletor desligado desde a recusa de 02/12/2026.
+
 ### Mercados pesquisados em 01/12/2026
 
 Varredura de Volta Redonda, Barra Mansa, Resende, Barra do Piraí e Valença, com mercados de bairro. Catálogo pequeno (uns 50 itens de compra) passou a valer, então os descartes antigos por tamanho foram revistos. A regra de entrada não mudou.
