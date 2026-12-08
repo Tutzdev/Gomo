@@ -1,17 +1,15 @@
 /*
  * "Como funciona": quatro cartões brancos de borda fina, um objeto desenhado em cada um e uma frase curta.
- * Os objetos são neutros (creme quente); só a sacola, que é a promessa do Gomo, leva o vermelho da marca.
+ * Os objetos são creme, todos com um único detalhe no vermelho da marca. Cada um se mexe uma vez ao aparecer
+ * na tela (o cartão recebe .is-revealed do use-scroll-reveal) e de novo ao passar o mouse.
  */
 
 #como-funciona {
-  /* Tons quentes só dos desenhos: não existem no index.css porque não são cor de interface. */
   --how-cream-50: #fffcf6;
   --how-cream-100: #f7f0e3;
   --how-cream-200: #ebe1cf;
   --how-cream-300: #dccfb8;
   --how-cream-400: #c4b497;
-  --how-red-light: #ff8a84;
-  --how-red-hi: #f4524b;
 }
 
 /* ---------- Cartões ---------- */
@@ -39,7 +37,6 @@
 }
 
 .how-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -47,20 +44,9 @@
   border: 1px solid color-mix(in srgb, var(--border) 75%, white);
   border-radius: var(--landing-radius-xl);
   background: var(--surface);
-  padding: 2.75rem 1.5rem 2.5rem;
+  padding: 2.5rem 1.5rem;
   text-align: center;
   transition: border-color 200ms var(--landing-ease-standard);
-}
-
-.how-card__step {
-  position: absolute;
-  top: 1.125rem;
-  left: 1.375rem;
-  color: var(--border-strong);
-  font-family: var(--font-landing-steps);
-  font-size: 0.875rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 .how-card__text {
@@ -74,7 +60,6 @@
   text-wrap: balance;
 }
 
-/* No celular, o cartão vira uma linha: objeto à esquerda, frase à direita. */
 @media (max-width: 35.99rem) {
   .how-card {
     flex-direction: row;
@@ -84,16 +69,15 @@
     text-align: left;
   }
 
-  .how-card__step {
-    top: 0.625rem;
-    left: auto;
-    right: 0.875rem;
-  }
-
   .how-card__text {
     max-width: none;
-    padding-right: 0.75rem;
     font-size: 1.0625rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .how-card:hover {
+    border-color: var(--border-strong);
   }
 }
 
@@ -108,27 +92,13 @@
 
 .how-stop--cream-hi { stop-color: var(--how-cream-100); }
 .how-stop--cream-lo { stop-color: var(--how-cream-200); }
-.how-stop--red-hi { stop-color: var(--how-red-hi); }
-.how-stop--red-lo { stop-color: var(--primary-strong); }
 .how-stop--shadow { stop-color: var(--foreground); stop-opacity: 0.13; }
 .how-stop--shadow-fade { stop-color: var(--foreground); stop-opacity: 0; }
 
 .how-art {
-  --tone-face: url(#how-face-cream);
-  --tone-side: var(--how-cream-300);
-  --tone-deep: var(--how-cream-400);
-  --tone-light: var(--how-cream-50);
-
   flex-shrink: 0;
   width: 8.5rem;
   aspect-ratio: 1;
-}
-
-.how-art--accent {
-  --tone-face: url(#how-face-red);
-  --tone-side: var(--primary-dark);
-  --tone-deep: var(--primary-dark);
-  --tone-light: var(--how-red-light);
 }
 
 @media (max-width: 35.99rem) {
@@ -144,62 +114,85 @@
   overflow: visible;
 }
 
-.how-face { fill: var(--tone-face); }
-.how-face-stroke { stroke: var(--tone-face); }
-.how-side { fill: var(--tone-side); }
-.how-side-stroke { stroke: var(--tone-side); }
-.how-deep { fill: var(--tone-deep); }
-.how-light-stroke { stroke: var(--tone-light); opacity: 0.85; }
+.how-face { fill: url(#how-face-cream); }
+.how-face-stroke { stroke: url(#how-face-cream); }
+.how-side { fill: var(--how-cream-300); }
+.how-side-stroke { stroke: var(--how-cream-300); }
+.how-deep { fill: var(--how-cream-400); }
+.how-light-stroke { stroke: var(--how-cream-50); opacity: 0.85; }
 .how-glass { fill: var(--how-cream-50); }
-.how-glint { stroke: var(--surface); }
-.how-check { stroke: var(--surface); }
 .how-ground { fill: url(#how-ground-shadow); }
+.how-accent { fill: var(--primary); }
+.how-accent-stroke { stroke: var(--primary); }
+.how-badge { stroke: var(--surface); }
+.how-detail--draw { stroke-dasharray: 1; }
 
-/* Tudo que se mexe gira ou sobe em torno do próprio centro. */
-.how-ground,
-.how-lens,
-.how-tag,
-.how-bag,
-.how-bell {
+/* ---------- Movimento ---------- */
+
+/*
+ * Cada objeto fica em dois grupos: o de dentro se mexe ao aparecer, o de fora ao passar o mouse.
+ * Assim a mesma animação toca de novo a cada hover, sem brigar com a da entrada.
+ */
+.how-lens { --how-motion: how-scan; --how-origin: center; }
+.how-bag { --how-motion: how-hop; --how-origin: 50% 100%; }
+.how-bell { --how-motion: how-ring; --how-origin: 50% 0%; }
+.how-tag { --how-motion: how-swing; --how-origin: 23% 50%; }
+
+.how-moving,
+.how-moving__inner,
+.how-detail {
   transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 450ms var(--landing-ease-out);
+  transform-origin: var(--how-origin, center);
 }
 
-.how-bell {
-  transform-origin: 50% 0%;
+.how-card {
+  --how-enter-delay: calc(var(--reveal-step, 0) * 100ms + 450ms);
 }
 
-/* ---------- Passar o mouse: o objeto ganha vida, o cartão só acende a borda ---------- */
-
-@media (hover: hover) and (pointer: fine) {
-  .how-card:hover {
-    border-color: var(--border-strong);
+@media (prefers-reduced-motion: no-preference) {
+  .how-card.is-revealed .how-moving__inner {
+    animation: var(--how-motion) 1000ms var(--landing-ease-standard) var(--how-enter-delay) both;
   }
 
-  .how-card:hover .how-ground {
-    transform: scaleX(0.86);
+  .how-card.is-revealed .how-tag--back .how-moving__inner {
+    animation-delay: calc(var(--how-enter-delay) + 120ms);
   }
 
-  .how-card:hover .how-lens {
-    transform: translate(-3px, -4px) rotate(-8deg);
+  .how-card.is-revealed .how-detail--drop {
+    animation: how-drop 600ms var(--landing-ease-out) calc(var(--how-enter-delay) + 350ms) both;
+  }
+
+  .how-card.is-revealed .how-detail--draw {
+    animation: how-draw 500ms var(--landing-ease-out) calc(var(--how-enter-delay) + 450ms) both;
+  }
+
+  .how-card.is-revealed .how-detail--pop {
+    animation: how-pop 500ms var(--landing-ease-out) calc(var(--how-enter-delay) + 350ms) both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .how-card:hover .how-moving {
+    animation: var(--how-motion) 1000ms var(--landing-ease-standard);
   }
 
   .how-card:hover .how-tag--back {
-    transform: rotate(-10deg) translateY(-2px);
+    animation-delay: 120ms;
   }
+}
 
-  .how-card:hover .how-tag--front {
-    transform: rotate(7deg) translateX(3px);
-  }
+@keyframes how-scan {
+  0%, 100% { transform: none; }
+  25% { transform: translate(-6px, 1px) rotate(-7deg); }
+  60% { transform: translate(5px, -2px) rotate(5deg); }
+  82% { transform: translate(-1px, 0) rotate(-1deg); }
+}
 
-  .how-card:hover .how-bag {
-    transform: translateY(-6px);
-  }
-
-  .how-card:hover .how-bell {
-    animation: how-ring 900ms var(--landing-ease-standard);
-  }
+@keyframes how-hop {
+  0%, 100% { transform: none; }
+  30% { transform: translateY(-9px) scale(1.02, 0.98); }
+  55% { transform: translateY(0) scale(1.03, 0.96); }
+  72% { transform: translateY(-3px); }
 }
 
 @keyframes how-ring {
@@ -210,66 +203,41 @@
   75% { transform: rotate(-3deg); }
 }
 
-/* ---------- Chamada abaixo dos cartões ---------- */
-
-.how-cta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  margin-top: clamp(2.5rem, 5vw, 3.5rem);
-  text-align: center;
+@keyframes how-swing {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(9deg); }
+  45% { transform: rotate(-6deg); }
+  68% { transform: rotate(3deg); }
+  85% { transform: rotate(-1deg); }
 }
 
-.how-cta__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-}
-
-.how-cta__note {
-  max-width: 34rem;
-  color: var(--muted);
-  font-family: var(--font-landing-body);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  text-wrap: balance;
-}
-
-.how-cta__note strong {
-  color: var(--foreground);
-  font-weight: 700;
-}
-
-@media (max-width: 22.5rem) {
-  .how-cta__buttons {
-    width: 100%;
+@keyframes how-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
   }
+}
 
-  .how-cta .landing-button {
-    width: 100%;
+@keyframes how-draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
   }
+  1% { opacity: 1; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes how-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  65% { transform: scale(1.2); }
+  100% { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .how-card,
-  .how-ground,
-  .how-lens,
-  .how-tag,
-  .how-bag,
-  .how-bell {
+  .how-card {
     transition: none;
-  }
-
-  .how-card:hover .how-ground,
-  .how-card:hover .how-lens,
-  .how-card:hover .how-tag,
-  .how-card:hover .how-bag {
-    transform: none;
-  }
-
-  .how-card:hover .how-bell {
-    animation: none;
   }
 }
