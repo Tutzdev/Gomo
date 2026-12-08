@@ -148,7 +148,29 @@ VITE_SITE_URL="https://seudominio.com.br"
 ```
 
 
-## 6. Pagamento do Premium (AbacatePay)
+## 6. Pagamento do Premium (Mercado Pago)
+
+Enquanto não há CNPJ, o Premium é pago pelo Mercado Pago numa conta de pessoa física (CPF), com o Checkout Pro: a pessoa paga 1 mês (R$ 14,90) ou 1 ano (R$ 119,88, R$ 9,99 por mês) por Pix ou cartão, na página do Mercado Pago. Não há renovação automática. Cada pagamento aprovado soma o período ao fim do Premium que a conta já tem, e o aviso "Seu Premium vence em X dias" aparece no app nos últimos 5 dias. Boleto fica de fora, porque leva dias para compensar. Só um meio de pagamento pode ficar ligado: a aplicação não sobe com `MERCADOPAGO_ENABLED` e `ABACATEPAY_ENABLED` ao mesmo tempo.
+
+O aviso do Mercado Pago (webhook) só serve de sinal: o Gomo sempre busca o pagamento em `GET /v1/payments/{id}` com o próprio token e só libera o Premium se ele estiver `approved`, em reais, com o valor de um dos planos, no ambiente certo (`live_mode`) e com o `external_reference` de um checkout aberto pelo Gomo. Por isso não depende da assinatura `x-signature`. Ao voltar da página de pagamento, o site também pede essa confirmação (`POST /api/v1/subscription/mercadopago/confirm`), para o Premium aparecer na hora mesmo se o aviso atrasar. Estorno (`refunded`) ou contestação (`charged_back`) encerra o Premium na hora.
+
+1. **Crie a aplicação** em [Suas integrações](https://www.mercadopago.com.br/developers/panel/app), com a sua conta do Mercado Pago: produto "Pagamentos online", integração "Checkout Pro". Ela traz as credenciais de teste e as de produção.
+2. **Teste primeiro** com as credenciais de teste e as contas de teste (comprador e vendedor) do painel. Configure no `/etc/gomo.env` e reinicie o serviço:
+
+   ```bash
+   MERCADOPAGO_ENABLED=true
+   MERCADOPAGO_ACCESS_TOKEN=...          # Access Token da aplicação
+   MERCADOPAGO_SITE_URL=https://SEU_DOMINIO
+   MERCADOPAGO_LIVE_MODE=false           # true com as credenciais de produção
+   ```
+
+   Faltando o token ou o site, a aplicação não sobe e o log diz o que falta. Os preços vêm de `MERCADOPAGO_MONTHLY_PRICE` (padrão `14.90`) e `MERCADOPAGO_ANNUAL_PRICE` (padrão `119.88`). Eles precisam ser os mesmos de `frontend/src/lib/brand.ts`.
+3. **Faça uma compra de teste** logado com a conta de teste do comprador: assinar, pagar, voltar para `/assinar?pagamento=concluido`, ver o Premium ativo e a data no perfil. Os avisos enviados ficam em "Webhooks" no painel da aplicação.
+4. **Vá para produção:** troque o token pelo de produção, `MERCADOPAGO_LIVE_MODE=true`, e reinicie. Não é preciso cadastrar a URL do webhook no painel: cada checkout já informa `https://SEU_DOMINIO/api/v1/billing/mercadopago/webhook`.
+
+Reembolso: nos 7 dias seguintes ao pagamento, quem pedir pelo suporte recebe o dinheiro de volta (direito de arrependimento). Devolva pelo painel do Mercado Pago, em "Atividade". O aviso do estorno encerra o Premium sozinho. Receber no CPF entra na sua declaração de imposto de renda (carnê-leão).
+
+## 6b. Pagamento do Premium (AbacatePay, para quando houver CNPJ)
 
 O Premium pago usa o checkout hospedado de assinatura da AbacatePay (API v2): o Gomo nunca vê dados de cartão. Só o webhook do provedor libera o acesso; voltar da página de pagamento não prova nada. Enquanto `ABACATEPAY_ENABLED=false`, a página do Premium avisa que a assinatura abre em breve e todas as contas ficam no plano grátis. Não há teste grátis nem beta aberto: eles só voltam quando o Gomo estiver consolidado.
 
@@ -158,7 +180,7 @@ O Premium pago usa o checkout hospedado de assinatura da AbacatePay (API v2): o 
    | Plano | `externalId` | `price` (centavos) | `cycle` |
    | --- | --- | --- | --- |
    | Mensal | `gomo-premium-mensal` | `1490` | `MONTHLY` |
-   | Anual | `gomo-premium-anual` | `11990` | `ANNUALLY` |
+   | Anual | `gomo-premium-anual` | `11988` | `ANNUALLY` |
 
    Os ids (`prod_...`) vão em `ABACATEPAY_MONTHLY_PRODUCT_ID` e `ABACATEPAY_ANNUAL_PRODUCT_ID`. O preço da landing (`frontend/src/lib/brand.ts`) precisa ser o mesmo dos produtos.
 3. **Crie uma chave de API** só com `SUBSCRIPTION:CREATE` e `SUBSCRIPTION:DELETE`. As permissões não mudam depois que a chave é criada.

@@ -73,7 +73,7 @@ Detalhes em [`docs/generic-catalog.md`](docs/generic-catalog.md) e [`docs/produc
 - **Área administrativa** com monitor de coletas e auditoria.
 - **Freemium** aplicado no backend: plano gratuito com limites (3 mercados mais baratos, 1 lista de até 10 itens, 2 alertas) que respondem `403 PLAN_LIMIT`. O Premium vem só da assinatura paga (ou do papel de administrador): sem teste grátis e sem beta aberto.
 - **Busca aberta:** buscar, comparar e a lista de mercados funcionam sem conta (o visitante vê os 3 mercados mais baratos); listas, alertas e perfil pedem login.
-- **Premium pago** pela AbacatePay: checkout hospedado de assinatura mensal ou anual, sem dados de cartão no Gomo. Só o webhook confirmado libera o acesso, cada pagamento estende um ciclo e cancelar mantém o período já pago.
+- **Premium pago** pelo Mercado Pago (Checkout Pro, conta de CPF): 1 mês por R$ 14,90 ou 1 ano por R$ 119,88, por Pix ou cartão, sem renovação automática e sem dados de pagamento no Gomo. O Premium só é liberado depois que o Gomo confere o pagamento na API do Mercado Pago. A assinatura recorrente da AbacatePay continua no código para quando houver CNPJ.
 
 ## Arquitetura
 
@@ -137,7 +137,7 @@ O guia completo do ambiente local, da coleta e das sementes está em [`docs/loca
 
 ## Status
 
-Em produção. Já estão no ar: coleta, catálogo, comparação, listas, alertas e plano gratuito. A cobrança do plano pago pela AbacatePay está pronta no código e fica desligada até as chaves serem configuradas ([passo a passo](docs/operations.md#6-pagamento-do-premium-abacatepay)); até lá, a página do Premium avisa que a assinatura abre em breve e todos usam o plano grátis.
+Em produção. Já estão no ar: coleta, catálogo, comparação, listas, alertas e plano gratuito. A cobrança do plano pago pelo Mercado Pago está pronta no código e fica desligada até o token ser configurado ([passo a passo](docs/operations.md#6-pagamento-do-premium-mercado-pago)); até lá, a página do Premium avisa que a assinatura abre em breve e todos usam o plano grátis.
 
 ---
 
