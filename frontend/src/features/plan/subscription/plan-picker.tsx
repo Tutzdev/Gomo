@@ -16,10 +16,15 @@ export function PlanActions({
   compact?: boolean;
 }) {
   if (checkout.available) {
+    const period = cycle === "ANNUAL" ? "1 ano" : "1 mês";
+    const label = checkout.renewing
+      ? compact ? "Renovar" : `Renovar por ${period}`
+      : compact ? "Assinar" : `Assinar o plano ${cycle === "ANNUAL" ? "anual" : "mensal"}`;
+
     return (
       <div className="grid gap-2">
         <NativeButton size="lg" glow className="pill-button w-full" loading={checkout.loading} onClick={checkout.start}>
-          {compact ? "Assinar" : `Assinar o plano ${cycle === "ANNUAL" ? "anual" : "mensal"}`}
+          {label}
         </NativeButton>
         {checkout.error ? <InlineError>{checkout.error}</InlineError> : null}
       </div>

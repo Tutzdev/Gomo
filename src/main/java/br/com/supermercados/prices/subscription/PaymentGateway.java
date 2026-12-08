@@ -6,6 +6,8 @@ public interface PaymentGateway {
 
     boolean available();
 
+    boolean renews();
+
     Checkout openSubscriptionCheckout(BillingCycle cycle);
 
     void cancelSubscription(String subscriptionId);

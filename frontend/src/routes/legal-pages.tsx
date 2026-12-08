@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
 import { analyticsSettings } from "@/lib/observability";
 
-const UPDATED_AT = "6 de dezembro de 2026";
+const UPDATED_AT = "8 de dezembro de 2026";
 const RESPONSIBLE = import.meta.env.VITE_LEGAL_RESPONSIBLE?.trim();
 const CONTACT_EMAIL = import.meta.env.VITE_LEGAL_CONTACT_EMAIL?.trim();
 const ANALYTICS = analyticsSettings();
@@ -24,7 +24,7 @@ export function PrivacyPage() {
         <li><strong>Conta:</strong> nome, e-mail e a confirmação do e-mail. A senha é guardada apenas como hash (BCrypt): ninguém, nem a equipe do Gomo, consegue lê-la.</li>
         <li><strong>Entrar com o Google:</strong> se você escolher essa opção, o Google nos envia seu nome, e-mail, a foto do perfil e um código que identifica sua conta Google. Não recebemos sua senha do Google nem acesso a outros dados dela. A foto aparece só para você, no menu da conta e no perfil.</li>
         <li><strong>O que você cria no app:</strong> listas de compras, as compras que você anota e marca em “Minhas compras”, alertas de preço e as notificações deles, cidade preferida e mercados favoritos.</li>
-        <li><strong>Plano:</strong> se a conta é grátis ou Premium e até quando o Premium está pago.</li>
+        <li><strong>Plano:</strong> se a conta é grátis ou Premium e até quando o Premium está pago. Quando você paga, guardamos o código do pagamento e se ele foi aprovado; os dados do Pix ou do cartão ficam só com o Mercado Pago.</li>
         <li><strong>Sessão:</strong> um código de acesso guardado num cookie do Gomo, que só o nosso servidor lê (o cookie é HttpOnly e não serve para rastrear você). Do nosso lado ele fica só como hash e vale por 12 horas; sair da conta apaga o cookie.</li>
         <li><strong>Segurança:</strong> o endereço IP de quem tenta entrar ou criar conta é usado, apenas na memória do servidor e por no máximo uma hora, para limitar tentativas repetidas. O servidor também mantém registros técnicos de acesso por um período curto, para investigar falhas e abusos.</li>
       </ul>
@@ -43,6 +43,8 @@ export function PrivacyPage() {
       <p>
         Somente com os fornecedores que fazem o Gomo funcionar: a empresa que hospeda o servidor e o banco de dados
         e o serviço de envio de e-mails. Quem entra com o Google é atendido pelo próprio Google no momento do login.
+        Quem paga o Premium faz o pagamento na página do Mercado Pago, que trata os dados do pagamento conforme a
+        política dele; o Gomo recebe só a confirmação.
         {ANALYTICS ? <> Para medir o uso, o {ANALYTICS_NAME} recebe os dados de visita descritos acima.</> : null}
         {ERROR_REPORTING ? <> Para corrigir erros, o Sentry recebe os relatórios de erro descritos acima.</> : null}
         {" "}Eles tratam os dados apenas para prestar esse serviço. Os preços exibidos vêm dos sites públicos dos
@@ -130,9 +132,11 @@ export function TermsPage() {
 
       <h2>Planos</h2>
       <p>
-        O plano grátis tem limites descritos na página de <Link to="/assinar">planos</Link>. O Premium é uma assinatura
-        mensal ou anual, sem fidelidade: ao cancelar, ele continua até o fim do período pago e a conta volta ao plano
-        grátis.
+        O plano grátis tem limites descritos na página de <Link to="/assinar">planos</Link>. O Premium é pago por
+        período, 1 mês ou 1 ano, por Pix ou cartão na página do Mercado Pago, sem fidelidade e sem cobrança automática.
+        Pagar de novo antes do fim soma um novo período. Quando o período acaba sem renovação, a conta volta ao plano
+        grátis, com as listas guardadas. Nos 7 dias seguintes ao pagamento, você pode desistir e pedir o reembolso
+        integral pelo suporte (Código de Defesa do Consumidor, art. 49); com o reembolso, o Premium termina.
       </p>
 
       <h2>Disponibilidade</h2>

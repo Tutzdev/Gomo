@@ -16,9 +16,9 @@ import type { BillingCycle, PremiumValue } from "@/types/api";
 
 const questions = [
   {
-    question: "Posso cancelar?",
+    question: "Tem fidelidade ou cobrança automática?",
     answer:
-      "Sim, quando quiser e sem multa, no seu perfil. O Premium continua até o fim do período já pago e depois a conta volta ao plano grátis, com as suas listas guardadas.",
+      "Não. Você paga 1 mês ou 1 ano por Pix ou cartão, e nada é cobrado de novo sem você pedir. Perto do vencimento o Gomo avisa; se você não renovar, a conta volta ao plano grátis com as suas listas guardadas.",
   },
   {
     question: "Os preços são atualizados mesmo?",
@@ -107,11 +107,22 @@ export function SubscriptionPage() {
 const CONFIRMATION_CHECKS = 10;
 const CONFIRMATION_INTERVAL_MS = 3000;
 
+const PENDING_PAYMENT = ["pending", "in_process"];
+
 function PaymentReturnNotice() {
   const { user, refreshUser } = useAuth();
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
   const [checks, setChecks] = useState(0);
+  const paymentId = searchParams.get("payment_id") ?? searchParams.get("collection_id");
+  const pending = PENDING_PAYMENT.includes(searchParams.get("status") ?? searchParams.get("collection_status") ?? "");
   const confirmed = user?.premiumSource === "SUBSCRIPTION";
+
+  useEffect(() => {
+    if (!paymentId || paymentId === "null") return;
+
+    void subscriptionApi.confirmMercadoPago(paymentId).then(() => refreshUser()).catch(() => undefined);
+  }, [paymentId, refreshUser]);
 
   useEffect(() => {
     if (confirmed) {
@@ -129,7 +140,9 @@ function PaymentReturnNotice() {
     <p role="status" className="mb-6 rounded-lg bg-success-soft px-4 py-3 font-semibold text-success">
       {confirmed
         ? "Pagamento confirmado. Seu Premium está ativo."
-        : checks < CONFIRMATION_CHECKS
+        : pending
+          ? "Pagamento em andamento. Assim que o Pix ou o cartão for aprovado, seu Premium é ativado sozinho."
+          : checks < CONFIRMATION_CHECKS
           ? "Pagamento recebido. Ativando o seu Premium, leva alguns segundos…"
           : "A confirmação do pagamento ainda não chegou. Ela pode levar alguns minutos; atualize a página daqui a pouco."}
     </p>

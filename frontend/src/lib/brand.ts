@@ -2,7 +2,7 @@ export const BRAND = {
   name: "Gomo",
   logoWordmark: "gomo",
   monthlyPrice: 14.9,
-  annualPrice: 119.9,
+  annualPrice: 119.88,
   currency: "BRL",
   locale: "pt-BR",
 } as const;

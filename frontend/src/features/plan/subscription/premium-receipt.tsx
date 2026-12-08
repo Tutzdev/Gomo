@@ -50,7 +50,7 @@ export function PremiumReceipt({
           ))}
         </ul>
 
-        {action.kind !== "has-premium" ? (
+        {action.kind !== "has-premium" || checkout.available ? (
           <dl className="receipt__totals">
             <div className="receipt__line receipt__line--total">
               <dt>Plano {annual ? "anual" : "mensal"}</dt>
@@ -59,7 +59,9 @@ export function PremiumReceipt({
             <p className="receipt__note">
               {annual
                 ? `${formatCurrency(BRAND.annualPrice / 12)} por mês, ${ANNUAL_DISCOUNT}% a menos que o mensal`
-                : "Sem fidelidade, cancele quando quiser"}
+                : checkout.available && !checkout.renews
+                  ? "Sem renovação automática: você paga só se quiser continuar"
+                  : "Sem fidelidade, cancele quando quiser"}
             </p>
           </dl>
         ) : null}
@@ -70,7 +72,9 @@ export function PremiumReceipt({
 
         {checkout.available ? (
           <p className="mt-4 text-center text-xs leading-5 text-muted">
-            Pagamento na página segura da AbacatePay. Cancele no seu perfil quando quiser, sem multa.
+            {checkout.renews
+              ? "Pagamento na página segura da AbacatePay. Cancele no seu perfil quando quiser, sem multa."
+              : "Pagamento por Pix ou cartão na página segura do Mercado Pago. Não há cobrança automática: perto do vencimento, o Gomo avisa para você renovar."}
           </p>
         ) : null}
       </section>

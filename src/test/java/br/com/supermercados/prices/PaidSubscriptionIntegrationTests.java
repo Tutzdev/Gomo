@@ -34,6 +34,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import br.com.supermercados.prices.subscription.BillingCycle;
 import br.com.supermercados.prices.subscription.PaymentGateway;
+import br.com.supermercados.prices.subscription.abacatepay.AbacatePayGateway;
 import br.com.supermercados.prices.subscription.abacatepay.AbacatePaySignatures;
 import br.com.supermercados.prices.support.PostgresTestDatabase;
 import tools.jackson.databind.ObjectMapper;
@@ -57,7 +58,7 @@ class PaidSubscriptionIntegrationTests {
     @Autowired private MockMvc mvc;
     @Autowired private ObjectMapper json;
     @Autowired private JdbcTemplate jdbc;
-    @MockitoBean private PaymentGateway gateway;
+    @MockitoBean private AbacatePayGateway gateway;
 
     private String email;
     private String token;
@@ -71,6 +72,7 @@ class PaidSubscriptionIntegrationTests {
     @BeforeEach
     void account() throws Exception {
         when(gateway.available()).thenReturn(true);
+        when(gateway.renews()).thenReturn(true);
         email = UUID.randomUUID() + "@example.com";
         token = registerAndLogin(email);
         userId = jdbc.queryForObject("select id from app_users where email = ?", UUID.class, email);

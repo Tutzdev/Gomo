@@ -20,39 +20,45 @@ import br.com.supermercados.prices.common.ApiException;
 import br.com.supermercados.prices.user.User;
 import br.com.supermercados.prices.user.UserRepository;
 
-// Só o webhook do provedor libera o Premium, e as chamadas ao provedor ficam fora de transações do banco.
 @Service
 public class PaidSubscriptionService {
 
     static final Duration RENEWAL_GRACE = Duration.ofDays(3);
 
     private static final Logger log = LoggerFactory.getLogger(PaidSubscriptionService.class);
+    private static final String UNAVAILABLE = "O pagamento online ainda não está disponível.";
 
-    private final PaymentGateway gateway;
+    private final List<PaymentGateway> gateways;
     private final UserRepository users;
     private final JdbcTemplate jdbc;
     private final Clock clock;
 
     public PaidSubscriptionService(
-        PaymentGateway gateway,
+        List<PaymentGateway> gateways,
         UserRepository users,
         JdbcTemplate jdbc,
         Clock clock) {
 
-        this.gateway = gateway;
+        if (gateways.stream().filter(PaymentGateway::available).count() > 1) {
+            throw new IllegalStateException("Ligue só um meio de pagamento: AbacatePay ou Mercado Pago");
+        }
+
+        this.gateways = List.copyOf(gateways);
         this.users = users;
         this.jdbc = jdbc;
         this.clock = clock;
     }
 
     public boolean checkoutAvailable() {
-        return gateway.available();
+        return activeGateway().isPresent();
+    }
+
+    public boolean checkoutRenews() {
+        return activeGateway().map(PaymentGateway::renews).orElse(false);
     }
 
     public CheckoutResponse startCheckout(UUID userId, BillingCycle cycle) {
-        if (!gateway.available()) {
-            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "O pagamento online ainda não está disponível.");
-        }
+        PaymentGateway gateway = requireGateway();
 
         User user = users.findById(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
@@ -61,7 +67,7 @@ public class PaidSubscriptionService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Confirme seu e-mail antes de assinar.");
         }
 
-        if (activeSubscriptionId(userId).isPresent()) {
+        if (gateway.renews() && activeSubscriptionId(userId).isPresent()) {
             throw new ApiException(HttpStatus.CONFLICT, "Sua conta já tem uma assinatura ativa.");
         }
 
@@ -81,13 +87,13 @@ public class PaidSubscriptionService {
         String subscriptionId = activeSubscriptionId(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "Não há assinatura ativa para cancelar."));
 
-        gateway.cancelSubscription(subscriptionId);
+        requireGateway().cancelSubscription(subscriptionId);
         markCancelled(subscriptionId, clock.instant());
     }
 
     public void cancelBeforeAccountDeletion(UUID userId) {
         activeSubscriptionId(userId).ifPresent(subscriptionId -> {
-            gateway.cancelSubscription(subscriptionId);
+            requireGateway().cancelSubscription(subscriptionId);
             markCancelled(subscriptionId, clock.instant());
         });
     }
@@ -99,6 +105,16 @@ public class PaidSubscriptionService {
                 """, String.class, userId);
 
         return ids.stream().findFirst();
+    }
+
+    public boolean ownsCheckout(UUID userId, String checkoutId) {
+        Integer count = jdbc.queryForObject(
+            "SELECT count(*) FROM billing_checkouts WHERE id = ? AND user_id = ?",
+            Integer.class,
+            checkoutId,
+            userId);
+
+        return count != null && count > 0;
     }
 
     @Transactional
@@ -118,35 +134,42 @@ public class PaidSubscriptionService {
             case SUBSCRIPTION_CANCELLED -> cancelled(event, now);
             case PAYMENT_FAILED -> log.warn("Renovação recusada na assinatura {}; o provedor tenta de novo",
                     event.subscriptionId());
+            case PAYMENT_APPROVED -> paid(event, now);
+            case PAYMENT_REVERSED -> reversed(event, now);
             case OTHER -> {}
         }
     }
 
+    private Optional<PaymentGateway> activeGateway() {
+        return gateways.stream().filter(PaymentGateway::available).findFirst();
+    }
+
+    private PaymentGateway requireGateway() {
+        return activeGateway().orElseThrow(() -> new ApiException(HttpStatus.SERVICE_UNAVAILABLE, UNAVAILABLE));
+    }
+
     private void started(PaymentEvent event, Instant now) {
-        if (event.subscriptionId() == null || event.checkoutId() == null) {
-            log.warn("Assinatura iniciada sem id ou checkout no evento {}", event.id());
+        if (event.subscriptionId() == null) {
+            log.warn("Assinatura iniciada sem id no evento {}", event.id());
             return;
         }
 
-        List<Owner> checkouts = jdbc.query("SELECT user_id, billing_cycle FROM billing_checkouts WHERE id = ?",
-                (row, index) -> new Owner(row.getObject("user_id", UUID.class),
-                        BillingCycle.valueOf(row.getString("billing_cycle"))), event.checkoutId());
+        findCheckout(event).ifPresent(owner -> {
+            BillingCycle cycle = event.cycle() == null ? owner.cycle() : event.cycle();
 
-        if (checkouts.isEmpty()) {
-            log.warn("Checkout {} do evento {} não foi aberto pelo Gomo", event.checkoutId(), event.id());
-            return;
-        }
+            jdbc.update("""
+                    INSERT INTO billing_subscriptions (id, user_id, billing_cycle, status, created_at, updated_at)
+                    VALUES (?, ?, ?, 'ACTIVE', ?, ?)
+                    ON CONFLICT (id) DO NOTHING
+                    """,
+                event.subscriptionId(),
+                owner.userId(),
+                cycle.name(),
+                Timestamp.from(now),
+                Timestamp.from(now));
 
-        Owner owner = checkouts.getFirst();
-        BillingCycle cycle = event.cycle() == null ? owner.cycle() : event.cycle();
-
-        jdbc.update("""
-                INSERT INTO billing_subscriptions (id, user_id, billing_cycle, status, created_at, updated_at)
-                VALUES (?, ?, ?, 'ACTIVE', ?, ?)
-                ON CONFLICT (id) DO NOTHING
-                """, event.subscriptionId(), owner.userId(), cycle.name(), Timestamp.from(now), Timestamp.from(now));
-
-        extend(owner.userId(), cycle, event.paidAt(), now);
+            extend(owner.userId(), cycle, event.paidAt(), now);
+        });
     }
 
     private void renewed(PaymentEvent event, Instant now) {
@@ -162,6 +185,41 @@ public class PaidSubscriptionService {
                 requireUser(owner.userId()).endPaidPremium(now);
             }
         });
+    }
+
+    private void paid(PaymentEvent event, Instant now) {
+        findCheckout(event).ifPresent(owner -> {
+            User user = requireUser(owner.userId());
+            Instant paidAt = paidAtOrNow(event.paidAt(), now);
+            Instant current = user.getPremiumPaidUntil();
+            Instant start = current != null && current.isAfter(paidAt) ? current : paidAt;
+
+            user.extendPaidPremium(plusCycle(start, owner.cycle()), now);
+        });
+    }
+
+    private void reversed(PaymentEvent event, Instant now) {
+        findCheckout(event).ifPresent(owner -> {
+            log.warn("Pagamento do checkout {} estornado; o Premium da conta termina agora", event.checkoutId());
+            requireUser(owner.userId()).endPaidPremium(now);
+        });
+    }
+
+    private Optional<Owner> findCheckout(PaymentEvent event) {
+        if (event.checkoutId() == null) {
+            log.warn("Evento {} sem checkout", event.id());
+            return Optional.empty();
+        }
+
+        List<Owner> checkouts = jdbc.query("SELECT user_id, billing_cycle FROM billing_checkouts WHERE id = ?",
+                (row, index) -> new Owner(row.getObject("user_id", UUID.class),
+                        BillingCycle.valueOf(row.getString("billing_cycle"))), event.checkoutId());
+
+        if (checkouts.isEmpty()) {
+            log.warn("Checkout {} do evento {} não foi aberto pelo Gomo", event.checkoutId(), event.id());
+        }
+
+        return checkouts.stream().findFirst();
     }
 
     private Optional<Owner> findSubscription(PaymentEvent event) {
@@ -184,13 +242,19 @@ public class PaidSubscriptionService {
         Instant paidAt,
         Instant now) {
 
-        Instant base = paidAt == null || paidAt.isAfter(now) ? now : paidAt;
-        ZonedDateTime start = base.atZone(FreePlan.BILLING_ZONE);
-
-        Instant until = (cycle == BillingCycle.ANNUAL ? start.plusYears(1) : start.plusMonths(1)).toInstant()
-                .plus(RENEWAL_GRACE);
+        Instant until = plusCycle(paidAtOrNow(paidAt, now), cycle).plus(RENEWAL_GRACE);
 
         requireUser(userId).extendPaidPremium(until, now);
+    }
+
+    private static Instant paidAtOrNow(Instant paidAt, Instant now) {
+        return paidAt == null || paidAt.isAfter(now) ? now : paidAt;
+    }
+
+    private static Instant plusCycle(Instant start, BillingCycle cycle) {
+        ZonedDateTime local = start.atZone(FreePlan.BILLING_ZONE);
+
+        return (cycle == BillingCycle.ANNUAL ? local.plusYears(1) : local.plusMonths(1)).toInstant();
     }
 
     private void markCancelled(String subscriptionId, Instant now) {

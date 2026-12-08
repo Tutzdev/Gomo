@@ -9,6 +9,7 @@ import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { NativeButton } from "@/components/ui/native-button";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useAuth } from "@/features/auth/auth-context";
+import { PremiumExpiryNotice } from "@/features/plan/subscription/premium-expiry-notice";
 import { UpsellProvider } from "@/features/plan/upsell-provider";
 import { alertApi } from "@/services/gomo-api";
 import { cn } from "@/lib/cn";
@@ -187,6 +188,7 @@ export function AppShell() {
             tabIndex={-1}
           >
             <SessionNotice />
+            <PremiumExpiryNotice />
             <Outlet />
           </main>
         </div>

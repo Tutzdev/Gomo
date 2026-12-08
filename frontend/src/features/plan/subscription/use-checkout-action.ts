@@ -5,7 +5,14 @@ import type { BillingCycle } from "@/types/api";
 
 export type CheckoutAction =
   | { available: false }
-  | { available: true; start: () => void; loading: boolean; error: string | null };
+  | {
+      available: true;
+      renews: boolean;
+      renewing: boolean;
+      start: () => void;
+      loading: boolean;
+      error: string | null;
+    };
 
 export function useCheckoutAction(billingCycle: BillingCycle): CheckoutAction {
   const { user } = useAuth();
@@ -19,10 +26,16 @@ export function useCheckoutAction(billingCycle: BillingCycle): CheckoutAction {
     onSuccess: ({ checkoutUrl }) => window.location.assign(checkoutUrl),
   });
 
-  const paying = user?.premiumSource === "SUBSCRIPTION" || user?.premiumSource === "ADMIN";
-  if (!user || paying || !status.data?.checkoutAvailable) return { available: false };
+  const renews = Boolean(status.data?.checkoutRenews);
+  const paying = user?.premiumSource === "SUBSCRIPTION";
+  const blocked = user?.premiumSource === "ADMIN" || (paying && (renews || Boolean(status.data?.renews)));
+
+  if (!user || blocked || !status.data?.checkoutAvailable) return { available: false };
+
   return {
     available: true,
+    renews,
+    renewing: paying,
     start: () => checkout.mutate(),
     loading: checkout.isPending || checkout.isSuccess,
     error: checkout.error?.message ?? null,

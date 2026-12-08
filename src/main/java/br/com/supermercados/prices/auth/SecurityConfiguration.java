@@ -33,7 +33,10 @@ public class SecurityConfiguration {
         "/api/v1/auth/password-resets/confirm"
     };
 
-    private static final String PAYMENT_WEBHOOK = "/api/v1/billing/abacatepay/webhook";
+    private static final String[] PAYMENT_WEBHOOKS = {
+        "/api/v1/billing/abacatepay/webhook",
+        "/api/v1/billing/mercadopago/webhook"
+    };
 
     private static final String SESSION_CHECK = "/api/v1/auth/session";
 
@@ -103,7 +106,7 @@ public class SecurityConfiguration {
                                 problems.write(request, response, HttpStatus.FORBIDDEN, "Acesso não permitido.")))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, PUBLIC_ACCOUNT_ACTIONS).permitAll()
-                        .requestMatchers(HttpMethod.POST, PAYMENT_WEBHOOK).permitAll()
+                        .requestMatchers(HttpMethod.POST, PAYMENT_WEBHOOKS).permitAll()
                         .requestMatchers(HttpMethod.GET, SESSION_CHECK).permitAll()
                         .requestMatchers(HttpMethod.GET, GOOGLE_SIGN_IN).permitAll()
                         .requestMatchers(HEALTH_CHECK).permitAll()

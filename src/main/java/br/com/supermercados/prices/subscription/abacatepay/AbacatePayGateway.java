@@ -46,6 +46,11 @@ public class AbacatePayGateway implements PaymentGateway {
     }
 
     @Override
+    public boolean renews() {
+        return true;
+    }
+
+    @Override
     public Checkout openSubscriptionCheckout(BillingCycle cycle) {
         requireAvailable();
         URI plans = UriComponentsBuilder.fromUri(properties.getSiteUrl()).path("/assinar").build().toUri();

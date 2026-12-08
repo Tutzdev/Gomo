@@ -424,6 +424,8 @@ export const subscriptionApi = {
   checkout: (billingCycle: BillingCycle) =>
     apiRequest<{ checkoutUrl: string }>("/subscription/checkout", { method: "POST", body: { billingCycle } }),
   cancelSubscription: () => apiRequest<SubscriptionStatus>("/subscription", { method: "DELETE" }),
+  confirmMercadoPago: (paymentId: string) =>
+    apiRequest<SubscriptionStatus>("/subscription/mercadopago/confirm", { method: "POST", body: { paymentId } }),
   premiumValue: (cityId: string) =>
     apiRequest<PremiumValue>(`/subscription/premium-value?${queryString({ cityId })}`),
 };

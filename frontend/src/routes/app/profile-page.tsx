@@ -209,6 +209,7 @@ function PlanSection({ user, onChanged }: { user: User; onChanged: () => Promise
   const formatDay = (value: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long" }).format(new Date(value));
   const paidUntil = user.paidUntil ? formatDay(user.paidUntil) : null;
   const renews = Boolean(status.data?.renews);
+  const oneTimePayment = Boolean(status.data && !status.data.renews && !status.data.checkoutRenews);
 
   return (
     <div className="mt-8 border-t border-border pt-6">
@@ -222,7 +223,9 @@ function PlanSection({ user, onChanged }: { user: User; onChanged: () => Promise
         {paid
           ? renews
             ? `Assinatura ativa, com renovação automática. Seu Premium está garantido até ${paidUntil}.`
-            : `Assinatura cancelada, sem novas cobranças. Seu Premium continua até ${paidUntil}.`
+            : oneTimePayment
+              ? `Premium pago até ${paidUntil}, sem cobrança automática. Para continuar depois disso, renove por Pix ou cartão.`
+              : `Assinatura cancelada, sem novas cobranças. Seu Premium continua até ${paidUntil}.`
           : user.premium
             ? "Sua conta tem todos os recursos do Premium."
             : "Compare os 3 mercados mais baratos, com 1 lista de até 10 produtos e 2 alertas."}
@@ -243,6 +246,10 @@ function PlanSection({ user, onChanged }: { user: User; onChanged: () => Promise
             onConfirm={() => cancelSubscription.mutate()}
           />
         </>
+      ) : paid && oneTimePayment && status.data?.checkoutAvailable ? (
+        <NativeButton to="/assinar?origem=perfil" className="mt-4">
+          Renovar o Premium
+        </NativeButton>
       ) : !user.premium ? (
         <NativeButton to="/assinar?origem=perfil" className="mt-4">
           Conhecer o Premium

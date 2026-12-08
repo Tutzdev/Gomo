@@ -8,6 +8,7 @@ public record SubscriptionStatusResponse(
         Instant paidUntil,
         boolean renews,
         boolean checkoutAvailable,
+        boolean checkoutRenews,
         FreeLimits freeLimits,
         Usage usage) {
 

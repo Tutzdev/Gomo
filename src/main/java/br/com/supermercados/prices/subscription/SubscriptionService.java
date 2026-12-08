@@ -97,6 +97,7 @@ public class SubscriptionService {
             paidUntil,
             paidSubscriptions.activeSubscriptionId(user.getId()).isPresent(),
             paidSubscriptions.checkoutAvailable(),
+            paidSubscriptions.checkoutRenews(),
             SubscriptionStatusResponse.FreeLimits.current(),
             usage);
     }

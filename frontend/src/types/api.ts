@@ -61,6 +61,7 @@ export interface SubscriptionStatus {
   paidUntil: string | null;
   renews: boolean;
   checkoutAvailable: boolean;
+  checkoutRenews: boolean;
   freeLimits: {
     shoppingLists: number;
     listItems: number;
