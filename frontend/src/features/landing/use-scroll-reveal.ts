@@ -8,7 +8,6 @@ const PAGE_REVEALS: Reveals = [
   [".hero__actions", "rise"],
   ["#como-funciona .landing-heading", "rise"],
   [".how-grid > li", "card"],
-  [".how-cta", "rise"],
   [".plans", "card"],
   [".landing-faq .landing-heading", "rise"],
   [".faq-item", "rise"],
