@@ -99,7 +99,7 @@ A interface web (`frontend/`, em React) consome só a API `/api/v1` e é publica
 ## Segurança
 
 - **Tokens opacos** guardados no banco **só como hash**, com expiração e revogação. Nada de JWT impossível de invalidar.
-- Senhas com **BCrypt** e política de tamanho (12 a 72 caracteres).
+- Senhas com **BCrypt** e política de tamanho (6 a 72 caracteres).
 - **Rate limiting** de tentativas de login e de fluxos sensíveis (`AttemptRateLimiter`, `AbuseProtectionService`).
 - Tokens de **uso único** para verificação de e-mail e redefinição de senha.
 - **Webhook de pagamento** autenticado por secret e HMAC do corpo (comparação em tempo constante), idempotente pelo id da entrega e separado por ambiente: um evento de teste nunca libera Premium em produção.

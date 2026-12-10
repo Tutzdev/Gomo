@@ -109,6 +109,15 @@ class AuthServiceTest {
     }
 
     @Test
+    void registrationAcceptsPasswordAtMinimumLength() {
+        when(users.saveAndFlush(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        auth.register(new RegisterRequest("Test User", "user@example.test", "123456"));
+
+        verify(users).saveAndFlush(any(User.class));
+    }
+
+    @Test
     void successfulLoginIssuesTokenForAuthenticatedUser() {
         User user = new User("Test User", "user@example.test", passwordEncoder.encode(PASSWORD), NOW);
         when(users.findByEmail("user@example.test")).thenReturn(Optional.of(user));

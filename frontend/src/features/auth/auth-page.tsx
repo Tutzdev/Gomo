@@ -24,7 +24,7 @@ const loginSchema = z.object({
 const registerSchema = z.object({
   name: z.string().trim().min(1, "Informe seu nome.").max(120, "Use no máximo 120 caracteres."),
   email: z.email("Informe um e-mail válido.").max(254),
-  password: z.string().min(12, "Use pelo menos 12 caracteres.").max(72, "Use no máximo 72 caracteres."),
+  password: z.string().min(6, "Use pelo menos 6 caracteres.").max(72, "Use no máximo 72 caracteres."),
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
@@ -237,7 +237,7 @@ function RegisterForm({ onSubmit, google }: RegisterFormProps) {
       <div className={google ? "space-y-4" : "mt-7 space-y-4"}>
         <TextField id="register-name" label="Nome" autoComplete="name" error={errors.name?.message} {...register("name")} />
         <TextField id="register-email" label="E-mail" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
-        <PasswordField id="register-password" label="Senha" visible={showPassword} onVisibilityChange={setShowPassword} autoComplete="new-password" hint="Use de 12 a 72 caracteres." error={errors.password?.message} registration={register("password")} />
+        <PasswordField id="register-password" label="Senha" visible={showPassword} onVisibilityChange={setShowPassword} autoComplete="new-password" hint="Use de 6 a 72 caracteres." error={errors.password?.message} registration={register("password")} />
       </div>
       <InlineError>{apiError}</InlineError>
       <NativeButton type="submit" loading={isSubmitting} className="mt-5 w-full" size="lg" glow>Criar conta</NativeButton>
@@ -300,7 +300,7 @@ function TokenActionPage({ kind }: { kind: "password" | "email" }) {
   const token = searchParams.get("token") ?? "";
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(kind === "email" ? "loading" : "idle");
   const [message, setMessage] = useState<string | null>(null);
-  const schema = z.object({ password: z.string().min(12, "Use pelo menos 12 caracteres.").max(72) });
+  const schema = z.object({ password: z.string().min(6, "Use pelo menos 6 caracteres.").max(72) });
   type Values = z.infer<typeof schema>;
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema) });
 
@@ -323,7 +323,7 @@ function TokenActionPage({ kind }: { kind: "password" | "email" }) {
             setMessage(null);
             try { await authApi.resetPassword(token, password); setStatus("success"); setMessage("Senha alterada. Você já pode entrar."); } catch (error) { setStatus("error"); setMessage(error instanceof ApiError ? error.message : "Não foi possível alterar a senha."); }
           })}>
-            {status === "success" ? <><p className="rounded-lg bg-success-soft p-4 text-sm text-success" role="status">{message}</p><NativeButton to="/entrar" className="mt-5 w-full">Entrar</NativeButton></> : <><TextField id="new-password" label="Nova senha" type="password" autoComplete="new-password" hint="Use de 12 a 72 caracteres." error={errors.password?.message} {...register("password")} /><InlineError>{message}</InlineError><NativeButton type="submit" className="mt-5 w-full" loading={isSubmitting}>Salvar nova senha</NativeButton></>}
+            {status === "success" ? <><p className="rounded-lg bg-success-soft p-4 text-sm text-success" role="status">{message}</p><NativeButton to="/entrar" className="mt-5 w-full">Entrar</NativeButton></> : <><TextField id="new-password" label="Nova senha" type="password" autoComplete="new-password" hint="Use de 6 a 72 caracteres." error={errors.password?.message} {...register("password")} /><InlineError>{message}</InlineError><NativeButton type="submit" className="mt-5 w-full" loading={isSubmitting}>Salvar nova senha</NativeButton></>}
           </form>
         )}
       </div>

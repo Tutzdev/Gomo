@@ -89,7 +89,7 @@ Em um terminal separado:
 ```powershell
 $api = 'http://localhost:8081/api/v1'
 $email = Read-Host 'E-mail da sua conta local'
-$securePassword = Read-Host 'Senha de 12 a 72 caracteres' -AsSecureString
+$securePassword = Read-Host 'Senha de 6 a 72 caracteres' -AsSecureString
 $password = [Net.NetworkCredential]::new('', $securePassword).Password
 $registration = @{name='Gomo local';email=$email;password=$password} | ConvertTo-Json
 Invoke-RestMethod "$api/auth/register" -Method Post -ContentType application/json -Body ([Text.Encoding]::UTF8.GetBytes($registration))

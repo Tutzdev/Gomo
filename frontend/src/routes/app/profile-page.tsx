@@ -101,7 +101,7 @@ function SecuritySection({ hasPassword }: { hasPassword: boolean }) {
   const [message, setMessage] = useState<string | null>(null);
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const mismatch = Boolean(confirmation) && confirmation !== newPassword;
-  const tooShort = Boolean(newPassword) && newPassword.length < 12;
+  const tooShort = Boolean(newPassword) && newPassword.length < 6;
   const changePassword = useMutation({
     mutationFn: () => authApi.changePassword(currentPassword, newPassword),
     onSuccess: () => {
@@ -126,12 +126,12 @@ function SecuritySection({ hasPassword }: { hasPassword: boolean }) {
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
         {hasPassword ? <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); setMessage(null); changePassword.mutate(); }}>
           <TextField id="current-password" label="Senha atual" type="password" autoComplete="current-password" value={currentPassword} maxLength={72} onChange={(event) => setCurrentPassword(event.target.value)} required />
-          <TextField id="new-password" label="Nova senha" type="password" autoComplete="new-password" value={newPassword} maxLength={72} onChange={(event) => setNewPassword(event.target.value)} error={tooShort ? "Use pelo menos 12 caracteres." : undefined} required />
+          <TextField id="new-password" label="Nova senha" type="password" autoComplete="new-password" value={newPassword} maxLength={72} onChange={(event) => setNewPassword(event.target.value)} error={tooShort ? "Use pelo menos 6 caracteres." : undefined} required />
           <TextField id="new-password-confirmation" label="Repita a nova senha" type="password" autoComplete="new-password" value={confirmation} maxLength={72} onChange={(event) => setConfirmation(event.target.value)} error={mismatch ? "As senhas não são iguais." : undefined} required />
           <p className="text-xs leading-5 text-muted">Ao trocar a senha, os outros aparelhos saem da conta.</p>
           <InlineError>{changePassword.isError ? message : null}</InlineError>
           {changePassword.isSuccess && message ? <p className="rounded-lg bg-success-soft p-3 text-sm text-success" role="status">{message}</p> : null}
-          <NativeButton type="submit" loading={changePassword.isPending} disabled={!currentPassword || newPassword.length < 12 || confirmation !== newPassword}>Alterar senha</NativeButton>
+          <NativeButton type="submit" loading={changePassword.isPending} disabled={!currentPassword || newPassword.length < 6 || confirmation !== newPassword}>Alterar senha</NativeButton>
         </form> : <GoogleOnlyPassword />}
         <div>
           <h3 className="font-bold">Sair de todos os aparelhos</h3>

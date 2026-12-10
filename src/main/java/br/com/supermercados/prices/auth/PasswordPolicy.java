@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 public class PasswordPolicy {
 
     static final int BCRYPT_MAX_BYTES = 72;
-    static final int MIN_LENGTH = 12;
+    static final int MIN_LENGTH = 6;
 
     public void validate(String password) {
         boolean invalid = password == null
@@ -20,7 +20,7 @@ public class PasswordPolicy {
         if (invalid) {
             throw new ApiException(
                 HttpStatus.BAD_REQUEST,
-                "A senha deve ter ao menos 12 caracteres e no máximo 72 bytes em UTF-8.");
+                "A senha deve ter ao menos 6 caracteres e no máximo 72 bytes em UTF-8.");
         }
     }
 
