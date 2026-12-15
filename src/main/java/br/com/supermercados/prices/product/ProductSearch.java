@@ -53,6 +53,10 @@ public record ProductSearch(
         }
     }
 
+    boolean identifiesProducts() {
+        return gtin != null || query != null && query.length() >= 2;
+    }
+
     ProductSearch inStore(UUID id) {
         return new ProductSearch(
             query,

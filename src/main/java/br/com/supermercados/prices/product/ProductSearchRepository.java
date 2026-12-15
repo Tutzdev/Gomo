@@ -79,13 +79,14 @@ public class ProductSearchRepository {
         return new PageImpl<>(products, pageable, total);
     }
 
-    public List<Product> findCandidates(ProductSearch search) {
+    public List<Product> findCandidates(ProductSearch search, int limit) {
         SearchSql sql = prepare(search);
 
         Query query = bind(entityManager.createNativeQuery("SELECT p.* FROM products p WHERE " + sql.where()
                 + " ORDER BY " + sql.relevance() + ", p.search_name, p.name, p.id", Product.class), sql.parameters());
 
         bind(query, sql.relevanceParameters());
+        query.setMaxResults(limit);
 
         return query.getResultList().stream().map(Product.class::cast).toList();
     }

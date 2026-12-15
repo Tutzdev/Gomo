@@ -29,6 +29,8 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 public class ProductDiscoveryService {
 
+    private static final int MAXIMUM_CANDIDATES = 300;
+
     private final ProductSearchRepository search;
     private final ProductEquivalenceService equivalence;
     private final ProductComparisonEvidence evidence;
@@ -43,10 +45,12 @@ public class ProductDiscoveryService {
         List<UUID> storeIds,
         Pageable pageable) {
 
+        if (!filters.identifiesProducts()) {return Page.empty(pageable);}
+
         List<StoreResponse> selectedStores = cityId == null ? List.of()
                 : stores.selectComparisonStores(cityId, storeIds, 5000);
 
-        List<Product> candidates = search.findCandidates(filters);
+        List<Product> candidates = search.findCandidates(filters, MAXIMUM_CANDIDATES);
         var matches = equivalence.findConfirmed(candidates.stream().map(Product::getId).toList());
         Map<UUID, Product> representatives = new LinkedHashMap<>();
 

@@ -1,8 +1,11 @@
 package br.com.supermercados.prices.location;
 
+import java.time.Duration;
 import java.util.UUID;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -17,6 +20,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class LocationController {
 
+    private static final CacheControl CITIES_CACHE = CacheControl.maxAge(Duration.ofHours(1)).cachePublic();
+
     private final LocationService locationService;
 
     @GetMapping("/states")
@@ -29,13 +34,15 @@ public class LocationController {
     }
 
     @GetMapping("/cities")
-    public PageResponse<CityResponse> findCities(
+    public ResponseEntity<PageResponse<CityResponse>> findCities(
         @RequestParam(required = false) UUID stateId,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size) {
 
-        return PageResponse.from(locationService.findCities(
+        PageResponse<CityResponse> cities = PageResponse.from(locationService.findCities(
             stateId,
             PageRequests.create(page, size, Sort.by("name", "id"))));
+
+        return ResponseEntity.ok().cacheControl(CITIES_CACHE).body(cities);
     }
 }

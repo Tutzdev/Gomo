@@ -130,6 +130,17 @@ class ApiIntegrationTests {
     }
 
     @Test
+    void citiesAndBasicItemSearchCanBeCachedByTheBrowser() throws Exception {
+        mvc.perform(get("/api/v1/cities"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "max-age=3600, public"));
+
+        mvc.perform(get("/api/v1/basic-items").param("cityId", rioCityId()))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "max-age=300, public"));
+    }
+
+    @Test
     void expiredTokenCannotAuthenticate() throws Exception {
         String token = registerAndLogin();
         perform(get("/api/v1/users/me"), token).andExpect(status().isOk());

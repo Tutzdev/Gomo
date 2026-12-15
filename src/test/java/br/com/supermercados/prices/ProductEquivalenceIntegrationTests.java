@@ -268,6 +268,20 @@ class ProductEquivalenceIntegrationTests {
     }
 
     @Test
+    void discoveryWithoutSearchTermsAnswersAnEmptyPageInsteadOfLoadingTheWholeCatalog() throws Exception {
+        price(product("Coca Cola Original 1L"), STORE_A, "8.00");
+
+        mvc.perform(get("/api/v1/products/discovery").param("cityId", CITY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.content", hasSize(0)));
+
+        mvc.perform(get("/api/v1/products/discovery").param("query", "c").param("cityId", CITY))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
     void matchesCleaningProductsWithAbbreviationsAndKeepsMissingVariantsSeparate() throws Exception {
         var detergent = product("Detergente Ypê Neutro 500ml");
         price(detergent, STORE_A, "3.00");

@@ -1,8 +1,10 @@
 package br.com.supermercados.prices.basicitem;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,15 +21,17 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class BasicItemController {
 
+    private static final CacheControl SEARCH_CACHE = CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic();
+
     private final BasicItemService basicItems;
     private final BasicItemLinker linker;
 
     @GetMapping("/api/v1/basic-items")
-    public List<BasicItemResponse> search(
+    public ResponseEntity<List<BasicItemResponse>> search(
         @RequestParam(required = false) String query,
         @RequestParam(required = false) UUID cityId) {
 
-        return basicItems.search(query, cityId);
+        return ResponseEntity.ok().cacheControl(SEARCH_CACHE).body(basicItems.search(query, cityId));
     }
 
     @GetMapping("/api/v1/basic-items/{slug}")

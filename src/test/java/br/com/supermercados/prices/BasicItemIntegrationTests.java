@@ -23,7 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.supermercados.prices.basicitem.BasicItemComparisonResponse;
 import br.com.supermercados.prices.basicitem.BasicItemLinker;
 import br.com.supermercados.prices.basicitem.BasicItemService;
-import br.com.supermercados.prices.comparison.ComparisonItemResponse;
 import br.com.supermercados.prices.comparison.ShoppingComparisonService;
 import br.com.supermercados.prices.comparison.ShoppingStoreComparison;
 import br.com.supermercados.prices.shoppinglist.AddItemRequest;
