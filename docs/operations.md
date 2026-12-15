@@ -126,6 +126,15 @@ As coletas gravam todos os produtos de todos os mercados 4 vezes por dia, e quas
 
 Em 22/11/2026 `price_records` tinha 14 GB para ~1 GB de dados: 18,5 milhões de linhas já tinham sido apagadas pela compactação e o autovacuum padrão (20% de linhas mortas) não reaproveitava o espaço a tempo. Um `VACUUM FULL` levou a tabela para 1,8 GB e o banco de 15 GB para 2,6 GB, e a V59 faz o autovacuum limpar `price_records` a cada 2% de linhas mortas (`latest_prices` e `daily_lowest_prices` a cada 5%). Para conferir: `SELECT pg_size_pretty(pg_total_relation_size('price_records'))`.
 
+O histórico também tem idade máxima: na mesma rotina das 2h saem as observações e os menores preços do dia com mais de 180 dias (`PRICE_HISTORY_MAX_AGE`, padrão `P180D`; precisa passar dos 90 dias que o site mostra). O preço atual de cada mercado e o que um alerta cita nunca saem. Assim o banco para de crescer com o tempo e só cresce com mercados novos.
+
+Travas da VPS (15/12/2026, antes do lançamento):
+
+- **Memória do Gomo:** o drop-in `/etc/systemd/system/gomo.service.d/memoria.conf` fixa o heap em 1 GB e limita metaspace (256 MB), código JIT (128 MB) e buffers diretos (128 MB). `MemoryHigh=1600M` e `MemoryMax=1900M` seguram o processo inteiro: no pior caso o Gomo reinicia sozinho, mas não tira memória do PostgreSQL nem dos outros sistemas da VPS.
+- **Banco:** o usuário `gomo` tem `temp_file_limit = 2GB` (uma consulta descontrolada não enche o disco com arquivos temporários) e `idle_in_transaction_session_timeout = 10min` (transação esquecida não segura linhas mortas nem bloqueios).
+- **Checkpoints de coleta:** valem 4 horas, mas os de coletores parados ficavam para sempre (eram 304 MB). `/etc/tmpfiles.d/gomo-checkpoints.conf` apaga o que passa de 2 dias em `/opt/gomo/.local/collection-checkpoints`, pelo timer diário `systemd-tmpfiles-clean`.
+- **Limpeza de 15/12/2026:** backup, depois `VACUUM (FULL, ANALYZE)` em `price_records`, `daily_lowest_prices`, `products`, `catalog_items` e outras menores (~60 s no total): o banco foi de 2,86 GB para 1,40 GB.
+
 As fotos do Mercafacil (Pame, Ville) são originais de até 220 KB. O site as pede em `/api/v1/images/products?src=…&w=…`: a API baixa a foto uma vez por largura (96, 160, 240 ou 480 px), reduz para um JPEG de poucos KB e guarda em `.local/image-cache` (`APP_IMAGES_CACHE_DIRECTORY`; cerca de 200 MB no pior caso). Só os sites de `APP_IMAGES_RESIZE_HOSTS` são buscados; se a foto não puder ser lida, a resposta redireciona para a original. As lojas VTEX já reduzem no próprio CDN e as demais mandam arquivos pequenos.
 
 Uma coleta manual de um mercado, pela API de admin: `POST /api/v1/admin/collections?collectorCode=royal_retiro` (com `existingOnly=true` para só atualizar preços).

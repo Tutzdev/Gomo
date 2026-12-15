@@ -95,6 +95,21 @@ class PriceHistoryCompactionIntegrationTests {
         assertThat(references(PRODUCT_A)).containsExactly("regular", "promo", "regular-back", "latest");
     }
 
+    @Test
+    void historyOlderThanTheMaximumAgeGoesButTheCurrentPriceStays() {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        observe(PRODUCT_A, "expired", "3.00", now.minus(Duration.ofDays(200)));
+        observe(PRODUCT_A, "recent", "3.50", now.minus(Duration.ofDays(10)));
+        observe(PRODUCT_B, "old-but-current", "4.00", now.minus(Duration.ofDays(200)));
+
+        long removed = compactor.pruneExpired();
+
+        assertThat(references(PRODUCT_A)).containsExactly("recent");
+        assertThat(references(PRODUCT_B)).containsExactly("old-but-current");
+        assertThat(removed).isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM daily_lowest_prices", Long.class)).isOne();
+    }
+
     private void observe(UUID product, String reference, String regular, Instant collectedAt) {
         observe(product, reference, regular, null, collectedAt);
     }

@@ -3,6 +3,8 @@ package br.com.supermercados.prices.price;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -39,22 +41,42 @@ public class PriceHistoryCompactor {
               AND NOT EXISTS (SELECT 1 FROM alert_notifications a WHERE a.price_record_id = r.id)
             """;
 
+    private static final String PRUNE_EXPIRED_RECORDS = """
+            DELETE FROM price_records r
+            WHERE r.store_id = ?
+              AND r.collected_at < ?
+              AND NOT EXISTS (SELECT 1 FROM latest_prices l WHERE l.price_record_id = r.id)
+              AND NOT EXISTS (SELECT 1 FROM alert_notifications a WHERE a.price_record_id = r.id)
+            """;
+
+    private static final String PRUNE_EXPIRED_DAYS = "DELETE FROM daily_lowest_prices WHERE price_day < ?";
+
+    private static final Duration LONGEST_HISTORY_SHOWN = Duration.ofDays(90);
+    private static final ZoneId ZONE = ZoneId.of("America/Sao_Paulo");
+
     private final JdbcTemplate jdbc;
     private final Clock clock;
     private final Duration detailRetention;
+    private final Duration maxAge;
 
     public PriceHistoryCompactor(
         JdbcTemplate jdbc,
         Clock clock,
-        @Value("${app.price-history.detail-retention:P3D}") Duration detailRetention) {
+        @Value("${app.price-history.detail-retention:P1D}") Duration detailRetention,
+        @Value("${app.price-history.max-age:P180D}") Duration maxAge) {
 
         if (detailRetention.compareTo(Duration.ofDays(1)) < 0) {
             throw new IllegalArgumentException("app.price-history.detail-retention must be at least one day");
         }
 
+        if (maxAge.compareTo(LONGEST_HISTORY_SHOWN) <= 0) {
+            throw new IllegalArgumentException("app.price-history.max-age must be longer than the 90 days users see");
+        }
+
         this.jdbc = jdbc;
         this.clock = clock;
         this.detailRetention = detailRetention;
+        this.maxAge = maxAge;
     }
 
     @Scheduled(
@@ -64,10 +86,12 @@ public class PriceHistoryCompactor {
         try {
             long started = System.nanoTime();
             long removed = compact();
+            long expired = pruneExpired();
 
             log.info(
-                "Price history compacted: {} repeated observations removed in {} s",
+                "Price history compacted: {} repeated and {} expired observations removed in {} s",
                 removed,
+                expired,
                 Duration.ofNanos(System.nanoTime() - started).toSeconds());
         } catch (RuntimeException exception) {
             log.error("Price history compaction failed", exception);
@@ -91,6 +115,19 @@ public class PriceHistoryCompactor {
         }
 
         return removed;
+    }
+
+    public long pruneExpired() {
+        Timestamp cutoff = Timestamp.from(clock.instant().minus(maxAge));
+        LocalDate firstDayKept = LocalDate.ofInstant(cutoff.toInstant(), ZONE);
+        List<UUID> stores = jdbc.queryForList("SELECT id FROM stores ORDER BY id", UUID.class);
+        long removed = 0;
+
+        for (UUID store : stores) {
+            removed += jdbc.update(PRUNE_EXPIRED_RECORDS, store, cutoff);
+        }
+
+        return removed + jdbc.update(PRUNE_EXPIRED_DAYS, firstDayKept);
     }
 
     static UUID lowestId(int slice) {
