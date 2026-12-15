@@ -2,9 +2,9 @@ package br.com.supermercados.prices.collection.mercafacil;
 
 import java.net.URI;
 import java.time.Instant;
-import java.util.UUID;
 
 import br.com.supermercados.prices.collection.CollectorMetadata;
+import br.com.supermercados.prices.collection.ServedCity;
 
 public record MercafacilStoreDefinition(
         String code,
@@ -14,7 +14,8 @@ public record MercafacilStoreDefinition(
         String slug,
         String storeId,
         String cnpj,
-        String address) {
+        String address,
+        ServedCity city) {
 
     public CollectorMetadata metadata() {
         return new CollectorMetadata(
@@ -28,6 +29,6 @@ public record MercafacilStoreDefinition(
             chain,
             "mercafacil:" + code + ":chain",
             "mercafacil:" + storeId,
-            UUID.fromString("5c4cb935-52e1-4bf8-8d17-902dc0837c66"));
+            city.id());
     }
 }

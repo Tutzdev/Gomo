@@ -38,6 +38,12 @@ public record ServedCity(
         "Rio de Janeiro",
         "RJ");
 
+    public static final ServedCity QUATIS = new ServedCity(
+        UUID.fromString("69e0a5d0-5a8b-498a-9844-ed8b71468d7f"),
+        "Quatis",
+        "Rio de Janeiro",
+        "RJ");
+
     public String label() {
         return name + "/" + stateCode;
     }

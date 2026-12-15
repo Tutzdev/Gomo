@@ -2,7 +2,7 @@
 
 A expansão de 18/09/2026, com novas unidades, protocolos, limites e operação, está documentada em [volta-redonda-expansion.md](volta-redonda-expansion.md). O recorte de duas fontes abaixo é o registro do MVP anterior.
 
-O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3` e Barra do Piraí e Valença na `V64`. Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
+O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3`, Barra do Piraí e Valença na `V64` e Quatis na `V68`. Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
 
 Os coletores automáticos implementam `SupermarketCollector` e entregam um catálogo normalizado ao mesmo domínio de ingestão. A ausência de uma integração não é convertida em dados inventados.
 
@@ -18,7 +18,7 @@ Continuam fora: agregador de delivery (iFood, Rappi), que bloqueia coleta e cobr
 | --- | --- | --- |
 | Nagumo Ponte Alta | Site Nagumo (Salesforce Commerce) | Coletado. Não publica EAN; o pareamento é pela descrição. Itens indisponíveis vêm sem preço e são ignorados. |
 | Bramil, Pérola, Royal, Spani | VipCommerce | Coletados, inclusive itens vendidos por peso. O script de configuração é descoberto sozinho quando o site muda. |
-| Pame, Ville | Mercafácil | Coletados. Não publicam EAN; o tamanho extra da Mercafácil às vezes contradiz a descrição, e esses itens ficam de fora. |
+| Pame, Ville, Estrela (Quatis) | Mercafácil | Coletados (o Estrela desde 15/12/2026). Não publicam EAN; o tamanho extra da Mercafácil às vezes contradiz a descrição, e esses itens ficam de fora. |
 | Hortifruti Aterrado | Site Hortifruti | Coletado. |
 | Atacadão São Geraldo e Resende | E-commerce Atacadão (VTEX) | Coletados. O campo `gtin` traz código interno, não EAN. As unidades são registradas na subida por `AtacadaoStoreDirectory`. |
 | Açougue Rezende Vista Alegre (Barra Mansa) | Site próprio (OlaClick) | Coletado desde 01/12/2026. Carnes e mercearia, cerca de 450 itens. Ver [a pesquisa de 01/12/2026](#mercados-pesquisados-em-01122026). |
@@ -198,6 +198,21 @@ As 179 fichas, abertas em 01/12/2026, não trazem site. A busca na web ficou nos
 **OlaClick.** O coletor lê a página inicial, que precisa publicar o endereço esperado, e o estado público de `/products` (`__NUXT_DATA__`). O JSON-LD da página não serve: ele só traz o preço da primeira variação, sem o tamanho (a muçarela de R$ 5,39 custa isso por 100 g). Cada variação vira um item. No produto pesado, o preço por kg é o da variação de 1 kg; sem ela, cada variação mantém a medida publicada. Item pesado sem medida, peso aproximado, sob encomenda ou sem preço é descartado com motivo. Kits e assados ficam de fora, e os destaques só repetem produtos das outras categorias. `original_price` maior que o preço indica promoção; sem data de fim, vale a regra geral de promoção sem prazo.
 
 <a id="deliveryon"></a>**DeliveryOn.** O DeliveryOn é um aplicativo Flutter: o cardápio é desenhado no canvas, e o JSON dele só responde com a chave embutida no aplicativo, que o Gomo não usa. O coletor lê o bloco `#seo-content` que a plataforma gera no servidor para buscadores em cada `/cardapio/<loja>`: categoria (`h2`), "nome — preço" (`h3`) e a descrição (`p`), mais o endereço do JSON-LD, que precisa ser o esperado. É uma requisição por loja, e o `robots.txt` libera tudo. Não há código do produto, foto nem preço promocional, então a referência do item é o nome normalizado. "KG" sem número no nome vira o preço de 1 kg. O tamanho da embalagem vem da descrição só quando ela traz um único tamanho ("embalagem com 1kg"). Peso aproximado e nome repetido com preços diferentes são descartados com motivo; nome repetido com o mesmo preço entra uma vez. O Venturão de Barra do Piraí no DeliveryOn fica de fora porque os preços da página são de 2024.
+
+### Mercados pesquisados em 15/12/2026
+
+Quatis entrou como sexta cidade, e a varredura das outras cinco foi refeita só no que mudou desde 01/12/2026: plataformas novas e lojas novas no DeliveryOn. A regra de entrada não mudou.
+
+| Cidade | Mercado / unidade | Site / plataforma | Situação | Motivo e evidência |
+| --- | --- | --- | --- | --- |
+| Quatis | Estrela Supermercados, Rua Faustino Pinheiro, 140, Centro (CNPJ 10.734.089/0001-73) | [estrelaquatis.com.br](https://www.estrelaquatis.com.br/loja) (Mercafácil) | **Adicionado** (`estrela_quatis`) | Loja própria na mesma plataforma de Pame e Ville; o coletor confere id `1`, CNPJ, slug `loja` e `active` em cada página. Os diretórios trazem Av. Euclídes Alves Guimarães Cotia, 140; a loja publica Rua Faustino Pinheiro, 140, CEP 27410-970, e vale o que a loja publica. Na leitura de 15/12/2026, os 18 departamentos somam 12.284 registros. Preços do dia: Arroz Bom Prato tipo 1 5kg a R$ 19,99, Feijão Carioca Tucumã 1kg a R$ 8,99 e Farinha de Trigo Tulipa 1kg a R$ 3,79, no mesmo patamar dos mercados de Volta Redonda (arroz de R$ 15,90 a R$ 20,90 em 02/12), e não no de 2024. O `robots.txt` só fecha `/busca`, que o coletor não usa. A coleta completa leva uns 30 a 40 minutos, porque são cerca de 410 páginas de 30 itens. |
+| Quatis | Smart Supermercado | [linktr.ee/smartsupermercado](https://linktr.ee/smartsupermercado) | Fora | O pedido é pelo WhatsApp; o app Clube Smart é programa de fidelidade da rede, sem catálogo com preço. |
+| Quatis | Mercearia Reis (Mirandópolis), Mercearia Quatis (Nossa Senhora do Rosário), Mercearia Braga (Santa Bárbara), Hortifruti Quatis, Galo de Ouro | Diretórios (Solutudo, Diário Cidade, cnpj.biz) | Fora | Nenhuma loja online encontrada. As buscas por nome da cidade em DeliveryOn (sitemap com 1.206 endereços), InstaDelivery, Anota AI, OlaClick, Kyte, Loja Integrada e Instabuy não acharam nenhuma loja de Quatis. |
+| Barra do Piraí | Açougue da Tereza, Travessa Assumpção, 37, Centro | [DeliveryOn](https://web.deliveryon.com.br/cardapio/acouguedatereza) | Pendente (decisão do responsável) | Apareceu no sitemap do DeliveryOn depois de 01/12/2026 (`lastmod` 11/12/2026). A leitura real com o coletor `deliveryon` trouxe 34 itens: 29 cortes de carne, linguiça e bacon sem medida no nome, 3 kits (R$ 150 a R$ 230) e carvão 2,5kg. O cardápio diz que o valor final varia com o corte, então o preço por kg não está escrito, e os kits precisariam ser excluídos. Não foi adicionado. |
+| Barra do Piraí e Valença | Empório Distribuidora, MS Distribuidora, Empório Ed'Minas, Mister Kilo, Agrobi | DeliveryOn | Fora | Distribuidora de bebidas, doceria, restaurante e agropecuária: não são mercados. |
+| Todas | Mercafácil | Busca por lojas da plataforma nas cinco cidades | Fora | Só Pame e Ville, que já estão ativas. |
+
+VipCommerce e Instabuy continuam recusando o coletor (403) e não foram consultadas de novo; iFood e Pague Bem Menos continuam fora.
 
 ### iFood em Volta Redonda (25/11/2026)
 

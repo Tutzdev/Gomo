@@ -3,11 +3,11 @@ package br.com.supermercados.prices.collection.mercafacil;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.Test;
 
+import br.com.supermercados.prices.collection.ServedCity;
 import br.com.supermercados.prices.price.StockAvailability;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -15,8 +15,18 @@ import tools.jackson.databind.node.ObjectNode;
 class MercafacilPageTest {
 
     private final JsonMapper mapper = JsonMapper.builder().build();
-    private final MercafacilStoreDefinition store = new MercafacilStoreDefinition("pame", "Pame", "Pame",
-            URI.create("https://www.pamesupermercados.com.br"), "loja-01", "6647c2d35aa7f3f538ab875b", "26185052000173", "Volta Redonda");
+    private final MercafacilStoreDefinition store = MercafacilConfiguration.PAME;
+
+    @Test
+    void storesEachMarketInItsOwnCity() {
+        assertThat(MercafacilConfiguration.PAME.metadata().cityId()).isEqualTo(ServedCity.VOLTA_REDONDA.id());
+        assertThat(MercafacilConfiguration.ESTRELA.metadata().cityId()).isEqualTo(ServedCity.QUATIS.id());
+
+        assertThat(MercafacilConfiguration.ESTRELA.metadata().storeSourceReference()).isEqualTo("mercafacil:1");
+
+        assertThat(MercafacilConfiguration.ESTRELA.metadata().sourceBaseUrl())
+                .isEqualTo("https://www.estrelaquatis.com.br/loja");
+    }
 
     @Test
     void readsActualPublicProductsPaginationAndStoreIdentity() throws Exception {
