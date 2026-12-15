@@ -23,7 +23,8 @@ final class CatalogSpelling {
             Descartável Descartáveis Elétrico Elétrica Bebê Bebês Isotônico Energético Energéticos Adoçante Fécula
             Pescoço Contrafilé Coxão Sachê Sachês Leão Pilão Três São João Nestlé Ypê Perdigão Itambé Piraquê Qualitá
             Elegê Sazón Ômega Edição Coleção Ação Promoção Família Pré Pós Óculos Português Espécie Sandália Máscara
-            Equilíbrio Pedaço Pedaços Raças Pérsia Hialurônico Hialurônica Lírio Lírios Herbíssimo
+            Equilíbrio Pedaço Pedaços Raças Pérsia Hialurônico Hialurônica Lírio Lírios Herbíssimo Alcoólica Alcoólicas
+            Alcoólico Alcoólicos Sensações Térmica Térmico
             """;
 
     private static final Map<String, String> SPELLINGS = new HashMap<>();

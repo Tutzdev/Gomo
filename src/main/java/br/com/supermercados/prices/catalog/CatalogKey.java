@@ -117,7 +117,8 @@ public final class CatalogKey {
     private static final Pattern GLUED_SIZE = Pattern.compile("([A-Z]{2,})(?=\\d+(?:\\.\\d+)?(?:ML|LTS?|L|KG|GRS?|G|M)\\b)");
 
     private static final Pattern COUNT = Pattern.compile(
-            "\\b(\\d+)\\s*(?:UNIDADES|UNIDADE|UNID|UN|UND)\\b|\\b(\\d+)\\s*X\\s*(?=\\d)|\\b(?:PACK|C|COM)\\s*(\\d+)\\b");
+            "\\b(\\d+)\\s*(?:UNIDADES|UNIDADE|UNID|UN|UND)\\b|\\b(\\d+)\\s*X\\s*(?=\\d)"
+                    + "|\\b(?:PACK|C|COM)\\s*(\\d+)\\b(?!\\s*(?:ML|L|KG|G)\\b)");
 
     private static final Pattern NUMBER = Pattern.compile("[\\d.]+");
 

@@ -33,10 +33,28 @@ public class CatalogBuilder {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CatalogBuilder.class);
 
+    private static final String UNITS = "(?:mililitros?|ml|litros?|lts?|l|quilos?|kg|gramas?|grs?|g|unidades?"
+            + "|unids?\\.?|un\\.?|und)(?![\\p{L}\\d])";
+
     private static final Pattern SIZE_TEXT = Pattern.compile(
-            "(?iu)\\b\\d+\\s*x\\s*(?=\\d)|\\b(?:c/|com|pack)\\s*\\d+\\s*(?:unidades?|unids?\\.?|un\\.?|und)?(?![\\p{L}\\d])"
-                    + "|\\b\\d+(?:[.,]\\d+)?\\s*(?:mililitros?|ml|litros?|lts?|l|quilos?|kg|gramas?|grs?|g|unidades?"
-                    + "|unids?\\.?|un\\.?|und)(?![\\p{L}\\d])");
+            "(?iu)(?<!\\d)(?<!\\d[.,])\\d+\\s*x\\s*(?=\\d)"
+                    + "|\\b(?:c/|com|pack)\\s*\\d+\\s*(?:unidades?|unids?\\.?|un\\.?|und)?(?![\\p{L}\\d])"
+                    + "|(?<![\\p{L}\\d&&[^xX]])(?<!\\d[.,])\\d+(?:[.,]\\d+)?\\s*" + UNITS
+                    + "|(?<=[\\p{L}.,])(?<!\\d[.,])\\d+(?:[.,]\\d+)?" + UNITS);
+
+    private static final Pattern PACKAGING_WORDS = Pattern.compile(
+            "(?iu)(?<=\\p{L}[\\s,]{1,3})(?:em\\s+)?(?:caixa|cx|pack|multipack|embalagem|emb)(?:\\s+(?:de|c/|com))?"
+                    + "(?=[\\s,.]*$)");
+
+    private static final Pattern SALES_WORDS = Pattern.compile(
+            "(?iu)(?<!\\p{L})(?:oferta|promocional|promo[çc][ãa]o|promo|emb(?:alagem|\\.)?\\s+econ[ôo]mica)(?!\\p{L})"
+                    + "|\\([^)]*\\b(?:pedido|venda|m[úu]ltiplo|m[íi]nimo)\\b[^)]*\\)");
+
+    private static final Pattern LOOSE_UNITS = Pattern.compile(
+            "(?iu)(?<![\\p{L}\\d])(?:kgs?|grs?|gramas?|ml|lts?|litros?|un|unds?|unids?|unidades?)\\.?(?![\\p{L}\\d])");
+
+    private static final Pattern TRAILING_CONNECTOR = Pattern.compile(
+            "(?iu)(?:[\\s,]+(?:com|c/|de|da|do|das|dos|e|em|para|p/))+$");
 
     private static final String[][] ABBREVIATIONS = {
             {"(?iu)\\bleite\\s+(?:em\\s+)?p[oó]\\b", "Leite em Pó"},
@@ -425,15 +443,24 @@ public class CatalogBuilder {
             if (name.equals(name.toUpperCase(Locale.ROOT))) {name = titleCase(name);}
 
             name = GENERIC_WORDS.matcher(name).replaceAll(" ");
+            name = SALES_WORDS.matcher(name).replaceAll(" ");
+            name = PACKAGING_WORDS.matcher(name).replaceAll(" ");
+            name = LOOSE_UNITS.matcher(name).replaceAll(" ");
 
             for (String[] abbreviation : ABBREVIATIONS) {
                 name = name.replaceAll(abbreviation[0], abbreviation[1]);
             }
 
             name = name.replaceAll("(?i)\\bcoca[\\s-]*cola\\b", "Coca-Cola")
-                    .replaceAll("\\s+", " ").replaceAll("^[\\s.,/-]+|[\\s.,/(-]+$", "").strip();
+                    .replaceAll("(?i)\\bcola\\s+(?=Coca-Cola)", "")
+                    .replaceAll("\\s*,(?:\\s*,)+", ",")
+                    .replaceAll("\\s+,", ",")
+                    .replaceAll("\\s+", " ")
+                    .replaceAll("^[\\s.,/-]+|[\\s.,/(-]+$", "")
+                    .strip();
 
             name = withoutCutSize(name, identity.size());
+            name = TRAILING_CONNECTOR.matcher(name).replaceAll("").strip();
 
             if (name.isBlank()) {name = titleCase(identity.key().substring(0, identity.key().indexOf('|')));}
 

@@ -29,6 +29,38 @@ class CatalogDisplayNameTest {
     }
 
     @Test
+    void theSizeIsWrittenOnceEvenWhenTheStoreGluesItToAWord() {
+        CatalogKey learned = CatalogKey.learn(List.of("Coca-Cola", "Brahma", "Sinhá Maria", "Sacciali"), List.of());
+
+        assertThat(generic("Coca Cola Lt350ml")).isEqualTo("Coca-Cola 350 ml");
+        assertThat(generic("REF COCA COLA LATA 350ML")).isEqualTo("Coca-Cola 350 ml");
+        assertThat(CatalogBuilder.Group.genericName("Cerveja Brahma Chopp 12x473ml",
+                learned.identify("Cerveja Brahma Chopp 12x473ml"))).isEqualTo("Cerveja Brahma Chopp 12 × 473 ml");
+        assertThat(CatalogBuilder.Group.genericName("Goma Peneirada Sinhá Maria Pacote com1kg",
+                learned.identify("Goma Peneirada Sinhá Maria Pacote com1kg"))).isEqualTo("Goma Peneirada Sinhá Maria 1 kg");
+        assertThat(CatalogBuilder.Group.genericName("Ext Tomate Sacciali 24x300 G",
+                learned.identify("Ext Tomate Sacciali 24x300 G"))).isEqualTo("Ext Tomate Sacciali 24 × 300 g");
+    }
+
+    @Test
+    void aPackOfOneSizeIsNotReadAsThatManyUnits() {
+        assertThat(keys.identify("Refrigerante Cola Coca Cola Pet Pack 600ml").size()).isEqualTo("1x600ML");
+        assertThat(generic("Refrigerante Cola Coca Cola Pet Pack 600ml")).isEqualTo("Coca-Cola 600 ml");
+    }
+
+    @Test
+    void packagingSalesWordsAndLooseUnitsLeaveTheName() {
+        assertThat(generic("Limpador Multiuso Veja Oferta 500ml")).isEqualTo("Limpador Multiuso Veja 500 ml");
+        assertThat(generic("Néctar Tial Kids Pêssego Caixa 200ml")).isEqualTo("Néctar Tial Kids Pêssego 200 ml");
+        assertThat(generic("Queijo Prato Piracanjuba Kg (preço de 1 kg)")).isEqualTo("Queijo Prato Piracanjuba 1 kg");
+        assertThat(generic("Polpa Caruaru Cupuaçu (pedido Somente Com Multiplo De 10unds) 100g"))
+                .isEqualTo("Polpa Caruaru Cupuaçu 100 g");
+        assertThat(generic("Batata Sensacoes Peito De 70g")).isEqualTo("Batata Sensacoes Peito 70 g");
+        assertThat(generic("Caixa Térmica Mor Preta un 26l")).isEqualTo("Caixa Térmica Mor Preta 26 L");
+        assertThat(generic("Condimento Colorau Rei Do Sabor 200g")).isEqualTo("Condimento Colorau Rei Do Sabor 200 g");
+    }
+
+    @Test
     void genericItemsAreNamedFromTheirKeyWithTheAccentsSomeMarketWrites() {
         var spellings = CatalogBuilder.Group.spellings(List.of("BANANA MACA KG (preço de 1 kg)",
                 "Banana Maçã (preço de 1 kg)", "Maçã Fuji (preço de 1 kg)", "Banana Maça (preço de 1 kg)",
