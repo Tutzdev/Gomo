@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/auth-context";
-import { catalogApi, preferenceApi } from "@/services/gomo-api";
+import { preferenceApi } from "@/services/gomo-api";
 import type { Store } from "@/types/api";
+import { useAllStores } from "@/lib/reference-data";
 
 export function useDefaultCityId({ signedIn }: { signedIn?: boolean } = {}): string {
   const { user } = useAuth();
@@ -11,11 +12,7 @@ export function useDefaultCityId({ signedIn }: { signedIn?: boolean } = {}): str
     retry: false,
     enabled: signedIn ?? Boolean(user),
   });
-  const stores = useQuery({
-    queryKey: ["stores", "default-city"],
-    queryFn: () => catalogApi.stores(undefined, 0, 100),
-    staleTime: 10 * 60 * 1000,
-  });
+  const stores = useAllStores();
   return preferences.data?.preferredCityId || busiestCityId(stores.data?.content ?? []);
 }
 

@@ -1,16 +1,15 @@
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { PageHeading } from "@/components/page/page-elements";
 import { SelectField } from "@/components/ui/form-field";
 import { DealsBoard } from "@/features/deals/deals-board";
 import { useDefaultCityId } from "@/lib/use-default-city";
-import { catalogApi } from "@/services/gomo-api";
+import { useCities } from "@/lib/reference-data";
 
 export function AppDealsPage() {
   const defaultCityId = useDefaultCityId();
   const [cityId, setCityId] = useState("");
   const selectedCityId = cityId || defaultCityId;
-  const cities = useQuery({ queryKey: ["cities", "deals"], queryFn: () => catalogApi.cities(undefined, 0, 100) });
+  const cities = useCities();
   const cityName = cities.data?.content.find((city) => city.id === selectedCityId)?.name ?? null;
 
   return (

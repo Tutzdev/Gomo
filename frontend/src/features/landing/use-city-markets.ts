@@ -1,6 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { catalogApi } from "@/services/gomo-api";
+import { useAllStores, useChains, useCities } from "@/lib/reference-data";
 
 export type CityMarkets = {
   id: string;
@@ -10,9 +9,9 @@ export type CityMarkets = {
 };
 
 export function useCityMarkets(): CityMarkets[] {
-  const stores = useQuery({ queryKey: ["stores", "landing"], queryFn: () => catalogApi.stores(undefined, 0, 100), staleTime: 10 * 60 * 1000 });
-  const cities = useQuery({ queryKey: ["cities", "public"], queryFn: () => catalogApi.cities(undefined, 0, 100), staleTime: 10 * 60 * 1000 });
-  const chains = useQuery({ queryKey: ["chains", "public"], queryFn: () => catalogApi.chains(), staleTime: 10 * 60 * 1000 });
+  const stores = useAllStores();
+  const cities = useCities();
+  const chains = useChains();
 
   return useMemo(() => {
     const chainNames = new Map((chains.data?.content ?? []).map((chain) => [chain.id, chain.name]));

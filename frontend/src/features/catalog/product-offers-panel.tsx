@@ -9,6 +9,7 @@ import { PossibleProductMatches } from "./possible-product-matches";
 import { StoreOffers } from "./store-offers";
 import { useDefaultCityId } from "@/lib/use-default-city";
 import { LockedStores } from "@/features/plan/plan-locks";
+import { useCities } from "@/lib/reference-data";
 
 export function ProductOffersPanel({ productId }: { productId: string }) {
   const [params] = useSearchParams();
@@ -18,10 +19,7 @@ export function ProductOffersPanel({ productId }: { productId: string }) {
   const [selectedCity, setSelectedCity] = useState(
     () => params.get("cityId") ?? "",
   );
-  const cities = useQuery({
-    queryKey: ["cities", "product-offers"],
-    queryFn: () => catalogApi.cities(),
-  });
+  const cities = useCities();
   const defaultCityId = useDefaultCityId();
   const cityId = selectedCity || defaultCityId;
   const comparison = useQuery({

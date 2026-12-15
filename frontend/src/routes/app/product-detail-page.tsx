@@ -12,6 +12,7 @@ import { ProductImage } from "@/features/catalog/product-image";
 import { ProductOffersPanel } from "@/features/catalog/product-offers-panel";
 import { LockedPriceHistory } from "@/features/plan/price-history-panel";
 import { usePlan } from "@/features/plan/use-plan";
+import { useAllStores } from "@/lib/reference-data";
 
 export function ProductDetailPage() {
   const { id = "" } = useParams();
@@ -22,10 +23,7 @@ export function ProductDetailPage() {
     queryFn: () => catalogApi.product(id),
     enabled: Boolean(id),
   });
-  const stores = useQuery({
-    queryKey: ["stores", "all"],
-    queryFn: () => catalogApi.stores(undefined, 0, 100),
-  });
+  const stores = useAllStores();
   const history = useQuery({
     queryKey: ["price-history", id, storeId],
     queryFn: () => catalogApi.priceHistory(id, storeId),

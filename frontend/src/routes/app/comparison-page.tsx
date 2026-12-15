@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ArrowLeft, SlidersHorizontal } from "lucide-react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -8,9 +7,9 @@ import { PageHeading } from "@/components/page/page-elements";
 import { CatalogItemComparison } from "@/features/catalog/catalog-item-comparison";
 import { CatalogItemPicker } from "@/features/catalog/catalog-item-picker";
 import { ComparisonStoreFilter } from "@/features/catalog/comparison-store-filter";
-import { catalogApi } from "@/services/gomo-api";
 import type { CatalogItem } from "@/types/api";
 import { useDefaultCityId } from "@/lib/use-default-city";
+import { useCities } from "@/lib/reference-data";
 
 export function ComparisonPage() {
   const { id: itemId = "" } = useParams();
@@ -21,10 +20,7 @@ export function ComparisonPage() {
   const [storeIds, setStoreIds] = useState<string[]>(
     searchParams.get("storeIds")?.split(",").filter(Boolean) ?? [],
   );
-  const cities = useQuery({
-    queryKey: ["cities", "comparison"],
-    queryFn: () => catalogApi.cities(undefined, 0, 100),
-  });
+  const cities = useCities();
   const defaultCityId = useDefaultCityId();
   const selectedCity = cityId || defaultCityId;
   const cityName = cities.data?.content.find((city) => city.id === selectedCity)?.name ?? null;

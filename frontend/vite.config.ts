@@ -25,8 +25,38 @@ export default defineConfig(({ mode }) => {
         allow: [repositoryRoot],
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: vendorChunk,
+        },
+      },
+    },
   };
 });
+
+const VENDOR_CHUNKS: Record<string, string[]> = {
+  react: ["react", "react-dom", "scheduler", "react-router", "react-router-dom"],
+  query: ["@tanstack/query-core", "@tanstack/react-query"],
+};
+
+function vendorChunk(id: string) {
+  const packageName = packageOf(id);
+
+  if (!packageName) {return undefined;}
+
+  return Object.keys(VENDOR_CHUNKS).find((chunk) => VENDOR_CHUNKS[chunk].includes(packageName));
+}
+
+function packageOf(id: string) {
+  const start = id.lastIndexOf("node_modules/");
+
+  if (start < 0) {return null;}
+
+  const [scopeOrName, name] = id.slice(start + "node_modules/".length).split("/");
+
+  return scopeOrName.startsWith("@") ? `${scopeOrName}/${name}` : scopeOrName;
+}
 
 /**
  * The tags WhatsApp, Facebook and X read to draw a link preview. Their crawlers do not run JavaScript, so the

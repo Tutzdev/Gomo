@@ -11,8 +11,9 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { PageHeading, StatusBadge } from "@/components/page/page-elements";
 import { useAuth } from "@/features/auth/auth-context";
 import { ApiError } from "@/lib/api";
-import { authApi, catalogApi, preferenceApi, subscriptionApi } from "@/services/gomo-api";
+import { authApi, preferenceApi, subscriptionApi } from "@/services/gomo-api";
 import type { User } from "@/types/api";
+import { useCities } from "@/lib/reference-data";
 
 export function ProfilePage() {
   const { user, refreshUser } = useAuth();
@@ -22,7 +23,7 @@ export function ProfilePage() {
   const [profileMessage, setProfileMessage] = useState<string | null>(null);
   const [emailMessage, setEmailMessage] = useState<string | null>(null);
   const preferences = useQuery({ queryKey: ["preferences"], queryFn: preferenceApi.get });
-  const cities = useQuery({ queryKey: ["cities", "profile"], queryFn: () => catalogApi.cities(undefined, 0, 100) });
+  const cities = useCities();
 
   useEffect(() => { if (preferences.data) setPreferredCityId(preferences.data.preferredCityId ?? ""); }, [preferences.data]);
   const updateProfile = useMutation({ mutationFn: () => authApi.updateUser(name.trim()), onSuccess: async () => { setProfileMessage("Nome atualizado com sucesso."); await refreshUser(); }, onError: (error) => setProfileMessage(error instanceof ApiError ? error.message : "Não foi possível atualizar o nome.") });

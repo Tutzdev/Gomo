@@ -17,6 +17,7 @@ import { PlanLimitNotice } from "@/features/plan/plan-locks";
 import { useLimitUpsell } from "@/features/plan/use-limit-upsell";
 import { planLimitOf, usePlan } from "@/features/plan/use-plan";
 import type { CreatePriceAlertInput, PriceAlert, PriceAlertKind } from "@/types/api";
+import { useCities } from "@/lib/reference-data";
 
 const FREE_ACTIVE_ALERTS = 2;
 const DISCOUNT_OPTIONS = [5, 10, 15, 20, 25, 30, 40, 50];
@@ -38,7 +39,7 @@ export function AlertsPage() {
   const [discountPercent, setDiscountPercent] = useState("10");
   const [apiError, setApiError] = useState<string | null>(null);
   const alerts = useQuery({ queryKey: ["alerts", 0], queryFn: () => alertApi.list(0, 100) });
-  const cities = useQuery({ queryKey: ["cities", "alerts"], queryFn: () => catalogApi.cities(undefined, 0, 100) });
+  const cities = useCities();
   const defaultCityId = useDefaultCityId();
   const selectedCityId = cityId || defaultCityId;
   const linkedProduct = useQuery({

@@ -1,10 +1,14 @@
+import { useEffect } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { AppShell } from "@/components/layout/app-shell";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
 import { useAuth } from "@/features/auth/auth-context";
+import { prefetchFrequentPages } from "@/app/prefetch-pages";
 
 export function AppLayout() {
   const { user, loading, sessionError } = useAuth();
+
+  useEffect(prefetchFrequentPages, []);
 
   if (loading && !user && !sessionError) {
     return (

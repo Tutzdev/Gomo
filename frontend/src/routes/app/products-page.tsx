@@ -21,6 +21,7 @@ import { catalogApi } from "@/services/gomo-api";
 import type { CatalogItem } from "@/types/api";
 import { useDefaultCityId } from "@/lib/use-default-city";
 import { useScrollToTopOnChange } from "@/lib/use-scroll-to-top";
+import { useCities } from "@/lib/reference-data";
 
 const PAGE_SIZE = 24;
 const CATALOG_STALE_TIME = 2 * 60 * 1000;
@@ -38,10 +39,7 @@ export function ProductsPage() {
     const timer = window.setTimeout(() => setQuery(search.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [search]);
-  const cities = useQuery({
-    queryKey: ["cities", "catalog"],
-    queryFn: () => catalogApi.cities(),
-  });
+  const cities = useCities();
   const defaultCityId = useDefaultCityId();
   const cityId = selectedCity || defaultCityId;
   const queryClient = useQueryClient();

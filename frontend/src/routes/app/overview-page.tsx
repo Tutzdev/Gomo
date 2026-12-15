@@ -4,19 +4,20 @@ import { Link } from "react-router-dom";
 import { EmptyState, ErrorState, SkeletonRows } from "@/components/ui/feedback";
 import { NativeButton } from "@/components/ui/native-button";
 import { PageHeading, SurfaceTitle } from "@/components/page/page-elements";
-import { alertApi, catalogApi, preferenceApi, savingsApi, shoppingListApi } from "@/services/gomo-api";
+import { alertApi, preferenceApi, savingsApi, shoppingListApi } from "@/services/gomo-api";
 import { monthName, recentMonths } from "@/features/savings/savings-month";
 import { RecurringListsCard } from "@/features/shopping-lists/recurring-lists-card";
 import { useDefaultCityId } from "@/lib/use-default-city";
 import { formatCurrency, formatUpdatedAt } from "@/lib/brand";
 import { cn } from "@/lib/cn";
+import { useCities } from "@/lib/reference-data";
 
 export function OverviewPage() {
   const lists = useQuery({ queryKey: ["shopping-lists", "recent"], queryFn: () => shoppingListApi.list(0, 4) });
   const alerts = useQuery({ queryKey: ["alerts", 0], queryFn: () => alertApi.list(0, 100) });
   const unread = useQuery({ queryKey: ["notifications", "unread"], queryFn: alertApi.unreadNotifications });
   const preferences = useQuery({ queryKey: ["preferences"], queryFn: preferenceApi.get });
-  const cities = useQuery({ queryKey: ["cities", "all"], queryFn: () => catalogApi.cities(undefined, 0, 100) });
+  const cities = useCities();
   const defaultCityId = useDefaultCityId();
 
   const preferredCity = cities.data?.content.find((city) => city.id === preferences.data?.preferredCityId);

@@ -5,13 +5,14 @@ import { SurfaceTitle } from "@/components/page/page-elements";
 import { ErrorState, SkeletonRows } from "@/components/ui/feedback";
 import { SelectField } from "@/components/ui/form-field";
 import { useDefaultCityId } from "@/lib/use-default-city";
-import { adminApi, catalogApi } from "@/services/gomo-api";
+import { adminApi } from "@/services/gomo-api";
+import { useCities } from "@/lib/reference-data";
 
 export function BasicItemCoveragePanel() {
   const [cityId, setCityId] = useState("");
   const defaultCityId = useDefaultCityId();
   const selectedCity = cityId || defaultCityId;
-  const cities = useQuery({ queryKey: ["cities", "admin"], queryFn: () => catalogApi.cities(undefined, 0, 100) });
+  const cities = useCities();
   const coverage = useQuery({
     queryKey: ["admin-basic-item-coverage", selectedCity],
     queryFn: () => adminApi.basicItemCoverage(selectedCity),

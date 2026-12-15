@@ -23,7 +23,7 @@ import { ListComparison } from "@/features/shopping-lists/list-comparison";
 import { ShareListSheet } from "@/features/shopping-lists/share-list-sheet";
 import { SubstitutesCard } from "@/features/shopping-lists/substitutes-card";
 import { formatDate } from "@/lib/brand";
-import { catalogApi, sharingApi, shoppingListApi } from "@/services/gomo-api";
+import { sharingApi, shoppingListApi } from "@/services/gomo-api";
 import type {
   BasicItem,
   CatalogItem,
@@ -35,6 +35,7 @@ import { useDefaultCityId } from "@/lib/use-default-city";
 import { PlanLimitNotice } from "@/features/plan/plan-locks";
 import { useLimitUpsell } from "@/features/plan/use-limit-upsell";
 import { planLimitOf, usePlan } from "@/features/plan/use-plan";
+import { useCities } from "@/lib/reference-data";
 
 const FREE_LIST_ITEMS = 10;
 
@@ -66,10 +67,7 @@ export function ShoppingListDetailPage() {
       navigate("/app/listas", { replace: true });
     },
   });
-  const cities = useQuery({
-    queryKey: ["cities", "list-compare"],
-    queryFn: () => catalogApi.cities(),
-  });
+  const cities = useCities();
   const defaultCityId = useDefaultCityId();
   const selectedCity = cityId || defaultCityId;
   const invalidate = async () => {

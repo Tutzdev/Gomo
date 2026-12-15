@@ -9,6 +9,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { catalogApi, preferenceApi } from "@/services/gomo-api";
 import { storeStatus } from "@/features/catalog/store-status";
 import { useDefaultCityId } from "@/lib/use-default-city";
+import { useCities } from "@/lib/reference-data";
 
 export function StoresPage() {
   const queryClient = useQueryClient();
@@ -17,10 +18,7 @@ export function StoresPage() {
   const defaultCityId = useDefaultCityId();
   const cityId = selectedCity ?? defaultCityId;
   const [search, setSearch] = useState("");
-  const cities = useQuery({
-    queryKey: ["cities", "stores"],
-    queryFn: () => catalogApi.cities(undefined, 0, 100),
-  });
+  const cities = useCities();
   const stores = useQuery({
     queryKey: ["stores", cityId],
     queryFn: () => catalogApi.stores(cityId || undefined, 0, 100),

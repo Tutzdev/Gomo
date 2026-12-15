@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { PublicNavbar } from "@/components/layout/public-navbar";
 import { DealsBoard } from "@/features/deals/deals-board";
@@ -7,16 +6,12 @@ import { UpsellProvider } from "@/features/plan/upsell-provider";
 import { BRAND } from "@/lib/brand";
 import { usePageMeta } from "@/lib/page-meta";
 import { useDefaultCityId } from "@/lib/use-default-city";
-import { catalogApi } from "@/services/gomo-api";
+import { useCities } from "@/lib/reference-data";
 import "@/features/landing/landing.css";
 
 export function DealsPage() {
   const cityId = useDefaultCityId();
-  const cities = useQuery({
-    queryKey: ["cities", "public"],
-    queryFn: () => catalogApi.cities(undefined, 0, 100),
-    staleTime: 10 * 60 * 1000,
-  });
+  const cities = useCities();
   const cityName = cities.data?.content.find((city) => city.id === cityId)?.name ?? null;
   const inCity = cityName ? ` em ${cityName}` : "";
 

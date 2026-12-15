@@ -19,17 +19,14 @@ import { siteUrl } from "@/lib/site-url";
 import { useDefaultCityId } from "@/lib/use-default-city";
 import { catalogApi } from "@/services/gomo-api";
 import type { CatalogItemDetail } from "@/types/api";
+import { useCities } from "@/lib/reference-data";
 import "@/features/landing/landing.css";
 
 export function ProductPricePage() {
   const { slug = "" } = useParams();
   const itemId = productIdFromSlug(slug);
   const cityId = useDefaultCityId({ signedIn: false });
-  const cities = useQuery({
-    queryKey: ["cities", "public"],
-    queryFn: () => catalogApi.cities(undefined, 0, 100),
-    staleTime: 10 * 60 * 1000,
-  });
+  const cities = useCities();
   const cityName = cities.data?.content.find((city) => city.id === cityId)?.name ?? null;
   const detail = useQuery({
     queryKey: ["public-catalog-item", itemId, cityId],
