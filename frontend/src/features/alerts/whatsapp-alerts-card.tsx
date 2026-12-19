@@ -87,7 +87,7 @@ export function WhatsAppAlertsCard() {
           </label>
           <InlineError>{errors.consent?.message ?? apiError}</InlineError>
           <div className="flex flex-wrap gap-2">
-            <NativeButton type="submit" loading={save.isPending}>Salvar número</NativeButton>
+            <NativeButton type="submit" variant="success" loading={save.isPending}>Salvar número</NativeButton>
             {phoneNumber ? (
               <NativeButton variant="secondary" onClick={() => { setEditing(false); reset(); }}>Cancelar</NativeButton>
             ) : null}

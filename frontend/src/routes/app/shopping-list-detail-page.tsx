@@ -486,6 +486,7 @@ function RenameList({
       </SelectField>
       <NativeButton
         type="submit"
+        variant="success"
         loading={rename.isPending}
         disabled={!name.trim()}
       >

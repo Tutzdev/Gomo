@@ -217,6 +217,7 @@ export function TripPage() {
         title="Registrar a compra?"
         description={`${bought.length} ${bought.length === 1 ? "item" : "itens"} no carrinho, ${formatCurrency(cartTotal)} no ${trip.data.storeName}. O Gomo compara com a média dos mercados da cidade e soma na sua economia do mês.`}
         confirmLabel="Registrar compra"
+        tone="success"
         onConfirm={finish}
       />
     </div>

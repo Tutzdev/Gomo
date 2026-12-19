@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/cn";
 
-type NativeButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type NativeButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "success";
 type NativeButtonSize = "sm" | "md" | "lg" | "icon";
 
 interface NativeButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -25,6 +25,8 @@ const variantClasses: Record<NativeButtonVariant, string> = {
     "border-transparent bg-transparent text-muted hover:bg-surface-strong hover:text-foreground",
   danger:
     "border-danger bg-danger text-white hover:bg-danger-strong",
+  success:
+    "border-success bg-success text-white hover:bg-success-strong",
 };
 
 const sizeClasses: Record<NativeButtonSize, string> = {

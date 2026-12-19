@@ -184,7 +184,7 @@ function RenameChecklist({
       noValidate
     >
       <TextField id="checklist-rename" label="Nome da compra" error={errors.name?.message} autoFocus {...register("name")} />
-      <NativeButton type="submit" loading={saving}>Salvar nome</NativeButton>
+      <NativeButton type="submit" variant="success" loading={saving}>Salvar nome</NativeButton>
       <InlineError>{error}</InlineError>
     </form>
   );

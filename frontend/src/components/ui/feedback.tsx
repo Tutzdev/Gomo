@@ -1,4 +1,4 @@
-import { AlertCircle, Inbox, LoaderCircle, RefreshCw } from "lucide-react";
+import { AlertCircle, CheckCircle2, Inbox, LoaderCircle, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 import { NativeButton } from "@/components/ui/native-button";
 
@@ -60,6 +60,17 @@ export function InlineError({ children, id }: { children?: ReactNode; id?: strin
   return (
     <p id={id} className="mt-1.5 flex items-start gap-1.5 text-sm text-danger" role="alert">
       <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+export function InlineSuccess({ children }: { children?: ReactNode }) {
+  if (!children) return null;
+
+  return (
+    <p className="mt-3 flex items-start gap-2 rounded-lg bg-success-soft p-3 text-sm font-semibold text-success" role="status">
+      <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
       <span>{children}</span>
     </p>
   );

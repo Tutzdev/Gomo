@@ -3,7 +3,7 @@ import { BadgeCheck, Download, KeyRound, LogOut, MailCheck, MapPin, Trash2 } fro
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { ErrorState, InlineError, LoadingState } from "@/components/ui/feedback";
+import { ErrorState, InlineError, InlineSuccess, LoadingState } from "@/components/ui/feedback";
 import { SelectField, TextField } from "@/components/ui/form-field";
 import { GoogleIcon } from "@/components/ui/google-icon";
 import { NativeButton } from "@/components/ui/native-button";
@@ -20,15 +20,13 @@ export function ProfilePage() {
   const queryClient = useQueryClient();
   const [name, setName] = useState(user?.name ?? "");
   const [preferredCityId, setPreferredCityId] = useState("");
-  const [profileMessage, setProfileMessage] = useState<string | null>(null);
-  const [emailMessage, setEmailMessage] = useState<string | null>(null);
   const preferences = useQuery({ queryKey: ["preferences"], queryFn: preferenceApi.get });
   const cities = useCities();
 
   useEffect(() => { if (preferences.data) setPreferredCityId(preferences.data.preferredCityId ?? ""); }, [preferences.data]);
-  const updateProfile = useMutation({ mutationFn: () => authApi.updateUser(name.trim()), onSuccess: async () => { setProfileMessage("Nome atualizado com sucesso."); await refreshUser(); }, onError: (error) => setProfileMessage(error instanceof ApiError ? error.message : "Não foi possível atualizar o nome.") });
-  const updateCity = useMutation({ mutationFn: () => preferredCityId ? preferenceApi.setCity(preferredCityId) : preferenceApi.clearCity(), onSuccess: async (data) => { queryClient.setQueryData(["preferences"], data); setProfileMessage("Cidade preferida atualizada."); }, onError: (error) => setProfileMessage(error instanceof ApiError ? error.message : "Não foi possível atualizar a cidade.") });
-  const requestVerification = useMutation({ mutationFn: authApi.requestEmailVerification, onSuccess: () => setEmailMessage("Solicitação enviada. Verifique seu e-mail."), onError: (error) => setEmailMessage(error instanceof ApiError ? error.message : "Não foi possível solicitar a verificação.") });
+  const updateProfile = useMutation({ mutationFn: () => authApi.updateUser(name.trim()), onSuccess: refreshUser });
+  const updateCity = useMutation({ mutationFn: () => preferredCityId ? preferenceApi.setCity(preferredCityId) : preferenceApi.clearCity(), onSuccess: (data) => queryClient.setQueryData(["preferences"], data) });
+  const requestVerification = useMutation({ mutationFn: authApi.requestEmailVerification });
 
   if (!user || preferences.isLoading || cities.isLoading) return <LoadingState />;
   if (preferences.isError || cities.isError) return <ErrorState retry={() => void Promise.all([preferences.refetch(), cities.refetch()])} />;
@@ -40,23 +38,27 @@ export function ProfilePage() {
         <section className="surface anim-trigger p-5 sm:p-6">
           <AccountHeader user={user} />
           <form className="mt-6 space-y-4" onSubmit={(event) => { event.preventDefault(); updateProfile.mutate(); }}>
-            <TextField id="profile-name" label="Nome" value={name} maxLength={120} onChange={(event) => setName(event.target.value)} required />
+            <TextField id="profile-name" label="Nome" value={name} maxLength={120} onChange={(event) => { setName(event.target.value); updateProfile.reset(); }} required />
             <TextField id="profile-email" label="E-mail" value={user.email} disabled readOnly />
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-4"><div><p className="text-sm font-semibold">Verificação do e-mail</p><div className="mt-2"><StatusBadge tone={user.emailVerified ? "success" : "warning"}>{user.emailVerified ? "Verificado" : "Pendente"}</StatusBadge></div></div>{!user.emailVerified ? <NativeButton type="button" variant="secondary" loading={requestVerification.isPending} onClick={() => requestVerification.mutate()}><MailCheck className="size-4" aria-hidden />Reenviar verificação</NativeButton> : <BadgeCheck className="size-6 text-success" aria-hidden />}</div>
-            <InlineError>{emailMessage}</InlineError>
-            <NativeButton type="submit" loading={updateProfile.isPending} disabled={!name.trim()}>Salvar nome</NativeButton>
+            <InlineError>{failureOf(requestVerification.error, "Não foi possível solicitar a verificação.")}</InlineError>
+            <InlineSuccess>{requestVerification.isSuccess ? "Solicitação enviada. Verifique seu e-mail." : null}</InlineSuccess>
+            <NativeButton type="submit" variant="success" loading={updateProfile.isPending} disabled={!name.trim()}>Salvar nome</NativeButton>
+            <InlineError>{failureOf(updateProfile.error, "Não foi possível atualizar o nome.")}</InlineError>
+            <InlineSuccess>{updateProfile.isSuccess ? "Nome atualizado." : null}</InlineSuccess>
           </form>
         </section>
 
         <section className="surface anim-trigger p-5 sm:p-6">
           <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-lg bg-primary-soft text-primary"><MapPin className="size-5" aria-hidden /></span><div><h2 className="font-bold">Preferências de compra</h2><p className="text-sm text-muted">Usamos a cidade para mostrar os mercados certos.</p></div></div>
           <form className="mt-6" onSubmit={(event) => { event.preventDefault(); updateCity.mutate(); }}>
-            <SelectField id="preferred-city" label="Cidade preferida" value={preferredCityId} onChange={(event) => setPreferredCityId(event.target.value)}><option value="">Nenhuma cidade definida</option>{cities.data?.content.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}</SelectField>
+            <SelectField id="preferred-city" label="Cidade preferida" value={preferredCityId} onChange={(event) => { setPreferredCityId(event.target.value); updateCity.reset(); }}><option value="">Nenhuma cidade definida</option>{cities.data?.content.map((city) => <option key={city.id} value={city.id}>{city.name}</option>)}</SelectField>
             <p className="mt-4 text-sm text-muted">Lojas favoritas: <strong className="text-foreground">{preferences.data?.favoriteStoreIds.length ?? 0}</strong></p>
-            <NativeButton type="submit" className="mt-5" loading={updateCity.isPending}>Salvar cidade</NativeButton>
+            <NativeButton type="submit" variant="success" className="mt-5" loading={updateCity.isPending}>Salvar cidade</NativeButton>
+            <InlineError>{failureOf(updateCity.error, "Não foi possível atualizar a cidade.")}</InlineError>
+            <InlineSuccess>{updateCity.isSuccess ? "Cidade preferida atualizada." : null}</InlineSuccess>
           </form>
           <PlanSection user={user} onChanged={async () => { await refreshUser(); await queryClient.invalidateQueries(); }} />
-          <InlineError>{profileMessage}</InlineError>
         </section>
       </div>
       <SecuritySection hasPassword={user.hasPassword !== false} />
@@ -64,6 +66,12 @@ export function ProfilePage() {
       <DeleteAccountSection hasPassword={user.hasPassword !== false} />
     </>
   );
+}
+
+function failureOf(error: Error | null, fallback: string) {
+  if (!error) {return null;}
+
+  return error instanceof ApiError ? error.message : fallback;
 }
 
 function AccountHeader({ user }: { user: User }) {
@@ -131,8 +139,8 @@ function SecuritySection({ hasPassword }: { hasPassword: boolean }) {
           <TextField id="new-password-confirmation" label="Repita a nova senha" type="password" autoComplete="new-password" value={confirmation} maxLength={72} onChange={(event) => setConfirmation(event.target.value)} error={mismatch ? "As senhas não são iguais." : undefined} required />
           <p className="text-xs leading-5 text-muted">Ao trocar a senha, os outros aparelhos saem da conta.</p>
           <InlineError>{changePassword.isError ? message : null}</InlineError>
-          {changePassword.isSuccess && message ? <p className="rounded-lg bg-success-soft p-3 text-sm text-success" role="status">{message}</p> : null}
-          <NativeButton type="submit" loading={changePassword.isPending} disabled={!currentPassword || newPassword.length < 6 || confirmation !== newPassword}>Alterar senha</NativeButton>
+          <InlineSuccess>{changePassword.isSuccess ? message : null}</InlineSuccess>
+          <NativeButton type="submit" variant="success" loading={changePassword.isPending} disabled={!currentPassword || newPassword.length < 6 || confirmation !== newPassword}>Alterar senha</NativeButton>
         </form> : <GoogleOnlyPassword />}
         <div>
           <h3 className="font-bold">Sair de todos os aparelhos</h3>

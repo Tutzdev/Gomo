@@ -31,6 +31,7 @@
   --border-strong: #cfd1d5;
   --focus: #9f1712;
   --success: #147d4a;
+  --success-strong: #0f6339;
   --success-soft: #ecf8f1;
   --warning: #9a5d00;
   --warning-soft: #fff7e5;
@@ -61,6 +62,7 @@
   --color-border-strong: var(--border-strong);
   --color-focus: var(--focus);
   --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
@@ -215,9 +217,9 @@ a {
 }
 
 .field-control:focus-visible {
-  border-color: var(--focus);
+  border-color: var(--foreground);
   outline: none;
-  box-shadow: 0 0 0 3px rgb(159 23 18 / 0.16);
+  box-shadow: 0 0 0 3px rgb(32 33 36 / 0.16);
 }
 
 .field-control[aria-invalid="true"] {

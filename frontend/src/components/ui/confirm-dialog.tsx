@@ -10,10 +10,11 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   loading?: boolean;
   error?: string;
+  tone?: "danger" | "success";
   onConfirm: () => void;
 }
 
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, loading, error, onConfirm }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel, loading, error, tone = "danger", onConfirm }: ConfirmDialogProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -24,7 +25,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
           <InlineError>{error}</InlineError>
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Dialog.Close asChild><NativeButton variant="secondary">Cancelar</NativeButton></Dialog.Close>
-            <NativeButton variant="danger" loading={loading} onClick={onConfirm}>{confirmLabel}</NativeButton>
+            <NativeButton variant={tone} loading={loading} onClick={onConfirm}>{confirmLabel}</NativeButton>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
