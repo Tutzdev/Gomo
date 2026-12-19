@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import br.com.supermercados.prices.common.ApiException;
 import br.com.supermercados.prices.comparison.ShoppingComparisonService;
 import br.com.supermercados.prices.price.PriceObservation;
+import br.com.supermercados.prices.price.PriceRange;
 import br.com.supermercados.prices.price.PriceRecordRepository;
 import br.com.supermercados.prices.price.PriceService;
 import br.com.supermercados.prices.price.PriceStatus;
@@ -83,6 +84,31 @@ class PricePersistenceTests {
         var filtered = storeCatalog.findProducts(STORE_A,
                 new br.com.supermercados.prices.product.ProductSearch("beta", null, null, null), storePage());
         assertThat(filtered.getTotalElements()).isEqualTo(1);
+    }
+
+    @Test
+    void storeCatalogKeepsOnlyTheProductsWhoseCurrentPriceIsInTheRange() {
+        Instant now = Instant.now().minusSeconds(5);
+        prices.appendObservation(observation(STORE_A, PRODUCT_A, "range-old", "9.00", now.minusSeconds(60)));
+        prices.appendObservation(observation(STORE_A, PRODUCT_A, "range-new", "3.00", now));
+        prices.appendObservation(observation(STORE_A, PRODUCT_B, "range-other", "4.00", now));
+        prices.appendObservation(observation(STORE_B, PRODUCT_A, "range-elsewhere", "4.50", now));
+
+        assertThat(productsPriced("3.50", "5.00")).containsExactly(PRODUCT_B);
+        assertThat(productsPriced(null, "3.00")).containsExactly(PRODUCT_A);
+        assertThat(productsPriced("3.00", null)).containsExactlyInAnyOrder(PRODUCT_A, PRODUCT_B);
+        assertThat(productsPriced("4.01", null)).isEmpty();
+    }
+
+    private java.util.List<UUID> productsPriced(String minimum, String maximum) {
+        var range = new PriceRange(
+            minimum == null ? null : new BigDecimal(minimum),
+            maximum == null ? null : new BigDecimal(maximum));
+
+        var search = new br.com.supermercados.prices.product.ProductSearch(null, null, null, null).pricedWithin(range);
+
+        return storeCatalog.findProducts(STORE_A, search, storePage())
+                .map(item -> item.product().id()).getContent();
     }
 
     @Test

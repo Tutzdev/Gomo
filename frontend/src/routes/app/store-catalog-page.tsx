@@ -6,7 +6,10 @@ import { PageHeading, Pagination, StatusBadge } from "@/components/page/page-ele
 import { storeStatus } from "@/features/catalog/store-status";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { TextField } from "@/components/ui/form-field";
+import { NativeButton } from "@/components/ui/native-button";
 import { catalogApi } from "@/services/gomo-api";
+import { PriceRangeFilter } from "@/features/catalog/price-range-filter";
+import { usePriceRange } from "@/features/catalog/use-price-range";
 import { PriceDetails } from "@/features/catalog/price-details";
 import { useScrollToTopOnChange } from "@/lib/use-scroll-to-top";
 
@@ -15,6 +18,7 @@ export function StoreCatalogPage() {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
+  const prices = usePriceRange();
   useEffect(() => {
     const timer = window.setTimeout(() => setQuery(search.trim()), 300);
     return () => window.clearTimeout(timer);
@@ -24,8 +28,8 @@ export function StoreCatalogPage() {
     queryFn: () => catalogApi.store(id),
   });
   const catalog = useQuery({
-    queryKey: ["store-products", id, query, page],
-    queryFn: ({ signal }) => catalogApi.storeProducts(id, query, page, signal),
+    queryKey: ["store-products", id, query, prices.range, page],
+    queryFn: ({ signal }) => catalogApi.storeProducts(id, query, prices.range, page, signal),
     staleTime: 2 * 60 * 1000,
     placeholderData: keepPreviousData,
   });
@@ -65,6 +69,17 @@ export function StoreCatalogPage() {
             setPage(0);
           }}
         />
+        <div className="mt-4">
+          <PriceRangeFilter
+            id="store-product-price"
+            value={prices.text}
+            error={prices.error}
+            onChange={(text) => {
+              prices.setText(text);
+              setPage(0);
+            }}
+          />
+        </div>
         <p className="mt-3 text-sm text-muted">
           {catalog.data?.totalElements.toLocaleString("pt-BR") ?? "…"}{" "}
           produto(s). Cada um mostra quando o preço foi visto e se está
@@ -81,7 +96,8 @@ export function StoreCatalogPage() {
       ) : !catalog.data?.content.length ? (
         <EmptyState
           title="Nenhum produto encontrado"
-          description="Tente outro nome ou código. Os resultados incluem apenas produtos observados nesta loja."
+          description={prices.filled ? "Aumente a faixa de preço ou tente outra palavra." : "Tente outro nome ou código. Os resultados incluem apenas produtos observados nesta loja."}
+          action={prices.filled ? <NativeButton variant="secondary" onClick={prices.clear}>Limpar faixa de preço</NativeButton> : undefined}
         />
       ) : (
         <>

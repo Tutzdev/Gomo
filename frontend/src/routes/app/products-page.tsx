@@ -14,6 +14,8 @@ import { AddToList } from "@/features/catalog/add-to-list";
 import { otherStoresLabel } from "@/features/catalog/catalog-card-text";
 import { CatalogItemThumbnail } from "@/features/catalog/catalog-item-picker";
 import { ComparisonStoreFilter } from "@/features/catalog/comparison-store-filter";
+import { PriceRangeFilter } from "@/features/catalog/price-range-filter";
+import { usePriceRange } from "@/features/catalog/use-price-range";
 import { unitPriceFromSize } from "@/features/catalog/unit-price";
 import { queryString } from "@/lib/api";
 import { formatCurrency, formatUpdatedAt } from "@/lib/brand";
@@ -35,6 +37,8 @@ export function ProductsPage() {
   const [query, setQuery] = useState(initialQuery);
   const [selectedCity, setSelectedCity] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+  const prices = usePriceRange();
+  const { minPrice, maxPrice } = prices.range;
   useEffect(() => {
     const timer = window.setTimeout(() => setQuery(search.trim()), 300);
     return () => window.clearTimeout(timer);
@@ -44,9 +48,9 @@ export function ProductsPage() {
   const cityId = selectedCity || defaultCityId;
   const queryClient = useQueryClient();
   const items = useQuery({
-    queryKey: ["catalog-items", "page", query, page, cityId, storeIds],
+    queryKey: ["catalog-items", "page", query, page, cityId, storeIds, minPrice, maxPrice],
     queryFn: ({ signal }) =>
-      catalogApi.catalogItems({ query, page, size: PAGE_SIZE, cityId, storeIds }, signal),
+      catalogApi.catalogItems({ query, page, size: PAGE_SIZE, cityId, storeIds, minPrice, maxPrice }, signal),
     enabled: !cities.isPending,
     staleTime: CATALOG_STALE_TIME,
     placeholderData: keepPreviousData,
@@ -55,12 +59,12 @@ export function ProductsPage() {
   useEffect(() => {
     if (items.isPlaceholderData || page + 1 >= totalPages) return;
     void queryClient.prefetchQuery({
-      queryKey: ["catalog-items", "page", query, page + 1, cityId, storeIds],
+      queryKey: ["catalog-items", "page", query, page + 1, cityId, storeIds, minPrice, maxPrice],
       queryFn: ({ signal }) =>
-        catalogApi.catalogItems({ query, page: page + 1, size: PAGE_SIZE, cityId, storeIds }, signal),
+        catalogApi.catalogItems({ query, page: page + 1, size: PAGE_SIZE, cityId, storeIds, minPrice, maxPrice }, signal),
       staleTime: CATALOG_STALE_TIME,
     });
-  }, [queryClient, items.isPlaceholderData, page, totalPages, query, cityId, storeIds]);
+  }, [queryClient, items.isPlaceholderData, page, totalPages, query, cityId, storeIds, minPrice, maxPrice]);
   useScrollToTopOnChange(page);
   const waiting = items.isPending;
   const refreshing = !waiting && (items.isPlaceholderData || search.trim() !== query);
@@ -98,7 +102,7 @@ export function ProductsPage() {
           </div>
           <SelectField
             id="catalog-city"
-            label="Cidade dos preços"
+            label="Cidade"
             value={cityId}
             onChange={(event) => {
               setSelectedCity(event.target.value);
@@ -121,9 +125,22 @@ export function ProductsPage() {
             onClick={() => setShowFilters(!showFilters)}
           >
             <SlidersHorizontal className="size-4" aria-hidden />
-            Escolher mercados
+            <span><span className="hidden sm:inline">Escolher </span><span className="capitalize sm:normal-case">mercados</span></span>
           </NativeButton>
         </div>
+        {cityId ? (
+          <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+            <PriceRangeFilter
+              id="catalog-price"
+              value={prices.text}
+              error={prices.error}
+              onChange={(text) => {
+                prices.setText(text);
+                setPage(0);
+              }}
+            />
+          </div>
+        ) : null}
         {showFilters ? (
           <div id="catalog-filters" className="px-4 pb-5 sm:px-5">
             <ComparisonStoreFilter
@@ -163,7 +180,8 @@ export function ProductsPage() {
         ) : !items.data?.content.length ? (
           <EmptyState
             title="Nenhum produto encontrado"
-            description="Tente só a marca, ou a marca e o tamanho (ex.: “ninho 380g”). Mostramos apenas produtos vendidos em mais de um mercado."
+            description={prices.filled ? "Aumente a faixa de preço ou tente outra palavra." : "Tente só a marca, ou a marca e o tamanho (ex.: “ninho 380g”). Mostramos apenas produtos vendidos em mais de um mercado."}
+            action={prices.filled ? <NativeButton variant="secondary" onClick={prices.clear}>Limpar faixa de preço</NativeButton> : undefined}
           />
         ) : (
           <>

@@ -1,5 +1,6 @@
 package br.com.supermercados.prices.catalog;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.supermercados.prices.auth.AuthenticatedUser;
 import br.com.supermercados.prices.common.PageRequests;
 import br.com.supermercados.prices.common.PageResponse;
+import br.com.supermercados.prices.price.PriceRange;
 import br.com.supermercados.prices.subscription.ComparisonAccess;
 import lombok.RequiredArgsConstructor;
 
@@ -29,6 +31,8 @@ public class CatalogController {
         @RequestParam(required = false) String query,
         @RequestParam(required = false) UUID cityId,
         @RequestParam(required = false) List<UUID> storeIds,
+        @RequestParam(required = false) BigDecimal minPrice,
+        @RequestParam(required = false) BigDecimal maxPrice,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size) {
 
@@ -36,6 +40,7 @@ public class CatalogController {
             query,
             cityId,
             storeIds,
+            new PriceRange(minPrice, maxPrice),
             PageRequests.create(page, size, Sort.unsorted())));
     }
 

@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 
 import br.com.supermercados.prices.common.ApiException;
+import br.com.supermercados.prices.price.PriceRange;
 
 public record ProductSearch(
         String query,
@@ -17,7 +18,30 @@ public record ProductSearch(
         UUID storeId,
         String unit,
         BigDecimal quantity,
+        String sort,
+        PriceRange prices) {
+
+    public ProductSearch(
+        String query,
+        String brand,
+        String gtin,
+        String category,
+        UUID storeId,
+        String unit,
+        BigDecimal quantity,
         String sort) {
+
+        this(
+            query,
+            brand,
+            gtin,
+            category,
+            storeId,
+            unit,
+            quantity,
+            sort,
+            PriceRange.ANY);
+    }
 
     public ProductSearch(
         String query,
@@ -66,7 +90,21 @@ public record ProductSearch(
             id,
             unit,
             quantity,
-            sort);
+            sort,
+            prices);
+    }
+
+    public ProductSearch pricedWithin(PriceRange range) {
+        return new ProductSearch(
+            query,
+            brand,
+            gtin,
+            category,
+            storeId,
+            unit,
+            quantity,
+            sort,
+            range);
     }
 
     private static String normalize(String value, int maxLength) {

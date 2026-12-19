@@ -10,6 +10,8 @@ import { ShareButton } from "@/components/ui/share-button";
 import { useAuth } from "@/features/auth/auth-context";
 import { AddToList } from "@/features/catalog/add-to-list";
 import { CatalogItemThumbnail } from "@/features/catalog/catalog-item-picker";
+import { PriceRangeFilter } from "@/features/catalog/price-range-filter";
+import { usePriceRange } from "@/features/catalog/use-price-range";
 import { useUpsell } from "@/features/plan/upsell-context";
 import { usePlan } from "@/features/plan/use-plan";
 import { formatCurrency, formatUpdatedAt } from "@/lib/brand";
@@ -31,16 +33,17 @@ export function DealsBoard({ cityId, cityName, inApp }: { cityId: string; cityNa
   const [category, setCategory] = useState("");
   const [onlyMyLists, setOnlyMyLists] = useState(false);
   const [page, setPage] = useState(0);
+  const prices = usePriceRange();
   const query = useDebouncedValue(search.trim(), SEARCH_DELAY_MS);
   const deals = useQuery({
-    queryKey: ["deals", cityId, storeId, category, query, onlyMyLists, page],
-    queryFn: () => dealApi.list({ cityId, storeId, category, query, onlyMyLists, page, size: PAGE_SIZE }),
+    queryKey: ["deals", cityId, storeId, category, query, prices.range, onlyMyLists, page],
+    queryFn: () => dealApi.list({ cityId, storeId, category, query, ...prices.range, onlyMyLists, page, size: PAGE_SIZE }),
     enabled: Boolean(cityId),
     staleTime: 5 * 60 * 1000,
     placeholderData: (previous) => previous,
   });
   const inCity = cityName ? ` em ${cityName}` : "";
-  const filtered = Boolean(search || storeId || category || onlyMyLists);
+  const filtered = Boolean(search || storeId || category || onlyMyLists || prices.filled);
   const data = deals.data;
   const dealsInCity = data?.stores.reduce((sum, store) => sum + store.deals, 0) ?? 0;
 
@@ -49,6 +52,7 @@ export function DealsBoard({ cityId, cityName, inApp }: { cityId: string; cityNa
     setStoreId("");
     setCategory("");
     setOnlyMyLists(false);
+    prices.clear();
     setPage(0);
   };
 
@@ -116,6 +120,15 @@ export function DealsBoard({ cityId, cityName, inApp }: { cityId: string; cityNa
             ))}
           </SelectField>
         </div>
+        <PriceRangeFilter
+          id="deals-price"
+          value={prices.text}
+          error={prices.error}
+          onChange={(text) => {
+            prices.setText(text);
+            setPage(0);
+          }}
+        />
         {inApp && user ? (
           <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold">
             <input type="checkbox" checked={onlyMyLists} onChange={toggleMyLists} className="size-4 accent-primary" />
@@ -184,7 +197,7 @@ function emptyTitle(query: string, onlyMyLists: boolean) {
 }
 
 function emptyDescription(filtered: boolean, dealsInCity: number) {
-  if (filtered) return "Tente outra palavra, outro mercado ou outro corredor.";
+  if (filtered) return "Tente outra palavra, outra faixa de preço, outro mercado ou outro corredor.";
   if (dealsInCity === 0) {
     return "Os preços são coletados até 3 vezes ao dia; as ofertas aparecem depois de uma semana de histórico na cidade.";
   }

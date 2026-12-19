@@ -259,7 +259,7 @@ class CatalogPersistenceTests {
     }
 
     private List<String> namesFound(String query, UUID cityId) {
-        return catalog.search(query, cityId, null, PageRequest.of(0, 20)).getContent().stream()
+        return catalog.search(query, cityId, null, br.com.supermercados.prices.price.PriceRange.ANY, PageRequest.of(0, 20)).getContent().stream()
                 .map(CatalogItemResponse::name)
                 .toList();
     }

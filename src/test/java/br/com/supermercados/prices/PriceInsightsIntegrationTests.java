@@ -111,6 +111,45 @@ class PriceInsightsIntegrationTests {
     }
 
     @Test
+    void dealsAndCatalogShowOnlyThePricesInsideTheChosenRange() throws Exception {
+        UUID item = catalogItem(PRODUCT_A, "Café Fictício 500 g", "Café da Manhã");
+        LocalDate today = LocalDate.now(UsualPrice.ZONE);
+
+        for (int day = 1; day <= 8; day++) {
+            price(STORE_A, "range-history-" + day, "10.00", noonOf(today.minusDays(day)));
+        }
+
+        price(STORE_A, "range-a", "8.50", Instant.now().minusSeconds(60));
+        price(STORE_B, "range-b", "9.50", Instant.now().minusSeconds(60));
+
+        mvc.perform(get("/api/v1/deals").param("cityId", rioCityId()).param("minPrice", "8").param("maxPrice", "8.50"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.deals.content.length()").value(1))
+                .andExpect(jsonPath("$.stores[0].deals").value(1));
+        mvc.perform(get("/api/v1/deals").param("cityId", rioCityId()).param("minPrice", "8.51"))
+                .andExpect(jsonPath("$.deals.content.length()").value(0))
+                .andExpect(jsonPath("$.stores.length()").value(0));
+
+        mvc.perform(get("/api/v1/catalog/items").param("cityId", rioCityId()).param("maxPrice", "8.50"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(item.toString()))
+                .andExpect(jsonPath("$.content[0].lowestPrice").value(8.50));
+        mvc.perform(get("/api/v1/catalog/items").param("cityId", rioCityId()).param("minPrice", "9"))
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    void anImpossiblePriceRangeIsRefusedWithAClearMessage() throws Exception {
+        mvc.perform(get("/api/v1/catalog/items").param("minPrice", "20").param("maxPrice", "10"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/deals").param("cityId", rioCityId()).param("minPrice", "-1"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/stores/" + STORE_A + "/products").param("maxPrice", "1e999999"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void onlyMyListsIsPremiumAndKeepsTheProductsOfThePersonsLists() throws Exception {
         UUID item = catalogItem(PRODUCT_A, "Óleo Fictício 900 ml", "Mercearia");
         LocalDate today = LocalDate.now(UsualPrice.ZONE);

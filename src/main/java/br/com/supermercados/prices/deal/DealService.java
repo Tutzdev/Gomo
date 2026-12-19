@@ -6,6 +6,7 @@ import br.com.supermercados.prices.catalog.CatalogItemRepository;
 import br.com.supermercados.prices.collection.CollectionCompletedListener;
 import br.com.supermercados.prices.common.PageResponse;
 import br.com.supermercados.prices.location.LocationService;
+import br.com.supermercados.prices.price.PriceRange;
 import br.com.supermercados.prices.price.UsualPrice;
 import br.com.supermercados.prices.shoppinglist.ShoppingListService;
 import br.com.supermercados.prices.store.StoreResponse;
@@ -125,6 +126,7 @@ public class DealService implements CollectionCompletedListener {
         UUID storeId,
         String category,
         String query,
+        PriceRange prices,
         boolean onlyMyLists,
         Pageable pageable) {
 
@@ -144,8 +146,10 @@ public class DealService implements CollectionCompletedListener {
                 .filter(DealSearch.matching(query))
                 .toList();
 
-        List<DealResponse> view = storeId == null ? cheapestPerItem(scope)
+        List<DealResponse> candidates = storeId == null ? cheapestPerItem(scope)
                 : scope.stream().filter(deal -> deal.storeId().equals(storeId)).toList();
+
+        List<DealResponse> view = candidates.stream().filter(deal -> prices.contains(deal.price())).toList();
 
         List<DealsResponse.CategoryDeals> categories = view.stream()
                 .filter(deal -> deal.category() != null)
@@ -156,6 +160,7 @@ public class DealService implements CollectionCompletedListener {
                 .toList();
 
         List<DealsResponse.StoreDeals> storeCounts = scope.stream()
+                .filter(deal -> prices.contains(deal.price()))
                 .collect(Collectors.groupingBy(DealResponse::storeId, LinkedHashMap::new, Collectors.toList()))
                 .values().stream()
                 .map(deals -> new DealsResponse.StoreDeals(deals.getFirst().storeId(), deals.getFirst().storeName(),

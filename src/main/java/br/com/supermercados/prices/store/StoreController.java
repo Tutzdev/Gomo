@@ -1,5 +1,6 @@
 package br.com.supermercados.prices.store;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 import org.springframework.data.domain.Sort;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.supermercados.prices.common.PageRequests;
 import br.com.supermercados.prices.common.PageResponse;
+import br.com.supermercados.prices.price.PriceRange;
 import br.com.supermercados.prices.product.ProductSearch;
 import lombok.RequiredArgsConstructor;
 
@@ -51,12 +53,14 @@ public class StoreController {
     public PageResponse<StoreProductResponse> findProducts(
         @PathVariable UUID id,
         @RequestParam(required = false) String query,
+        @RequestParam(required = false) BigDecimal minPrice,
+        @RequestParam(required = false) BigDecimal maxPrice,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "30") int size) {
 
         return PageResponse.from(catalog.findProducts(
             id,
-            new ProductSearch(query, null, null, null),
+            new ProductSearch(query, null, null, null).pricedWithin(new PriceRange(minPrice, maxPrice)),
             PageRequests.create(page, size, Sort.by("name", "id"))));
     }
 }

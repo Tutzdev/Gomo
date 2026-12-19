@@ -1,3 +1,4 @@
+import type { PriceRange } from "@/features/catalog/price-range";
 import { apiRequest, queryString } from "@/lib/api";
 import type {
   AccountDeletionConfirmation,
@@ -132,7 +133,7 @@ export const basicItemApi = {
 
 export const catalogApi = {
   catalogItems: (
-    filters: { query?: string; cityId?: string; storeIds?: string[]; page?: number; size?: number },
+    filters: PriceRange & { query?: string; cityId?: string; storeIds?: string[]; page?: number; size?: number },
     signal?: AbortSignal,
   ) =>
     apiRequest<PageResponse<CatalogItem>>(
@@ -234,9 +235,15 @@ export const catalogApi = {
   },
   store: (id: string) =>
     apiRequest<Store>(`/stores/${id}`, { anonymous: true }),
-  storeProducts: (id: string, query: string, page = 0, signal?: AbortSignal) =>
+  storeProducts: (
+    id: string,
+    query: string,
+    prices: PriceRange,
+    page = 0,
+    signal?: AbortSignal,
+  ) =>
     apiRequest<PageResponse<StoreProduct>>(
-      `/stores/${id}/products?${queryString({ query, page, size: 30 })}`,
+      `/stores/${id}/products?${queryString({ query, ...prices, page, size: 30 })}`,
       { anonymous: true, signal },
     ),
   priceHistory: (productId: string, storeId: string, page = 0, size = 20) =>
@@ -430,7 +437,7 @@ export const subscriptionApi = {
     apiRequest<PremiumValue>(`/subscription/premium-value?${queryString({ cityId })}`),
 };
 
-interface DealFilters {
+interface DealFilters extends PriceRange {
   cityId: string;
   storeId?: string;
   category?: string;

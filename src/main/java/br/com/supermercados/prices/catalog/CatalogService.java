@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.supermercados.prices.common.ApiException;
 import br.com.supermercados.prices.price.PricePolicy;
 import br.com.supermercados.prices.price.PriceQuote;
+import br.com.supermercados.prices.price.PriceRange;
 import br.com.supermercados.prices.price.PriceRecord;
 import br.com.supermercados.prices.price.PriceRecordRepository;
 import br.com.supermercados.prices.price.UsualPrice;
@@ -52,7 +53,10 @@ public class CatalogService {
     private static final int MINIMUM_FUZZY_LENGTH = 4;
 
     private static final String PRICED_STORES_BY_ITEM = """
-            SELECT link.catalog_item_id, count(DISTINCT latest.store_id) AS priced_stores
+            SELECT link.catalog_item_id, count(DISTINCT latest.store_id) AS priced_stores,
+                   min(CASE WHEN latest.promotional_price IS NOT NULL AND latest.promotion_condition IS NULL
+                                 AND latest.promotion_valid_until > :now
+                            THEN latest.promotional_price ELSE latest.regular_price END) AS lowest_price
             FROM latest_prices latest
             JOIN catalog_item_products link ON link.product_id = latest.product_id
             WHERE latest.store_id IN (:stores) AND latest.collected_at > :freshAfter
@@ -96,6 +100,7 @@ public class CatalogService {
         String query,
         UUID cityId,
         List<UUID> storeIds,
+        PriceRange prices,
         Pageable pageable) {
 
         CatalogKey.SearchTerms terms = CatalogKey.searchTerms(query);
@@ -118,7 +123,7 @@ public class CatalogService {
 
         List<StoreResponse> selected = comparisonStores(cityId, storeIds);
         Instant now = clock.instant();
-        String priced = "SELECT NULL::uuid AS catalog_item_id, 0 AS priced_stores WHERE FALSE";
+        String priced = "SELECT NULL::uuid AS catalog_item_id, 0 AS priced_stores, NULL::numeric AS lowest_price WHERE FALSE";
 
         if (cityId != null) {
             if (selected.isEmpty()) {return Page.empty(pageable);}
@@ -144,6 +149,8 @@ public class CatalogService {
             cityId != null,
             terms.size() != null);
 
+        String withinRange = priceCondition(prices, parameters);
+
         parameters.addValue("limit", pageable.getPageSize()).addValue("offset", pageable.getOffset());
 
         String order = terms.tokens().isEmpty()
@@ -153,7 +160,7 @@ public class CatalogService {
         List<UUID> ids = new ArrayList<>();
         long[] total = {0};
 
-        jdbc.query(found + " SELECT id, count(*) OVER () AS total FROM found ORDER BY " + order
+        jdbc.query(found + " SELECT id, count(*) OVER () AS total FROM found" + withinRange + " ORDER BY " + order
                 + "priced_stores DESC, store_count DESC, length(display_name), id LIMIT :limit OFFSET :offset",
                 parameters, row -> {
                     ids.add(row.getObject("id", UUID.class));
@@ -161,7 +168,10 @@ public class CatalogService {
                 });
 
         if (ids.isEmpty() && pageable.getOffset() > 0) {
-            Long counted = jdbc.queryForObject(found + " SELECT count(*) FROM found", parameters, Long.class);
+            Long counted = jdbc.queryForObject(
+                found + " SELECT count(*) FROM found" + withinRange,
+                parameters,
+                Long.class);
             total[0] = counted == null ? 0 : counted;
         }
 
@@ -171,6 +181,22 @@ public class CatalogService {
         List<CatalogItem> ordered = ids.stream().map(byId::get).toList();
 
         return new PageImpl<>(respond(ordered, selected), pageable, total[0]);
+    }
+
+    private static String priceCondition(PriceRange prices, MapSqlParameterSource parameters) {
+        List<String> conditions = new ArrayList<>();
+
+        if (prices.minimum() != null) {
+            conditions.add("lowest_price >= :minPrice");
+            parameters.addValue("minPrice", prices.minimum());
+        }
+
+        if (prices.maximum() != null) {
+            conditions.add("lowest_price <= :maxPrice");
+            parameters.addValue("maxPrice", prices.maximum());
+        }
+
+        return conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
     }
 
     private static String startsAWord(int index) {
@@ -187,7 +213,7 @@ public class CatalogService {
         String priceFilter = requirePrice ? " AND coalesce(priced.priced_stores, 0) > 0" : "";
 
         String columns = "SELECT item.id, item.catalog_key, item.store_count, item.display_name,"
-                + " coalesce(priced.priced_stores, 0) AS priced_stores"
+                + " coalesce(priced.priced_stores, 0) AS priced_stores, priced.lowest_price"
                 + " FROM catalog_items item LEFT JOIN priced ON priced.catalog_item_id = item.id WHERE ";
 
         return "WITH priced AS MATERIALIZED (" + priced + "),"

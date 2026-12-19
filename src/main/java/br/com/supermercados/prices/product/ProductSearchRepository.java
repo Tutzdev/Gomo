@@ -3,6 +3,7 @@ package br.com.supermercados.prices.product;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -17,6 +18,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
+import br.com.supermercados.prices.price.PriceRange;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 
@@ -213,6 +215,12 @@ public class ProductSearchRepository {
             parameters.put("storeId", search.storeId());
         }
 
+        addPriceRange(
+            search.prices(),
+            search.storeId(),
+            conditions,
+            parameters);
+
         Map<String, Object> relevanceParameters = new LinkedHashMap<>();
         String measurementScore = "0";
 
@@ -305,6 +313,49 @@ public class ProductSearchRepository {
             conditions.add(column + " = :" + parameter);
             parameters.put(parameter, value);
         }
+    }
+
+    private void addPriceRange(
+        PriceRange prices,
+        UUID storeId,
+        List<String> conditions,
+        Map<String, Object> parameters) {
+
+        if (prices.isOpen()) {return;}
+
+        String price = """
+                CASE WHEN l.promotional_price IS NOT NULL AND l.promotion_condition IS NULL
+                    AND l.promotion_valid_until > :now
+                    THEN l.promotional_price ELSE l.regular_price END""";
+
+        Instant now = clock.instant();
+        StringBuilder current = new StringBuilder("""
+                EXISTS (SELECT 1 FROM latest_prices l
+                 WHERE l.product_id = p.id
+                     AND l.collected_at > :freshAfter
+                     AND l.collected_at <= :now
+                     AND (l.valid_until IS NULL OR l.valid_until > :now)
+                     AND l.availability <> 'UNAVAILABLE'
+                """);
+
+        parameters.put("now", now);
+        parameters.put("freshAfter", now.minus(maxPriceAge));
+
+        if (storeId != null) {
+            current.append(" AND l.store_id = :storeId");
+        }
+
+        if (prices.minimum() != null) {
+            current.append(" AND ").append(price).append(" >= :minPrice");
+            parameters.put("minPrice", prices.minimum());
+        }
+
+        if (prices.maximum() != null) {
+            current.append(" AND ").append(price).append(" <= :maxPrice");
+            parameters.put("maxPrice", prices.maximum());
+        }
+
+        conditions.add(current.append(")").toString());
     }
 
     private String order(ProductSearch search, SearchSql sql) {
