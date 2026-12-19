@@ -83,13 +83,13 @@ export function MobileTabBar({ user, returnPath, onLogout }: MobileTabBarProps) 
       {user ? (
         <Sheet open={moreOpen} onOpenChange={setMoreOpen} title="Mais opções" side="bottom">
           <div className="space-y-5">
-            <div className="flex items-center gap-3 rounded-2xl bg-surface-strong p-3">
+            <div className="rounded-2xl bg-surface-strong p-3">
               <a
                 href={SUPPORT_WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMoreOpen(false)}
-                className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                className="flex min-h-11 min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#25d366] text-white">
                   <WhatsAppIcon className="size-6" />
@@ -99,16 +99,6 @@ export function MobileTabBar({ user, returnPath, onLogout }: MobileTabBarProps) 
                   <span className="block text-xs text-muted tabular-nums">{SUPPORT_WHATSAPP_NUMBER}</span>
                 </span>
               </a>
-              {!user.premium ? (
-                <Link
-                  to="/assinar?origem=menu-celular"
-                  onClick={() => setMoreOpen(false)}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary-soft px-3 text-xs font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                >
-                  <Sparkles className="size-3.5" aria-hidden />
-                  Premium
-                </Link>
-              ) : null}
             </div>
 
             <ul className="grid grid-cols-3 gap-2">
@@ -131,7 +121,7 @@ export function MobileTabBar({ user, returnPath, onLogout }: MobileTabBarProps) 
                       <span className={cn("grid size-10 place-items-center rounded-xl", active ? "bg-white text-primary" : "bg-primary-soft text-primary")}>
                         <Icon className="size-5" aria-hidden />
                       </span>
-                      {item.label}
+                      {item.shortLabel ?? item.label}
                       {badge > 0 ? (
                         <span className="absolute right-2 top-2 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-bold leading-5 text-white tabular-nums">
                           {badge > 99 ? "99+" : badge}
@@ -142,6 +132,20 @@ export function MobileTabBar({ user, returnPath, onLogout }: MobileTabBarProps) 
                 );
               })}
             </ul>
+
+            {!user.premium ? (
+              <Link
+                to="/assinar?origem=menu-celular"
+                onClick={() => setMoreOpen(false)}
+                className="flex min-h-12 w-full items-center justify-between rounded-2xl bg-primary-soft px-4 text-sm font-semibold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                <span className="flex items-center gap-3">
+                  <Sparkles className="size-5" aria-hidden />
+                  Conhecer o Premium
+                </span>
+                <ChevronRight className="size-4" aria-hidden />
+              </Link>
+            ) : null}
 
             <button
               type="button"
