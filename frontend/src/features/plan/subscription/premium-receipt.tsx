@@ -86,8 +86,8 @@ function CycleSwitch({ cycle, onChange }: { cycle: BillingCycle; onChange: (cycl
   return (
     <fieldset className="cycle-switch">
       <legend className="sr-only">Forma de pagamento</legend>
-      <CycleOption value="ANNUAL" label="Anual" checked={cycle === "ANNUAL"} onChange={onChange} />
       <CycleOption value="MONTHLY" label="Mensal" checked={cycle === "MONTHLY"} onChange={onChange} />
+      <CycleOption value="ANNUAL" label="Anual" checked={cycle === "ANNUAL"} onChange={onChange} />
     </fieldset>
   );
 }

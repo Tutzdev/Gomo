@@ -34,7 +34,7 @@ const questions = [
 
 export function SubscriptionPage() {
   const { user } = useAuth();
-  const [cycle, setCycle] = useState<BillingCycle>("ANNUAL");
+  const [cycle, setCycle] = useState<BillingCycle>("MONTHLY");
   const action = usePlanAction();
   const checkout = useCheckoutAction(cycle);
   const [searchParams] = useSearchParams();
