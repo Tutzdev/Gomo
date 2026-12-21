@@ -17,6 +17,7 @@ import { usePlan } from "@/features/plan/use-plan";
 import { formatCurrency, formatUpdatedAt } from "@/lib/brand";
 import { productPagePath } from "@/lib/product-page-path";
 import { siteUrl } from "@/lib/site-url";
+import { dealsQueryKey } from "@/lib/public-query-keys";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 import { dealApi } from "@/services/gomo-api";
 import type { Deal } from "@/types/api";
@@ -36,7 +37,15 @@ export function DealsBoard({ cityId, cityName, inApp }: { cityId: string; cityNa
   const prices = usePriceRange();
   const query = useDebouncedValue(search.trim(), SEARCH_DELAY_MS);
   const deals = useQuery({
-    queryKey: ["deals", cityId, storeId, category, query, prices.range, onlyMyLists, page],
+    queryKey: dealsQueryKey({
+      cityId,
+      storeId,
+      category,
+      query,
+      range: prices.range,
+      onlyMyLists,
+      page,
+    }),
     queryFn: () => dealApi.list({ cityId, storeId, category, query, ...prices.range, onlyMyLists, page, size: PAGE_SIZE }),
     enabled: Boolean(cityId),
     staleTime: 5 * 60 * 1000,

@@ -15,6 +15,7 @@ import { BRAND, formatCurrency, formatDate } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { absoluteUrl, usePageMeta } from "@/lib/page-meta";
 import { productIdFromSlug, productPagePath } from "@/lib/product-page-path";
+import { publicCatalogItemQueryKey } from "@/lib/public-query-keys";
 import { siteUrl } from "@/lib/site-url";
 import { useDefaultCityId } from "@/lib/use-default-city";
 import { catalogApi } from "@/services/gomo-api";
@@ -29,7 +30,7 @@ export function ProductPricePage() {
   const cities = useCities();
   const cityName = cities.data?.content.find((city) => city.id === cityId)?.name ?? null;
   const detail = useQuery({
-    queryKey: ["public-catalog-item", itemId, cityId],
+    queryKey: publicCatalogItemQueryKey(itemId, cityId),
     queryFn: () => catalogApi.publicCatalogItem(itemId!, cityId),
     enabled: Boolean(itemId && cityId),
     retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 1,
@@ -254,31 +255,39 @@ function productMeta({ item, offers, access }: CatalogItemDetail, cityName: stri
       ? `${item.name}: a partir de ${formatCurrency(item.lowestPrice)}${item.lowestPriceStore ? ` no ${item.lowestPriceStore}` : ""}. `
         + `Compare o preço em ${pricedStores} ${pricedStores === 1 ? "mercado" : "mercados"}${inCity}, atualizado várias vezes por dia.`
       : `Compare o preço de ${item.name} nos mercados${inCity}, atualizado várias vezes por dia.`;
-  const url = absoluteUrl(canonicalPath);
+  const url = absoluteUrl(canonicalPath) ?? canonicalPath;
+  const product = {
+    "@type": "Product",
+    "@id": `${url}#produto`,
+    name: item.name,
+    url,
+    ...(item.imageUrl ? { image: [item.imageUrl] } : {}),
+    ...(item.brand ? { brand: { "@type": "Brand", name: item.brand } } : {}),
+    ...(item.category ? { category: item.category } : {}),
+    ...(item.lowestPrice !== null && item.highestPrice !== null
+      ? {
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: BRAND.currency,
+            lowPrice: item.lowestPrice,
+            highPrice: item.highestPrice,
+            offerCount: item.pricedStores,
+          },
+        }
+      : {}),
+  };
+  const breadcrumb = {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: BRAND.name, item: absoluteUrl("/") ?? "/" },
+      { "@type": "ListItem", position: 2, name: item.name, item: url },
+    ],
+  };
   return {
     title: `${item.name}: preço${inCity} | ${BRAND.name}`,
     description,
     canonicalPath,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      name: item.name,
-      ...(item.imageUrl ? { image: [item.imageUrl] } : {}),
-      ...(item.brand ? { brand: { "@type": "Brand", name: item.brand } } : {}),
-      ...(item.category ? { category: item.category } : {}),
-      ...(url ? { url } : {}),
-      ...(item.lowestPrice !== null && item.highestPrice !== null
-        ? {
-            offers: {
-              "@type": "AggregateOffer",
-              priceCurrency: BRAND.currency,
-              lowPrice: item.lowestPrice,
-              highPrice: item.highestPrice,
-              offerCount: item.pricedStores,
-              availability: "https://schema.org/InStock",
-            },
-          }
-        : {}),
-    },
+    noIndex: offers.length === 0,
+    jsonLd: offers.length ? { "@context": "https://schema.org", "@graph": [product, breadcrumb] } : null,
   };
 }

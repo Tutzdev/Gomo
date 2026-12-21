@@ -63,6 +63,8 @@ public class SecurityConfiguration {
         "/api/v1/comparisons/products",
         "/api/v1/status/collections",
         "/api/v1/sitemap.xml",
+        "/ofertas",
+        "/precos/*",
         "/api/v1/deals",
         "/api/v1/images/products",
         "/v3/api-docs", "/v3/api-docs/**"
@@ -113,6 +115,7 @@ public class SecurityConfiguration {
                         .requestMatchers(ADMIN_ACTUATOR).hasRole("ADMIN")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, PUBLIC_READS).permitAll()
+                        .requestMatchers(HttpMethod.HEAD, PUBLIC_READS).permitAll()
                         .anyRequest().authenticated())
                 .addFilterAt(corsFilter, CorsFilter.class)
                 .addFilterBefore(sessionOriginFilter, UsernamePasswordAuthenticationFilter.class)

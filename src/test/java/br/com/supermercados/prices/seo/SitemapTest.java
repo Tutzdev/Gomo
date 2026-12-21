@@ -27,19 +27,29 @@ class SitemapTest {
     }
 
     @Test
+    void theProductIdComesFromTheEndOfTheSlug() {
+        assertThat(ProductPagePath.itemIdOf("feijao-carioca-camil-1-kg-" + ID)).contains(ID);
+        assertThat(ProductPagePath.itemIdOf("FEIJAO-" + ID.toString().toUpperCase())).contains(ID);
+        assertThat(ProductPagePath.itemIdOf("feijao-carioca")).isEmpty();
+    }
+
+    @Test
     void addressesAreEscapedForXml() {
         String xml = SitemapService.render("https://gomo.example.test",
                 List.of(new SitemapService.Page(ID, "M&M's", Instant.parse("2026-10-20T02:00:00Z"))));
 
         assertThat(xml).startsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
-                .contains("<loc>https://gomo.example.test/ofertas</loc><changefreq>daily</changefreq>")
+                .contains("<loc>https://gomo.example.test/ofertas</loc>")
+                .contains("<loc>https://gomo.example.test/termos</loc>")
+                .contains("<loc>https://gomo.example.test/privacidade</loc>")
+                .doesNotContain("changefreq")
                 .contains("<loc>https://gomo.example.test/precos/m-m-s-" + ID + "</loc><lastmod>2026-10-20</lastmod>")
                 .endsWith("</urlset>\n");
     }
 
     @Test
     void withoutTheSiteAddressThereIsNoSitemap() {
-        var controller = new SitemapController(null, " ");
+        var controller = new SitemapController(null, new SiteAddress(" "));
 
         assertThatThrownBy(controller::sitemap).isInstanceOfSatisfying(ApiException.class,
                 exception -> assertThat(exception.getStatus()).isEqualTo(HttpStatus.NOT_FOUND));
@@ -47,7 +57,7 @@ class SitemapTest {
 
     @Test
     void rejectsASiteAddressThatIsNotAPublicUrl() {
-        assertThatThrownBy(() -> new SitemapController(null, "gomo.com.br"))
+        assertThatThrownBy(() -> new SiteAddress("gomo.com.br"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

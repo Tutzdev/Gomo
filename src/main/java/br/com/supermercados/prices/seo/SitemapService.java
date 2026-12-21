@@ -12,7 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SitemapService {
 
-    static final int MAXIMUM_PRODUCT_PAGES = 49_998;
+    static final List<String> FIXED_PAGES = List.of("/", "/ofertas", "/termos", "/privacidade");
+    static final int MAXIMUM_PRODUCT_PAGES = 50_000 - FIXED_PAGES.size();
 
     private final JdbcTemplate jdbc;
 
@@ -37,10 +38,7 @@ public class SitemapService {
                 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
                 """);
 
-        xml.append("  <url><loc>").append(escape(siteUrl + "/")).append("</loc></url>\n");
-
-        xml.append("  <url><loc>").append(escape(siteUrl + "/ofertas"))
-                .append("</loc><changefreq>daily</changefreq></url>\n");
+        FIXED_PAGES.forEach(path -> xml.append("  <url><loc>").append(escape(siteUrl + path)).append("</loc></url>\n"));
 
         for (Page page : pages) {
             xml.append("  <url><loc>").append(escape(siteUrl + ProductPagePath.of(page.id(), page.name())))
