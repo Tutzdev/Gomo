@@ -150,7 +150,7 @@ VITE_LEGAL_CONTACT_EMAIL="contato@seudominio.com.br"
 
 Sem eles, as páginas omitem essas linhas. Os textos descrevem o que o código realmente coleta e guarda. Vale a revisão de um advogado antes de escalar o produto.
 
-No mesmo arquivo, informe o endereço público do site. Ele entra nas tags Open Graph (a prévia com imagem quando alguém cola o link no WhatsApp) e nos links do botão "Compartilhar". Sem ele, a prévia aparece sem imagem:
+No mesmo arquivo, informe o endereço público do site. Ele entra nas tags Open Graph (a prévia com imagem quando alguém cola o link no WhatsApp), nos links do botão "Compartilhar", no canonical e no JSON-LD das páginas, na linha `Sitemap:` do `robots.txt` e no `llms.txt`. Sem ele, a prévia aparece sem imagem e o Google não acha o sitemap (veja o item 11):
 
 ```bash
 VITE_SITE_URL="https://seudominio.com.br"
@@ -280,3 +280,29 @@ Como as contas ficam:
 - **Segurança:** o `state` e o *code verifier* do PKCE ficam num cookie HttpOnly de 10 minutos (`__Secure-gomo_google`, só no caminho `/api/v1/auth/google`). O `id_token` vem direto do endpoint de token do Google por HTTPS; a API confere emissor, público (`aud`/`azp`), validade e `email_verified`. O destino depois do login (`next`) só aceita caminho do próprio site. Início e retorno entram no limite de tentativas por IP do login.
 - **Erros:** a volta vai para `/entrar?erro=google` (ou `/entrar?erro=google-cancelado` quando a pessoa cancela no Google). O motivo fica no log da API, sem dados pessoais.
 - **LGPD:** o id do Google e a foto entram na exportação de dados (`idNoGoogle`, `fotoDoGoogle`) e saem com a conta.
+
+## 11. Páginas para o Google e para as IAs (SEO)
+
+O app é uma SPA: sem ajuda, quem lê o HTML sem rodar JavaScript (Bing, ChatGPT, Perplexity, Claude e a prévia do WhatsApp) encontra só um `<div id="root">` vazio. Por isso as páginas públicas já saem prontas:
+
+- **Início, Termos e Privacidade** são renderizados no build (`frontend/scripts/prerender.mjs`, com os próprios componentes React) e gravados em `dist/pages/`. O Nginx serve esses arquivos em `/`, `/termos` e `/privacidade`.
+- **Ofertas (`/ofertas`) e o preço de cada produto (`/precos/<produto>-<id>`)** mudam o dia todo. O Nginx repassa esses caminhos para a API, e o `PublicPageController` monta o HTML a partir do `index.html` do build: título, descrição, canonical, JSON-LD (`Product`/`AggregateOffer`, `BreadcrumbList`, `ItemList`), os preços no corpo e os mesmos dados em `<script id="gomo-state">`, que o React aproveita sem buscar de novo. Um endereço com nome antigo do produto recebe 301 para o atual, um produto inexistente recebe 404 e um produto sem preço atual sai com `noindex`.
+- Qualquer outro caminho que não é rota do app responde **404** (antes respondia 200 com a casca do app).
+- `/sitemap.xml` é o mesmo `/api/v1/sitemap.xml`, e o `robots.txt` aponta para ele.
+
+Para ligar, a API precisa saber onde está o `index.html` do build. No `/etc/gomo.env`:
+
+```bash
+FRONTEND_INDEX_FILE=/var/www/gomo/frontend/dist/index.html
+```
+
+O build do frontend precisa do `VITE_SITE_URL` (item 5). Depois de instalar o `deploy/nginx/gomo.conf` novo, confira:
+
+```bash
+curl -sI https://SEU_DOMINIO/precos/qualquer-coisa | head -1                  # 404
+curl -s https://SEU_DOMINIO/ | grep -c 'rel="canonical"'                      # 1
+curl -s https://SEU_DOMINIO/sitemap.xml | head -2                             # <?xml ...
+```
+
+Se a API cair, `/ofertas` e `/precos/*` voltam a abrir o `index.html` comum, como antes. Quando o domínio definitivo chegar, troque `SITE_URL` e `VITE_SITE_URL` juntos, faça o deploy e mantenha o endereço antigo respondendo 301 para o novo, com o mesmo caminho.
+
