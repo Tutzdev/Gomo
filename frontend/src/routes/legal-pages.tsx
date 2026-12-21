@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
 import { analyticsSettings } from "@/lib/observability";
+import { usePageMeta } from "@/lib/page-meta";
+import { PRIVACY_HEAD, TERMS_HEAD } from "@/lib/public-heads";
+import type { PageHead } from "@/lib/seo-head";
 
 const UPDATED_AT = "8 de dezembro de 2026";
 const RESPONSIBLE = import.meta.env.VITE_LEGAL_RESPONSIBLE?.trim();
@@ -12,7 +15,7 @@ const ERROR_REPORTING = Boolean(import.meta.env.VITE_SENTRY_DSN?.trim());
 
 export function PrivacyPage() {
   return (
-    <LegalPage title="Política de Privacidade">
+    <LegalPage title="Política de Privacidade" head={PRIVACY_HEAD}>
       <p>
         Esta política explica quais dados o Gomo guarda sobre você, para quê e como você controla esses dados,
         conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
@@ -105,7 +108,7 @@ function Measurement() {
 
 export function TermsPage() {
   return (
-    <LegalPage title="Termos de Uso">
+    <LegalPage title="Termos de Uso" head={TERMS_HEAD}>
       <p>Ao criar uma conta ou usar o Gomo, você concorda com estes termos.</p>
       <Controller />
 
@@ -164,7 +167,13 @@ function Controller() {
   );
 }
 
-function LegalPage({ title, children }: { title: string; children: ReactNode }) {
+function LegalPage({ title, head, children }: { title: string; head: PageHead; children: ReactNode }) {
+  usePageMeta({
+    title: head.title,
+    description: head.description,
+    canonicalPath: head.path,
+  });
+
   return (
     <main className="min-h-screen bg-[#f7f7f8] px-4 py-10 sm:py-16">
       <article className="legal-page surface mx-auto w-full max-w-3xl p-6 sm:p-10">

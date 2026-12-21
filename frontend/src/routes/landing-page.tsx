@@ -9,6 +9,8 @@ import { LandingFooter } from "@/features/landing/landing-footer";
 import { MarketsSection } from "@/features/landing/markets-section";
 import { PricingSection } from "@/features/landing/pricing-section";
 import { useScrollReveal } from "@/features/landing/use-scroll-reveal";
+import { usePageMeta } from "@/lib/page-meta";
+import { DEFAULT_HEAD } from "@/lib/seo-head";
 import "@/features/landing/landing.css";
 import "@/features/landing/scroll-reveal.css";
 
@@ -17,6 +19,12 @@ export function LandingPage() {
   const signUpPath = user ? "/app/produtos" : "/entrar?modo=cadastro";
   const pageRef = useRef<HTMLDivElement>(null);
   useScrollReveal(pageRef);
+
+  usePageMeta({
+    title: DEFAULT_HEAD.title,
+    description: DEFAULT_HEAD.description,
+    canonicalPath: "/",
+  });
 
   return (
     <div ref={pageRef} className="landing min-h-screen text-foreground">
