@@ -148,22 +148,49 @@ class PublicPageIntegrationTests {
 
     @Test
     void dealsPageListsTheDealsWithLinksToEachProductPage() throws Exception {
-        UUID coffee = catalogItem(PRODUCT_A, "Café Fictício 500 g");
-        for (int day = 1; day <= 8; day++) {
-            price(PRODUCT_A, STORE_A, "deal-history-" + day, "10.00", Instant.now().minusSeconds(day * 86_400L));
-        }
-        price(PRODUCT_A, STORE_A, "deal-today", "8.50", Instant.now().minusSeconds(60));
+        UUID coffee = coffeeOnSale();
 
         Document page = Jsoup.parse(mvc.perform(get("/ofertas"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString());
 
-        assertThat(page.title()).isEqualTo("Ofertas da semana em Rio de Janeiro | Gomo");
+        assertThat(page.title()).isEqualTo("Ofertas de supermercado da semana | Gomo");
         assertThat(page.select("link[rel=canonical]").attr("href")).isEqualTo("https://gomo.example.test/ofertas");
-        assertThat(page.select("#root h1").text()).isEqualTo("Ofertas da semana em Rio de Janeiro");
+        assertThat(page.select("#root h1").text()).isEqualTo("Ofertas da semana");
+        assertThat(page.select("nav[aria-label=Ofertas por cidade] a").eachAttr("href"))
+                .containsExactly("/ofertas/rio-de-janeiro");
         assertThat(page.select("#root ol a").attr("href")).isEqualTo("/precos/cafe-ficticio-500-g-" + coffee);
         assertThat(page.select("script[type=application/ld+json]").html()).contains("\"ItemList\"");
         assertThat(page.select("script#gomo-state").html()).contains("\"deals\"", coffee.toString());
+    }
+
+    @Test
+    void eachCityHasItsOwnDealsPage() throws Exception {
+        UUID coffee = coffeeOnSale();
+
+        Document page = Jsoup.parse(mvc.perform(get("/ofertas/rio-de-janeiro"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+
+        assertThat(page.title()).isEqualTo("Ofertas de supermercado em Rio de Janeiro hoje | Gomo");
+        assertThat(page.select("link[rel=canonical]").attr("href"))
+                .isEqualTo("https://gomo.example.test/ofertas/rio-de-janeiro");
+        assertThat(page.select("#root h1").text()).isEqualTo("Ofertas da semana em Rio de Janeiro");
+        assertThat(page.select("#root main").text()).contains("Mercados comparados: Loja fictícia A.");
+        assertThat(page.select("#root ol a").attr("href")).isEqualTo("/precos/cafe-ficticio-500-g-" + coffee);
+        assertThat(page.select("script#gomo-state").html()).contains("\"deals\"", coffee.toString());
+    }
+
+    @Test
+    void aCityWithoutDealsStaysOutOfTheIndexAndAnUnknownCityIsNotFound() throws Exception {
+        mvc.perform(get("/ofertas/rio-de-janeiro"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<meta name=\"robots\" content=\"noindex\">")));
+
+        mvc.perform(get("/ofertas/cidade-que-nao-existe"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string(containsString("<meta name=\"robots\" content=\"noindex\">")))
+                .andExpect(content().string(containsString("Cidade não encontrada")));
     }
 
     @Test
@@ -177,6 +204,18 @@ class PublicPageIntegrationTests {
 
         assertThat(html).doesNotContain("<script>alert(1)</script>");
         assertThat(Jsoup.parse(html).select("script")).hasSize(3);
+    }
+
+    private UUID coffeeOnSale() {
+        UUID coffee = catalogItem(PRODUCT_A, "Café Fictício 500 g");
+
+        for (int day = 1; day <= 8; day++) {
+            price(PRODUCT_A, STORE_A, "deal-history-" + day, "10.00", Instant.now().minusSeconds(day * 86_400L));
+        }
+
+        price(PRODUCT_A, STORE_A, "deal-today", "8.50", Instant.now().minusSeconds(60));
+
+        return coffee;
     }
 
     private UUID catalogItem(UUID productId, String name) {

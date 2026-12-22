@@ -259,17 +259,17 @@ O login acontece todo no servidor (OAuth 2.0 com *authorization code* e PKCE): o
 2. **Crie o cliente OAuth** (Clients > Create client > *Web application*) com a URI de redirecionamento autorizada:
 
    ```
-   https://gomo.187-127-28-99.sslip.io/api/v1/auth/google/callback
+   https://gomoprecos.com.br/api/v1/auth/google/callback
    ```
 
-   Troque pelo domínio definitivo quando ele existir (e mantenha as duas URIs durante a troca). Para o ambiente local, acrescente `http://localhost:8081/api/v1/auth/google/callback` e rode a API com `SITE_URL=http://localhost:5173`, para que a volta caia no Vite.
+   Para o ambiente local, acrescente `http://localhost:8081/api/v1/auth/google/callback` e rode a API com `SITE_URL=http://localhost:5173`, para que a volta caia no Vite.
 3. **Configure** em `/etc/gomo/gomo.env` e reinicie o serviço:
 
    ```bash
    GOOGLE_CLIENT_ID=....apps.googleusercontent.com
    GOOGLE_CLIENT_SECRET=...
    # Opcional: sem ele, a API usa o próprio endereço público + /api/v1/auth/google/callback
-   GOOGLE_REDIRECT_URI=https://gomo.187-127-28-99.sslip.io/api/v1/auth/google/callback
+   GOOGLE_REDIRECT_URI=https://gomoprecos.com.br/api/v1/auth/google/callback
    ```
 
 Como as contas ficam:
@@ -287,6 +287,7 @@ O app é uma SPA: sem ajuda, quem lê o HTML sem rodar JavaScript (Bing, ChatGPT
 
 - **Início, Termos e Privacidade** são renderizados no build (`frontend/scripts/prerender.mjs`, com os próprios componentes React) e gravados em `dist/pages/`. O Nginx serve esses arquivos em `/`, `/termos` e `/privacidade`.
 - **Ofertas (`/ofertas`) e o preço de cada produto (`/precos/<produto>-<id>`)** mudam o dia todo. O Nginx repassa esses caminhos para a API, e o `PublicPageController` monta o HTML a partir do `index.html` do build: título, descrição, canonical, JSON-LD (`Product`/`AggregateOffer`, `BreadcrumbList`, `ItemList`), os preços no corpo e os mesmos dados em `<script id="gomo-state">`, que o React aproveita sem buscar de novo. Um endereço com nome antigo do produto recebe 301 para o atual, um produto inexistente recebe 404 e um produto sem preço atual sai com `noindex`.
+- **Ofertas por cidade (`/ofertas/<cidade>`)** seguem o mesmo caminho, com título, canonical e lista de mercados da cidade. O endereço é o nome da cidade sem acentos (`CityDealsPath` no backend e `city-deals.ts` no site: mude os dois juntos). Só as cidades com preço atual entram no sitemap; cidade sem oferta sai com `noindex` e cidade desconhecida responde 404.
 - Qualquer outro caminho que não é rota do app responde **404** (antes respondia 200 com a casca do app).
 - `/sitemap.xml` é o mesmo `/api/v1/sitemap.xml`, e o `robots.txt` aponta para ele.
 
@@ -300,9 +301,12 @@ O build do frontend precisa do `VITE_SITE_URL` (item 5). Depois de instalar o `d
 
 ```bash
 curl -sI https://SEU_DOMINIO/precos/qualquer-coisa | head -1                  # 404
+curl -sI https://SEU_DOMINIO/ofertas/cidade-que-nao-existe | head -1          # 404
 curl -s https://SEU_DOMINIO/ | grep -c 'rel="canonical"'                      # 1
 curl -s https://SEU_DOMINIO/sitemap.xml | head -2                             # <?xml ...
 ```
 
-Se a API cair, `/ofertas` e `/precos/*` voltam a abrir o `index.html` comum, como antes. Quando o domínio definitivo chegar, troque `SITE_URL` e `VITE_SITE_URL` juntos, faça o deploy e mantenha o endereço antigo respondendo 301 para o novo, com o mesmo caminho.
+Se a API cair, `/ofertas` e `/precos/*` voltam a abrir o `index.html` comum, como antes.
+
+O endereço oficial é `https://gomoprecos.com.br` (Registro.br, DNS no modo avançado). O antigo, `gomo.187-127-28-99.sslip.io`, responde 301 para o novo com o mesmo caminho. Para trocar de domínio, mude juntos `SITE_URL`, `CORS_ALLOWED_ORIGINS`, `MERCADOPAGO_SITE_URL` e `VITE_SITE_URL`, cadastre a URI nova no Google (item 10) e deixe o webhook do Mercado Pago respondendo também no endereço antigo, porque um POST não segue 301.
 

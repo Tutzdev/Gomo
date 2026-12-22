@@ -3,6 +3,7 @@ package br.com.supermercados.prices.seo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.jsoup.nodes.Element;
 import org.springframework.data.domain.Sort;
@@ -12,6 +13,7 @@ import br.com.supermercados.prices.common.PageRequests;
 import br.com.supermercados.prices.deal.DealResponse;
 import br.com.supermercados.prices.deal.DealService;
 import br.com.supermercados.prices.deal.DealsResponse;
+import br.com.supermercados.prices.location.CityResponse;
 import br.com.supermercados.prices.price.PriceRange;
 import lombok.RequiredArgsConstructor;
 
@@ -31,9 +33,30 @@ class DealsPage {
     PublicPage render() {
         PublicReferences references = referenceData.load();
 
-        if (!references.hasDefaultCity()) {return withoutDeals(references);}
+        if (!references.hasDefaultCity()) {return page(references, "", hubHead(List.of()), List.of(), null);}
 
-        DealsResponse firstPage = deals.find(
+        DealsResponse firstPage = firstPage(references);
+        List<DealResponse> listed = firstPage.deals().content();
+
+        return page(references, "", hubHead(listed), listed, firstPage);
+    }
+
+    PublicPage render(String citySlug) {
+        PublicReferences references = referenceData.load();
+        String path = CityDealsPath.PREFIX + citySlug;
+        Optional<CityResponse> city = references.cityAt(path);
+
+        if (city.isEmpty()) {return notFound(references);}
+
+        PublicReferences inCity = references.in(city.get());
+        DealsResponse firstPage = firstPage(inCity);
+        List<DealResponse> listed = firstPage.deals().content();
+
+        return page(inCity, inCity.inCity(), cityHead(inCity.inCity(), path, listed), listed, firstPage);
+    }
+
+    private DealsResponse firstPage(PublicReferences references) {
+        return deals.find(
             null,
             references.defaultCityId(),
             null,
@@ -42,31 +65,55 @@ class DealsPage {
             new PriceRange(null, null),
             false,
             PageRequests.create(0, FIRST_PAGE_SIZE, Sort.unsorted()));
-
-        List<DealResponse> listed = firstPage.deals().content();
-
-        return PublicPage.found(
-            head(references, listed),
-            body(references, listed),
-            ServerState.withDeals(references, firstPage));
     }
 
-    private PublicPage withoutDeals(PublicReferences references) {
+    private static PublicPage page(
+        PublicReferences references,
+        String inCity,
+        PageHead head,
+        List<DealResponse> listed,
+        DealsResponse firstPage) {
+
         return PublicPage.found(
-            head(references, List.of()),
-            body(references, List.of()),
-            null);
+            head,
+            body(references, inCity, listed),
+            firstPage == null ? null : ServerState.withDeals(references, firstPage));
     }
 
-    private PageHead head(PublicReferences references, List<DealResponse> listed) {
-        String inCity = references.inCity();
+    private static PublicPage notFound(PublicReferences references) {
+        Element page = PublicLayout.page(MAIN_CLASS);
+        Element main = PublicLayout.main(page);
 
+        main.appendElement("h1").addClass("text-3xl font-extrabold").text("Cidade não encontrada");
+        main.appendElement("p").addClass("mt-2 text-muted").text("O Gomo ainda não compara preços nesta cidade.");
+        cityLinks(main, references);
+
+        return PublicPage.notFound(
+            PageHead.hidden("Cidade não encontrada | Gomo", "O Gomo ainda não compara preços nesta cidade."),
+            page);
+    }
+
+    private PageHead hubHead(List<DealResponse> listed) {
         return PageHead.indexed(
-            "Ofertas da semana" + inCity + " | Gomo",
-            "O que está abaixo do preço de sempre" + inCity + " em cada mercado agora, com o menor preço dos "
+            "Ofertas de supermercado da semana | Gomo",
+            "O que está abaixo do preço de sempre em cada mercado da sua cidade agora, com o menor preço dos "
                     + "últimos 90 dias. Atualizado até 3 vezes ao dia.",
             PATH,
             listed.isEmpty() ? null : itemList(listed));
+    }
+
+    private PageHead cityHead(String inCity, String path, List<DealResponse> listed) {
+        String title = "Ofertas de supermercado" + inCity + " hoje | Gomo";
+        String description = "O que está abaixo do preço de sempre" + inCity + " em cada mercado agora, com o menor "
+                + "preço dos últimos 90 dias. Atualizado até 3 vezes ao dia.";
+
+        if (listed.isEmpty()) {return PageHead.hidden(title, description);}
+
+        return PageHead.indexed(
+            title,
+            description,
+            path,
+            itemList(listed));
     }
 
     private Map<String, Object> itemList(List<DealResponse> listed) {
@@ -94,17 +141,21 @@ class DealsPage {
         return site.absolute(path).orElse(path);
     }
 
-    private static Element body(PublicReferences references, List<DealResponse> listed) {
+    private static Element body(PublicReferences references, String inCity, List<DealResponse> listed) {
         Element page = PublicLayout.page(MAIN_CLASS);
         Element main = PublicLayout.main(page);
 
-        PublicLayout.breadcrumb(main, "Ofertas" + references.inCity());
+        PublicLayout.breadcrumb(main, "Ofertas" + inCity);
 
         main.appendElement("h1").addClass("text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl")
-                .text("Ofertas da semana" + references.inCity());
+                .text("Ofertas da semana" + inCity);
         main.appendElement("p").addClass("mt-2 max-w-2xl text-muted").text(
             "Não é o folheto do mercado: é o que está mais barato que o normal agora, comparando com o preço de "
                     + "cada dia do último mês.");
+
+        if (!inCity.isEmpty()) {pricedStores(main, references);}
+
+        cityLinks(main, references);
 
         if (listed.isEmpty()) {
             main.appendElement("p").addClass("mt-6")
@@ -117,6 +168,32 @@ class DealsPage {
         listed.forEach(deal -> deal(list.appendElement("li").addClass("surface p-4"), deal));
 
         return page;
+    }
+
+    private static void pricedStores(Element main, PublicReferences references) {
+        List<String> names = references.pricedStoreNames();
+
+        if (names.isEmpty()) {return;}
+
+        main.appendElement("p").addClass("mt-2 max-w-2xl text-sm text-muted")
+                .text("Mercados comparados: " + String.join(", ", names) + ".");
+    }
+
+    private static void cityLinks(Element main, PublicReferences references) {
+        List<CityResponse> cities = references.citiesWithPrices();
+
+        if (cities.isEmpty()) {return;}
+
+        Element list = main.appendElement("nav")
+                .attr("aria-label", "Ofertas por cidade")
+                .addClass("mt-4")
+                .appendElement("ul")
+                .addClass("flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold");
+
+        cities.forEach(city -> list.appendElement("li")
+                .appendElement("a")
+                .attr("href", CityDealsPath.of(city.name()))
+                .text(city.name()));
     }
 
     private static void deal(Element card, DealResponse deal) {

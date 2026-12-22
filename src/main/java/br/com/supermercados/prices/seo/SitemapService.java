@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -13,12 +14,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class SitemapService {
 
     static final List<String> FIXED_PAGES = List.of("/", "/ofertas", "/termos", "/privacidade");
-    static final int MAXIMUM_PRODUCT_PAGES = 50_000 - FIXED_PAGES.size();
+    static final int MAXIMUM_PRODUCT_PAGES = 49_000;
 
     private final JdbcTemplate jdbc;
+    private final PublicReferenceService references;
 
-    public SitemapService(JdbcTemplate jdbc) {
+    SitemapService(JdbcTemplate jdbc, PublicReferenceService references) {
         this.jdbc = jdbc;
+        this.references = references;
     }
 
     @Transactional(readOnly = true)
@@ -29,16 +32,21 @@ public class SitemapService {
                 """, (row, index) -> new Page(row.getObject("id", UUID.class), row.getString("display_name"),
                 row.getTimestamp("updated_at").toInstant()), MAXIMUM_PRODUCT_PAGES);
 
-        return render(siteUrl, pages);
+        List<String> cityPages = references.load().citiesWithPrices().stream()
+                .map(city -> CityDealsPath.of(city.name()))
+                .toList();
+
+        return render(siteUrl, cityPages, pages);
     }
 
-    static String render(String siteUrl, List<Page> pages) {
+    static String render(String siteUrl, List<String> cityPages, List<Page> pages) {
         StringBuilder xml = new StringBuilder("""
                 <?xml version="1.0" encoding="UTF-8"?>
                 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
                 """);
 
-        FIXED_PAGES.forEach(path -> xml.append("  <url><loc>").append(escape(siteUrl + path)).append("</loc></url>\n"));
+        Stream.concat(FIXED_PAGES.stream(), cityPages.stream())
+                .forEach(path -> xml.append("  <url><loc>").append(escape(siteUrl + path)).append("</loc></url>\n"));
 
         for (Page page : pages) {
             xml.append("  <url><loc>").append(escape(siteUrl + ProductPagePath.of(page.id(), page.name())))

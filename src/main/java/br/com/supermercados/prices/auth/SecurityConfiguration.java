@@ -63,7 +63,7 @@ public class SecurityConfiguration {
         "/api/v1/comparisons/products",
         "/api/v1/status/collections",
         "/api/v1/sitemap.xml",
-        "/ofertas",
+        "/ofertas", "/ofertas/*",
         "/precos/*",
         "/api/v1/deals",
         "/api/v1/images/products",

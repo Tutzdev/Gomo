@@ -35,11 +35,12 @@ class SitemapTest {
 
     @Test
     void addressesAreEscapedForXml() {
-        String xml = SitemapService.render("https://gomo.example.test",
+        String xml = SitemapService.render("https://gomo.example.test", List.of("/ofertas/barra-do-pirai"),
                 List.of(new SitemapService.Page(ID, "M&M's", Instant.parse("2026-10-20T02:00:00Z"))));
 
         assertThat(xml).startsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
                 .contains("<loc>https://gomo.example.test/ofertas</loc>")
+                .contains("<loc>https://gomo.example.test/ofertas/barra-do-pirai</loc>")
                 .contains("<loc>https://gomo.example.test/termos</loc>")
                 .contains("<loc>https://gomo.example.test/privacidade</loc>")
                 .doesNotContain("changefreq")

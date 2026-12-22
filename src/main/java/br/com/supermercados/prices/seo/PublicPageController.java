@@ -31,6 +31,13 @@ public class PublicPageController {
         return html(deals.render());
     }
 
+    @GetMapping(value = CityDealsPath.PREFIX + "{city}", produces = MediaType.TEXT_HTML_VALUE)
+    public ResponseEntity<String> cityDeals(@PathVariable String city) {
+        if (!shell.available()) {return unavailable();}
+
+        return html(deals.render(city));
+    }
+
     @GetMapping(value = "/precos/{slug}", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> product(@PathVariable String slug) {
         if (!shell.available()) {return unavailable();}

@@ -58,6 +58,11 @@ export const router = createBrowserRouter([
     lazy: () => import("@/routes/deals-page").then(({ DealsPage }) => ({ Component: DealsPage })),
   },
   {
+    path: "/ofertas/:city",
+    hydrateFallbackElement,
+    lazy: () => import("@/routes/city-deals-page").then(({ CityDealsPage }) => ({ Component: CityDealsPage })),
+  },
+  {
     path: "/precos/:slug",
     hydrateFallbackElement,
     lazy: () => import("@/routes/product-price-page").then(({ ProductPricePage }) => ({ Component: ProductPricePage })),

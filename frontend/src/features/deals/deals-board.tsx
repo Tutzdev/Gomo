@@ -15,6 +15,7 @@ import { usePriceRange } from "@/features/catalog/use-price-range";
 import { useUpsell } from "@/features/plan/upsell-context";
 import { usePlan } from "@/features/plan/use-plan";
 import { formatCurrency, formatUpdatedAt } from "@/lib/brand";
+import { cityDealsPath } from "@/lib/city-deals";
 import { productPagePath } from "@/lib/product-page-path";
 import { siteUrl } from "@/lib/site-url";
 import { dealsQueryKey } from "@/lib/public-query-keys";
@@ -174,7 +175,7 @@ export function DealsBoard({ cityId, cityName, inApp }: { cityId: string; cityNa
               <ShareButton
                 label="Compartilhar"
                 text={`Ofertas de hoje${inCity} no Gomo: produtos abaixo do preço de sempre em cada mercado.`}
-                url={siteUrl("/ofertas")}
+                url={siteUrl(cityName ? cityDealsPath(cityName) : "/ofertas")}
               />
             </div>
           </div>
