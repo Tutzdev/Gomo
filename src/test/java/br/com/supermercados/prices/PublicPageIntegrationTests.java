@@ -182,7 +182,21 @@ class PublicPageIntegrationTests {
     }
 
     @Test
-    void aCityWithoutDealsStaysOutOfTheIndexAndAnUnknownCityIsNotFound() throws Exception {
+    void aCityWithPricesButNoDealsYetIsIndexedLikeTheSitemapSays() throws Exception {
+        catalogItem(PRODUCT_A, "Café Fictício 500 g");
+        price(PRODUCT_A, STORE_A, "cafe-a", "12.90");
+
+        mvc.perform(get("/ofertas/rio-de-janeiro"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("noindex"))))
+                .andExpect(content().string(containsString("Nenhuma oferta agora")));
+
+        mvc.perform(get("/api/v1/sitemap.xml"))
+                .andExpect(content().string(containsString("/ofertas/rio-de-janeiro</loc>")));
+    }
+
+    @Test
+    void aCityWithoutCurrentPricesStaysOutOfTheIndexAndAnUnknownCityIsNotFound() throws Exception {
         mvc.perform(get("/ofertas/rio-de-janeiro"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("<meta name=\"robots\" content=\"noindex\">")));

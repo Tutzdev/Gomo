@@ -52,7 +52,7 @@ class DealsPage {
         DealsResponse firstPage = firstPage(inCity);
         List<DealResponse> listed = firstPage.deals().content();
 
-        return page(inCity, inCity.inCity(), cityHead(inCity.inCity(), path, listed), listed, firstPage);
+        return page(inCity, inCity.inCity(), cityHead(inCity, path, listed), listed, firstPage);
     }
 
     private DealsResponse firstPage(PublicReferences references) {
@@ -102,18 +102,19 @@ class DealsPage {
             listed.isEmpty() ? null : itemList(listed));
     }
 
-    private PageHead cityHead(String inCity, String path, List<DealResponse> listed) {
+    private PageHead cityHead(PublicReferences references, String path, List<DealResponse> listed) {
+        String inCity = references.inCity();
         String title = "Ofertas de supermercado" + inCity + " hoje | Gomo";
         String description = "O que está abaixo do preço de sempre" + inCity + " em cada mercado agora, com o menor "
                 + "preço dos últimos 90 dias. Atualizado até 3 vezes ao dia.";
 
-        if (listed.isEmpty()) {return PageHead.hidden(title, description);}
+        if (references.pricedStoreNames().isEmpty()) {return PageHead.hidden(title, description);}
 
         return PageHead.indexed(
             title,
             description,
             path,
-            itemList(listed));
+            listed.isEmpty() ? null : itemList(listed));
     }
 
     private Map<String, Object> itemList(List<DealResponse> listed) {
