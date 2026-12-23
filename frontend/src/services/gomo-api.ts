@@ -27,8 +27,6 @@ import type {
   City,
   CollectionHealth,
   PageResponse,
-  PixPayment,
-  PixStatus,
   PremiumValue,
   PriceAlert,
   CreatePriceAlertInput,
@@ -433,10 +431,6 @@ export const subscriptionApi = {
   checkout: (billingCycle: BillingCycle) =>
     apiRequest<{ checkoutUrl: string }>("/subscription/checkout", { method: "POST", body: { billingCycle } }),
   cancelSubscription: () => apiRequest<SubscriptionStatus>("/subscription", { method: "DELETE" }),
-  openPix: (billingCycle: BillingCycle) =>
-    apiRequest<PixPayment>("/subscription/mercadopago/pix", { method: "POST", body: { billingCycle } }),
-  confirmPix: (paymentId: string) =>
-    apiRequest<{ status: PixStatus }>(`/subscription/mercadopago/pix/${paymentId}/confirm`, { method: "POST" }),
   confirmMercadoPago: (paymentId: string) =>
     apiRequest<SubscriptionStatus>("/subscription/mercadopago/confirm", { method: "POST", body: { paymentId } }),
   premiumValue: (cityId: string) =>

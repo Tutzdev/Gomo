@@ -46,9 +46,8 @@ export function PrivacyPage() {
       <p>
         Somente com os fornecedores que fazem o Gomo funcionar: a empresa que hospeda o servidor e o banco de dados
         e o serviço de envio de e-mails. Quem entra com o Google é atendido pelo próprio Google no momento do login.
-        Quem paga o Premium é atendido pelo Mercado Pago, que trata os dados do pagamento conforme a política dele: no
-        Pix, o Gomo envia a ele o seu e-mail para gerar o código; no cartão, você paga na página dele. O Gomo recebe
-        só a confirmação.
+        Quem paga o Premium faz o pagamento na página do Mercado Pago, que trata os dados do pagamento conforme a
+        política dele; o Gomo recebe só a confirmação.
         {ANALYTICS ? <> Para medir o uso, o {ANALYTICS_NAME} recebe os dados de visita descritos acima.</> : null}
         {ERROR_REPORTING ? <> Para corrigir erros, o Sentry recebe os relatórios de erro descritos acima.</> : null}
         {" "}Eles tratam os dados apenas para prestar esse serviço. Os preços exibidos vêm dos sites públicos dos
@@ -137,8 +136,7 @@ export function TermsPage() {
       <h2>Planos</h2>
       <p>
         O plano grátis tem limites descritos na página de <Link to="/assinar">planos</Link>. O Premium é pago por
-        período, 1 mês ou 1 ano, por Pix no próprio Gomo ou por cartão na página do Mercado Pago, sem fidelidade e sem
-        cobrança automática.
+        período, 1 mês ou 1 ano, por Pix ou cartão na página do Mercado Pago, sem fidelidade e sem cobrança automática.
         Pagar de novo antes do fim soma um novo período. Quando o período acaba sem renovação, a conta volta ao plano
         grátis, com as listas guardadas. Nos 7 dias seguintes ao pagamento, você pode desistir e pedir o reembolso
         integral pelo suporte (Código de Defesa do Consumidor, art. 49); com o reembolso, o Premium termina.

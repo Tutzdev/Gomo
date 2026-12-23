@@ -10,8 +10,7 @@ record MercadoPagoPayment(
         Instant approvedAt,
         BigDecimal amount,
         String currency,
-        boolean liveMode,
-        PixCode pix) {
+        boolean liveMode) {
 
     static final String APPROVED = "approved";
 
@@ -19,13 +18,7 @@ record MercadoPagoPayment(
         return APPROVED.equals(status);
     }
 
-    boolean waiting() {
-        return "pending".equals(status) || "in_process".equals(status) || "authorized".equals(status);
-    }
-
     boolean reversed() {
         return "refunded".equals(status) || "charged_back".equals(status);
     }
-
-    record PixCode(String copyPaste, String imageBase64, Instant expiresAt) {}
 }

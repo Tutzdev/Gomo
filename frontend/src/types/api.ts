@@ -71,18 +71,6 @@ export interface SubscriptionStatus {
   usage: { shoppingLists: number; activeAlerts: number };
 }
 
-export interface PixPayment {
-  paymentId: string;
-  billingCycle: BillingCycle;
-  amount: number;
-  copyPaste: string;
-  imageBase64: string;
-  expiresAt: string | null;
-  receiverName: string;
-}
-
-export type PixStatus = "WAITING" | "APPROVED" | "ENDED";
-
 export interface PremiumValue {
   listName: string | null;
   savings: number | null;

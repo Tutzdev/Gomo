@@ -1,8 +1,6 @@
 package br.com.supermercados.prices.subscription.mercadopago;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -43,7 +41,6 @@ import tools.jackson.databind.ObjectMapper;
         "app.billing.mercadopago.enabled=true",
         "app.billing.mercadopago.access-token=TEST-not-used",
         "app.billing.mercadopago.site-url=https://gomo.example",
-        "app.billing.mercadopago.receiver-name=Maria Souza",
         "app.billing.mercadopago.live-mode=false"})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -153,7 +150,7 @@ class MercadoPagoIntegrationTests {
 
         String live = String.valueOf(PAYMENT_IDS.incrementAndGet());
         when(gateway.payment(live)).thenReturn(new MercadoPagoPayment(live, "approved", checkoutId, Instant.now(),
-                ANNUAL, "BRL", true, null));
+                ANNUAL, "BRL", true));
         webhook(live).andExpect(status().isOk());
 
         currentUser().andExpect(jsonPath("$.premium").value(false));
@@ -192,73 +189,6 @@ class MercadoPagoIntegrationTests {
                 .andExpect(status().isOk());
 
         currentUser().andExpect(jsonPath("$.premium").value(true));
-    }
-
-    @Test
-    void aPixPaidInsideGomoGivesPremiumToItsOwnerOnly() throws Exception {
-        String checkoutId = UUID.randomUUID().toString();
-        String paymentId = String.valueOf(PAYMENT_IDS.incrementAndGet());
-        Instant expiresAt = Instant.parse("2026-12-22T13:00:00Z");
-
-        when(gateway.openPix(eq(BillingCycle.ANNUAL), anyString())).thenReturn(new MercadoPagoPayment(
-            paymentId,
-            "pending",
-            checkoutId,
-            null,
-            ANNUAL,
-            "BRL",
-            false,
-            new MercadoPagoPayment.PixCode("000201pix", "iVBOR", expiresAt)));
-
-        mvc.perform(post("/api/v1/subscription/mercadopago/pix")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"billingCycle\":\"ANNUAL\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.paymentId").value(paymentId))
-                .andExpect(jsonPath("$.billingCycle").value("ANNUAL"))
-                .andExpect(jsonPath("$.amount").value(119.88))
-                .andExpect(jsonPath("$.copyPaste").value("000201pix"))
-                .andExpect(jsonPath("$.imageBase64").value("iVBOR"))
-                .andExpect(jsonPath("$.receiverName").value("Maria Souza"));
-
-        stub(paymentId, "pending", checkoutId, null, ANNUAL);
-        confirmPix(token, paymentId).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("WAITING"));
-        currentUser().andExpect(jsonPath("$.premium").value(false));
-
-        stub(paymentId, "approved", checkoutId, Instant.now(), ANNUAL);
-        confirmPix(registerAndLogin(UUID.randomUUID() + "@example.com"), paymentId).andExpect(status().isNotFound());
-        currentUser().andExpect(jsonPath("$.premium").value(false));
-
-        confirmPix(token, paymentId).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED"));
-        currentUser().andExpect(jsonPath("$.premium").value(true));
-    }
-
-    @Test
-    void anExpiredPixEndsWithoutPremium() throws Exception {
-        String checkoutId = openCheckout(BillingCycle.MONTHLY);
-
-        confirmPix(token, payment("cancelled", checkoutId, null, MONTHLY))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("ENDED"));
-
-        currentUser().andExpect(jsonPath("$.premium").value(false));
-    }
-
-    @Test
-    void aPixNeedsAVerifiedEmail() throws Exception {
-        jdbc.update("update app_users set email_verified_at = null where id = ?", userId);
-
-        mvc.perform(post("/api/v1/subscription/mercadopago/pix")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"billingCycle\":\"MONTHLY\"}"))
-                .andExpect(status().isForbidden());
-    }
-
-    private ResultActions confirmPix(String owner, String paymentId) throws Exception {
-        return mvc.perform(post("/api/v1/subscription/mercadopago/pix/{paymentId}/confirm", paymentId)
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + owner));
     }
 
     private String openCheckout(BillingCycle cycle) throws Exception {
@@ -304,8 +234,7 @@ class MercadoPagoIntegrationTests {
             approvedAt,
             amount,
             "BRL",
-            false,
-            null));
+            false));
     }
 
     private ResultActions webhook(String paymentId) throws Exception {

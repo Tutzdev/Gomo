@@ -74,7 +74,7 @@ export function PremiumReceipt({
           <p className="mt-4 text-center text-xs leading-5 text-muted">
             {checkout.renews
               ? "Pagamento na página segura da AbacatePay. Cancele no seu perfil quando quiser, sem multa."
-              : "Pix ou cartão, sem cobrança automática: perto do vencimento, o Gomo avisa para você renovar."}
+              : "Pagamento por Pix ou cartão na página segura do Mercado Pago. Não há cobrança automática: perto do vencimento, o Gomo avisa para você renovar."}
           </p>
         ) : null}
       </section>
