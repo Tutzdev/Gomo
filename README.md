@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot 4.1">
   <img src="https://img.shields.io/badge/PostgreSQL-60_migrações_Flyway-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL + Flyway">
   <img src="https://img.shields.io/badge/Spring_Security-tokens_opacos-6DB33F?logo=springsecurity&logoColor=white" alt="Spring Security">
-  <img src="https://img.shields.io/badge/testes-2237-success" alt="2.237 testes">
+  <img src="https://img.shields.io/badge/testes-2248-success" alt="2.248 testes">
   <img src="https://img.shields.io/badge/deploy-GitHub_Actions_→_VPS-2088FF?logo=githubactions&logoColor=white" alt="Deploy contínuo">
 </p>
 
@@ -74,7 +74,7 @@ Detalhes em [`docs/generic-catalog.md`](docs/generic-catalog.md) e [`docs/produc
 - **Área administrativa** com monitor de coletas e auditoria.
 - **Freemium** aplicado no backend: plano gratuito com limites (3 mercados mais baratos, 1 lista de até 10 itens, 2 alertas) que respondem `403 PLAN_LIMIT`. O Premium vem só da assinatura paga (ou do papel de administrador): sem teste grátis e sem beta aberto.
 - **Busca aberta:** buscar, comparar e a lista de mercados funcionam sem conta (o visitante vê os 3 mercados mais baratos); listas, alertas e perfil pedem login.
-- **Premium pago** pelo Mercado Pago (Checkout Pro, conta de CPF): 1 mês por R$ 14,90 ou 1 ano por R$ 119,88, por Pix ou cartão, sem renovação automática e sem dados de pagamento no Gomo. O Premium só é liberado depois que o Gomo confere o pagamento na API do Mercado Pago. A assinatura recorrente da AbacatePay continua no código para quando houver CNPJ.
+- **Premium pago** pelo Mercado Pago (conta de CPF): 1 mês por R$ 14,90 ou 1 ano por R$ 119,88, por Pix dentro do próprio Gomo ou por cartão no Checkout Pro, sem renovação automática e sem dados de pagamento no Gomo. O Premium só é liberado depois que o Gomo confere o pagamento na API do Mercado Pago. A assinatura recorrente da AbacatePay continua no código para quando houver CNPJ.
 
 ## Arquitetura
 
@@ -110,7 +110,7 @@ A interface web (`frontend/`, em React) consome só a API `/api/v1` e é publica
 
 ## Qualidade e entrega
 
-- **2.237 testes**: 2.115 no backend (JUnit 5, Spring Boot Test e MockMvc) — parsers dos coletores com fixtures reais de cada site, regras do catálogo genérico, comparação de listas, limites do plano, autenticação e persistência — e 122 no frontend (Vitest) para as contas que envolvem dinheiro, a rota, a fila do modo "No mercado", o celular dos avisos no WhatsApp e os grupos da barra lateral.
+- **2.248 testes**: 2.123 no backend (JUnit 5, Spring Boot Test e MockMvc) — parsers dos coletores com fixtures reais de cada site, regras do catálogo genérico, comparação de listas, limites do plano, autenticação e persistência — e 125 no frontend (Vitest) para as contas que envolvem dinheiro, a rota, a fila do modo "No mercado", o celular dos avisos no WhatsApp e os grupos da barra lateral.
 - **60 migrações Flyway** versionadas, com o Hibernate só validando o schema.
 - **Deploy contínuo:** push na `main` → GitHub Actions (testes com PostgreSQL descartável, testes e build do frontend) → SSH com *forced command* na VPS → `deploy.sh <sha>`, que faz backup do banco antes das migrations. A chave do deploy só aceita esse comando.
 - **Docker Compose** com API, PostgreSQL e Mailpit para rodar o ambiente completo.

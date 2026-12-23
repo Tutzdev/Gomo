@@ -159,7 +159,7 @@ VITE_SITE_URL="https://seudominio.com.br"
 
 ## 6. Pagamento do Premium (Mercado Pago)
 
-Enquanto não há CNPJ, o Premium é pago pelo Mercado Pago numa conta de pessoa física (CPF), com o Checkout Pro: a pessoa paga 1 mês (R$ 14,90) ou 1 ano (R$ 119,88, R$ 9,99 por mês) por Pix ou cartão, na página do Mercado Pago. Não há renovação automática. Cada pagamento aprovado soma o período ao fim do Premium que a conta já tem, e o aviso "Seu Premium vence em X dias" aparece no app nos últimos 5 dias. Boleto fica de fora, porque leva dias para compensar. Só um meio de pagamento pode ficar ligado: a aplicação não sobe com `MERCADOPAGO_ENABLED` e `ABACATEPAY_ENABLED` ao mesmo tempo.
+Enquanto não há CNPJ, o Premium é pago pelo Mercado Pago numa conta de pessoa física (CPF), sem sair do Gomo no Pix: a pessoa escolhe 1 mês (R$ 14,90) ou 1 ano (R$ 119,88, R$ 9,99 por mês) e o QR code aparece no próprio `/assinar`, válido por 1 hora (`POST /v1/payments`). Quem prefere cartão vai para a página do Mercado Pago (Checkout Pro), que não oferece Pix, porque ali aparece o nome da conta e não o do Gomo. Não há renovação automática. Cada pagamento aprovado soma o período ao fim do Premium que a conta já tem, e o aviso "Seu Premium vence em X dias" aparece no app nos últimos 5 dias. Boleto fica de fora, porque leva dias para compensar. Só um meio de pagamento pode ficar ligado: a aplicação não sobe com `MERCADOPAGO_ENABLED` e `ABACATEPAY_ENABLED` ao mesmo tempo.
 
 O aviso do Mercado Pago (webhook) só serve de sinal: o Gomo sempre busca o pagamento em `GET /v1/payments/{id}` com o próprio token e só libera o Premium se ele estiver `approved`, em reais, com o valor de um dos planos, no ambiente certo (`live_mode`) e com o `external_reference` de um checkout aberto pelo Gomo. Por isso não depende da assinatura `x-signature`. Ao voltar da página de pagamento, o site também pede essa confirmação (`POST /api/v1/subscription/mercadopago/confirm`), para o Premium aparecer na hora mesmo se o aviso atrasar. Estorno (`refunded`) ou contestação (`charged_back`) encerra o Premium na hora.
 
@@ -171,6 +171,7 @@ O aviso do Mercado Pago (webhook) só serve de sinal: o Gomo sempre busca o paga
    MERCADOPAGO_ACCESS_TOKEN=...          # Access Token da aplicação
    MERCADOPAGO_SITE_URL=https://SEU_DOMINIO
    MERCADOPAGO_LIVE_MODE=false           # true com as credenciais de produção
+   MERCADOPAGO_RECEIVER_NAME="..."       # nome que o banco mostra a quem paga o Pix, avisado na tela
    ```
 
    Faltando o token ou o site, a aplicação não sobe e o log diz o que falta. Os preços vêm de `MERCADOPAGO_MONTHLY_PRICE` (padrão `14.90`) e `MERCADOPAGO_ANNUAL_PRICE` (padrão `119.88`). Eles precisam ser os mesmos de `frontend/src/lib/brand.ts`.

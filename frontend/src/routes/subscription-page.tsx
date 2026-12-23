@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
 import { useAuth } from "@/features/auth/auth-context";
+import { PixPayment } from "@/features/plan/subscription/pix-payment";
 import { PlanActions } from "@/features/plan/subscription/plan-picker";
 import { PremiumReceipt } from "@/features/plan/subscription/premium-receipt";
 import { priceLabel } from "@/features/plan/subscription/pricing";
@@ -37,6 +38,7 @@ export function SubscriptionPage() {
   const [cycle, setCycle] = useState<BillingCycle>("MONTHLY");
   const action = usePlanAction();
   const checkout = useCheckoutAction(cycle);
+  const payingWithPix = checkout.available && checkout.pix !== null;
   const [searchParams] = useSearchParams();
   const returnedFromPayment = searchParams.get("pagamento") === "concluido";
   const cityId = useDefaultCityId({ signedIn: Boolean(user) });
@@ -72,7 +74,17 @@ export function SubscriptionPage() {
         </section>
 
         <div className="subscription-receipt">
-          <PremiumReceipt cycle={cycle} onCycleChange={setCycle} action={action} checkout={checkout} />
+          {checkout.available && checkout.pix ? (
+            <PixPayment
+              pix={checkout.pix}
+              onPayWithCard={checkout.payWithCard}
+              onBack={checkout.closePix}
+              cardLoading={checkout.cardLoading}
+              error={checkout.error}
+            />
+          ) : (
+            <PremiumReceipt cycle={cycle} onCycleChange={setCycle} action={action} checkout={checkout} />
+          )}
         </div>
 
         <section className="subscription-questions" aria-labelledby="questions-title">
@@ -91,15 +103,17 @@ export function SubscriptionPage() {
         </section>
       </main>
 
-      <div className="subscription-sticky-cta" role="region" aria-label="Assinar o Premium">
-        <div className="min-w-0">
-          <p className="truncate font-bold">Premium {cycle === "ANNUAL" ? "anual" : "mensal"}</p>
-          <p className="truncate text-xs text-muted">{priceLabel(cycle)}</p>
+      {payingWithPix ? null : (
+        <div className="subscription-sticky-cta" role="region" aria-label="Assinar o Premium">
+          <div className="min-w-0">
+            <p className="truncate font-bold">Premium {cycle === "ANNUAL" ? "anual" : "mensal"}</p>
+            <p className="truncate text-xs text-muted">{priceLabel(cycle)}</p>
+          </div>
+          <div className="shrink-0">
+            <PlanActions action={action} checkout={checkout} cycle={cycle} compact />
+          </div>
         </div>
-        <div className="shrink-0">
-          <PlanActions action={action} checkout={checkout} cycle={cycle} compact />
-        </div>
-      </div>
+      )}
     </div>
   );
 }

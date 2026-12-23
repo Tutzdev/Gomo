@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/auth-context";
 import { subscriptionApi } from "@/services/gomo-api";
-import type { BillingCycle } from "@/types/api";
+import type { BillingCycle, PixPayment } from "@/types/api";
 
 export type CheckoutAction =
   | { available: false }
@@ -10,7 +10,11 @@ export type CheckoutAction =
       renews: boolean;
       renewing: boolean;
       start: () => void;
+      pix: PixPayment | null;
+      payWithCard: () => void;
+      closePix: () => void;
       loading: boolean;
+      cardLoading: boolean;
       error: string | null;
     };
 
@@ -26,9 +30,13 @@ export function useCheckoutAction(billingCycle: BillingCycle): CheckoutAction {
     onSuccess: ({ checkoutUrl }) => window.location.assign(checkoutUrl),
   });
 
+  const pix = useMutation({ mutationFn: () => subscriptionApi.openPix(billingCycle) });
+
   const renews = Boolean(status.data?.checkoutRenews);
   const paying = user?.premiumSource === "SUBSCRIPTION";
   const blocked = user?.premiumSource === "ADMIN" || (paying && (renews || Boolean(status.data?.renews)));
+
+  const cardLoading = checkout.isPending || checkout.isSuccess;
 
   if (!user || blocked || !status.data?.checkoutAvailable) return { available: false };
 
@@ -36,8 +44,12 @@ export function useCheckoutAction(billingCycle: BillingCycle): CheckoutAction {
     available: true,
     renews,
     renewing: paying,
-    start: () => checkout.mutate(),
-    loading: checkout.isPending || checkout.isSuccess,
-    error: checkout.error?.message ?? null,
+    start: () => (renews ? checkout.mutate() : pix.mutate()),
+    pix: pix.data ?? null,
+    payWithCard: () => checkout.mutate(),
+    closePix: pix.reset,
+    loading: pix.isPending || (renews && cardLoading),
+    cardLoading,
+    error: (checkout.error ?? pix.error)?.message ?? null,
   };
 }

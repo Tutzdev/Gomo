@@ -59,13 +59,7 @@ public class PaidSubscriptionService {
 
     public CheckoutResponse startCheckout(UUID userId, BillingCycle cycle) {
         PaymentGateway gateway = requireGateway();
-
-        User user = users.findById(userId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
-
-        if (!user.isEmailVerified()) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "Confirme seu e-mail antes de assinar.");
-        }
+        requirePayer(userId);
 
         if (gateway.renews() && activeSubscriptionId(userId).isPresent()) {
             throw new ApiException(HttpStatus.CONFLICT, "Sua conta já tem uma assinatura ativa.");
@@ -73,14 +67,29 @@ public class PaidSubscriptionService {
 
         PaymentGateway.Checkout checkout = gateway.openSubscriptionCheckout(cycle);
 
+        registerCheckout(checkout.id(), userId, cycle);
+
+        return new CheckoutResponse(checkout.url());
+    }
+
+    public User requirePayer(UUID userId) {
+        User user = users.findById(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
+
+        if (!user.isEmailVerified()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Confirme seu e-mail antes de assinar.");
+        }
+
+        return user;
+    }
+
+    public void registerCheckout(String checkoutId, UUID userId, BillingCycle cycle) {
         jdbc.update(
             "INSERT INTO billing_checkouts (id, user_id, billing_cycle, created_at) VALUES (?, ?, ?, ?)",
-            checkout.id(),
+            checkoutId,
             userId,
             cycle.name(),
             Timestamp.from(clock.instant()));
-
-        return new CheckoutResponse(checkout.url());
     }
 
     public void cancel(UUID userId) {

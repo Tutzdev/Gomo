@@ -6,8 +6,12 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,16 +39,20 @@ public class MercadoPagoGateway implements PaymentGateway {
 
     private static final Logger log = LoggerFactory.getLogger(MercadoPagoGateway.class);
     private static final Pattern PAYMENT_ID = Pattern.compile("\\d{1,30}");
+    private static final Duration PIX_LIFETIME = Duration.ofHours(1);
+    private static final DateTimeFormatter EXPIRATION = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSxxx");
     private static final String UNAVAILABLE = "O pagamento online está indisponível agora. Tente de novo em instantes.";
 
     private final MercadoPagoProperties properties;
     private final ObjectMapper json;
+    private final Clock clock;
     private final HttpClient client;
 
-    public MercadoPagoGateway(MercadoPagoProperties properties, ObjectMapper json) {
+    public MercadoPagoGateway(MercadoPagoProperties properties, ObjectMapper json, Clock clock) {
         properties.validate();
         this.properties = properties;
         this.json = json;
+        this.clock = clock;
         this.client = HttpClient.newBuilder().connectTimeout(properties.getConnectTimeout()).build();
     }
 
@@ -65,7 +73,6 @@ public class MercadoPagoGateway implements PaymentGateway {
         String reference = UUID.randomUUID().toString();
         URI plans = site("/assinar").build().toUri();
         URI paid = site("/assinar").queryParam("pagamento", "concluido").build().toUri();
-        URI webhook = site(WEBHOOK_PATH).queryParam("source_news", "webhooks").build().toUri();
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("items", List.of(item(cycle)));
@@ -75,10 +82,10 @@ public class MercadoPagoGateway implements PaymentGateway {
             "pending", paid.toString(),
             "failure", plans.toString()));
         body.put("auto_return", "approved");
-        body.put("notification_url", webhook.toString());
+        body.put("notification_url", webhookUrl());
         body.put("statement_descriptor", "GOMO");
         body.put("payment_methods", Map.of(
-            "excluded_payment_types", List.of(Map.of("id", "ticket")),
+            "excluded_payment_types", List.of(Map.of("id", "ticket"), Map.of("id", "bank_transfer")),
             "installments", 1));
 
         JsonNode preference = send(post("/checkout/preferences", body, reference), "/checkout/preferences");
@@ -97,6 +104,31 @@ public class MercadoPagoGateway implements PaymentGateway {
         throw new ApiException(HttpStatus.CONFLICT, "O pagamento do Premium não renova sozinho; não há o que cancelar.");
     }
 
+    MercadoPagoPayment openPix(BillingCycle cycle, String payerEmail) {
+        requireAvailable();
+
+        String reference = UUID.randomUUID().toString();
+        OffsetDateTime expiresAt = clock.instant().plus(PIX_LIFETIME).atOffset(ZoneOffset.UTC);
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("transaction_amount", properties.price(cycle));
+        body.put("description", title(cycle));
+        body.put("payment_method_id", "pix");
+        body.put("external_reference", reference);
+        body.put("notification_url", webhookUrl());
+        body.put("date_of_expiration", EXPIRATION.format(expiresAt));
+        body.put("payer", Map.of("email", payerEmail));
+
+        MercadoPagoPayment payment = read(send(post("/v1/payments", body, reference), "/v1/payments"));
+
+        if (payment.pix() == null) {
+            log.error("Mercado Pago devolveu um Pix sem QR code");
+            throw new ApiException(HttpStatus.BAD_GATEWAY, UNAVAILABLE);
+        }
+
+        return payment;
+    }
+
     MercadoPagoPayment payment(String paymentId) {
         requireAvailable();
 
@@ -105,8 +137,11 @@ public class MercadoPagoGateway implements PaymentGateway {
         }
 
         String path = "/v1/payments/" + paymentId;
-        JsonNode payment = send(get(path), "/v1/payments");
 
+        return read(send(get(path), "/v1/payments"));
+    }
+
+    private static MercadoPagoPayment read(JsonNode payment) {
         return new MercadoPagoPayment(
             payment.path("id").asString(""),
             payment.path("status").asString(""),
@@ -114,7 +149,21 @@ public class MercadoPagoGateway implements PaymentGateway {
             instant(text(payment, "date_approved")),
             amount(payment.path("transaction_amount")),
             payment.path("currency_id").asString(""),
-            payment.path("live_mode").asBoolean(false));
+            payment.path("live_mode").asBoolean(false),
+            pixCode(payment));
+    }
+
+    private static MercadoPagoPayment.PixCode pixCode(JsonNode payment) {
+        JsonNode transaction = payment.path("point_of_interaction").path("transaction_data");
+        String copyPaste = text(transaction, "qr_code");
+        String imageBase64 = text(transaction, "qr_code_base64");
+
+        if (copyPaste == null || imageBase64 == null) {return null;}
+
+        return new MercadoPagoPayment.PixCode(
+            copyPaste,
+            imageBase64,
+            instant(text(payment, "date_of_expiration")));
     }
 
     private Map<String, Object> item(BillingCycle cycle) {
@@ -122,13 +171,21 @@ public class MercadoPagoGateway implements PaymentGateway {
 
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("id", annual ? "gomo-premium-anual" : "gomo-premium-mensal");
-        item.put("title", annual ? "Gomo Premium por 1 ano" : "Gomo Premium por 1 mês");
+        item.put("title", title(cycle));
         item.put("description", "Acesso ao Gomo Premium, sem renovação automática");
         item.put("quantity", 1);
         item.put("currency_id", "BRL");
         item.put("unit_price", properties.price(cycle));
 
         return item;
+    }
+
+    private static String title(BillingCycle cycle) {
+        return cycle == BillingCycle.ANNUAL ? "Gomo Premium por 1 ano" : "Gomo Premium por 1 mês";
+    }
+
+    private String webhookUrl() {
+        return site(WEBHOOK_PATH).queryParam("source_news", "webhooks").build().toUriString();
     }
 
     private String checkoutUrl(JsonNode preference) {

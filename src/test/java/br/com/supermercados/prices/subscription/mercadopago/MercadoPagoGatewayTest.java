@@ -8,7 +8,9 @@ import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,6 +27,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 class MercadoPagoGatewayTest {
+
+    private static final Instant NOW = Instant.parse("2026-12-22T12:00:00Z");
 
     private final JsonMapper json = JsonMapper.builder().build();
     private final List<Recorded> requests = new ArrayList<>();
@@ -60,7 +64,7 @@ class MercadoPagoGatewayTest {
     }
 
     @Test
-    void opensACheckoutForTheAnnualPlanWithPixOrCardAndNoRenewal() {
+    void opensACardCheckoutForTheAnnualPlanWithoutPixOrBoleto() {
         respond(201, """
                 {"id":"123-abc","init_point":"https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=123-abc",
                  "sandbox_init_point":"https://sandbox.mercadopago.com.br/checkout/v1/redirect?pref_id=123-abc"}
@@ -91,6 +95,46 @@ class MercadoPagoGatewayTest {
                 .isEqualTo("https://gomo.example/api/v1/billing/mercadopago/webhook?source_news=webhooks");
         assertThat(request.body().path("payment_methods").path("excluded_payment_types").get(0).path("id")
                 .asString()).isEqualTo("ticket");
+        assertThat(request.body().path("payment_methods").path("excluded_payment_types").get(1).path("id")
+                .asString()).isEqualTo("bank_transfer");
+    }
+
+    @Test
+    void createsAPixWithItsCodeForThePlan() {
+        respond(201, """
+                {"id":987,"status":"pending","external_reference":"ref-1","transaction_amount":119.88,
+                 "currency_id":"BRL","live_mode":true,"date_of_expiration":"2026-12-22T09:00:00.000-04:00",
+                 "point_of_interaction":{"transaction_data":{"qr_code":"000201pix","qr_code_base64":"iVBOR"}}}
+                """);
+
+        MercadoPagoPayment payment = gateway(true).openPix(BillingCycle.ANNUAL, "ana@example.com");
+
+        Recorded request = requests.getFirst();
+
+        assertThat(request.method()).isEqualTo("POST");
+        assertThat(request.path()).isEqualTo("/v1/payments");
+        assertThat(request.idempotencyKey()).isEqualTo(request.body().path("external_reference").asString());
+        assertThat(request.body().path("payment_method_id").asString()).isEqualTo("pix");
+        assertThat(request.body().path("transaction_amount").decimalValue()).isEqualByComparingTo("119.88");
+        assertThat(request.body().path("description").asString()).isEqualTo("Gomo Premium por 1 ano");
+        assertThat(request.body().path("payer").path("email").asString()).isEqualTo("ana@example.com");
+        assertThat(request.body().path("date_of_expiration").asString()).isEqualTo("2026-12-22T13:00:00.000+00:00");
+        assertThat(request.body().path("notification_url").asString())
+                .isEqualTo("https://gomo.example/api/v1/billing/mercadopago/webhook?source_news=webhooks");
+        assertThat(payment.waiting()).isTrue();
+        assertThat(payment.pix()).isEqualTo(new MercadoPagoPayment.PixCode(
+            "000201pix",
+            "iVBOR",
+            Instant.parse("2026-12-22T13:00:00Z")));
+    }
+
+    @Test
+    void aPixWithoutACodeIsAnOutage() {
+        respond(201, "{\"id\":987,\"status\":\"pending\"}");
+
+        assertThatThrownBy(() -> gateway(true).openPix(BillingCycle.MONTHLY, "ana@example.com"))
+                .isInstanceOfSatisfying(ApiException.class, exception ->
+                        assertThat(exception.getStatus()).isEqualTo(HttpStatus.BAD_GATEWAY));
     }
 
     @Test
@@ -173,7 +217,7 @@ class MercadoPagoGatewayTest {
         MercadoPagoProperties properties = properties(true);
         properties.setAccessToken("");
 
-        assertThatThrownBy(() -> new MercadoPagoGateway(properties, json))
+        assertThatThrownBy(() -> new MercadoPagoGateway(properties, json, Clock.systemUTC()))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("MERCADOPAGO_ACCESS_TOKEN");
     }
@@ -189,7 +233,7 @@ class MercadoPagoGatewayTest {
     }
 
     private MercadoPagoGateway gateway(boolean liveMode) {
-        return new MercadoPagoGateway(properties(liveMode), json);
+        return new MercadoPagoGateway(properties(liveMode), json, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     private MercadoPagoProperties properties(boolean liveMode) {

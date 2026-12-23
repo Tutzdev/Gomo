@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import br.com.supermercados.prices.common.ApiException;
+import br.com.supermercados.prices.subscription.BillingCycle;
 import br.com.supermercados.prices.subscription.PaidSubscriptionService;
 import br.com.supermercados.prices.subscription.PaymentEvent;
 
@@ -35,7 +36,27 @@ public class MercadoPagoPayments {
         event(gateway.payment(paymentId)).ifPresent(subscriptions::apply);
     }
 
-    public void confirm(UUID userId, String paymentId) {
+    public PixPaymentResponse openPix(UUID userId, BillingCycle cycle) {
+        String payerEmail = subscriptions.requirePayer(userId).getEmail();
+        MercadoPagoPayment payment = gateway.openPix(cycle, payerEmail);
+
+        subscriptions.registerCheckout(payment.externalReference(), userId, cycle);
+
+        return new PixPaymentResponse(
+            payment.id(),
+            cycle,
+            payment.amount(),
+            payment.pix().copyPaste(),
+            payment.pix().imageBase64(),
+            payment.pix().expiresAt(),
+            properties.getReceiverName());
+    }
+
+    public PixStatusResponse confirmPix(UUID userId, String paymentId) {
+        return PixStatusResponse.from(confirm(userId, paymentId));
+    }
+
+    MercadoPagoPayment confirm(UUID userId, String paymentId) {
         MercadoPagoPayment payment = gateway.payment(paymentId);
         String checkoutId = payment.externalReference();
 
@@ -44,6 +65,8 @@ public class MercadoPagoPayments {
         }
 
         event(payment).ifPresent(subscriptions::apply);
+
+        return payment;
     }
 
     private Optional<PaymentEvent> event(MercadoPagoPayment payment) {

@@ -3,6 +3,7 @@ package br.com.supermercados.prices.subscription.mercadopago;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.com.supermercados.prices.auth.AuthenticatedUser;
 import br.com.supermercados.prices.common.ApiException;
+import br.com.supermercados.prices.subscription.StartCheckoutRequest;
 import br.com.supermercados.prices.subscription.SubscriptionService;
 import br.com.supermercados.prices.subscription.SubscriptionStatusResponse;
 import jakarta.validation.Valid;
@@ -65,6 +67,22 @@ public class MercadoPagoController {
         }
 
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/api/v1/subscription/mercadopago/pix")
+    public PixPaymentResponse openPix(
+        @AuthenticationPrincipal AuthenticatedUser user,
+        @Valid @RequestBody StartCheckoutRequest request) {
+
+        return payments.openPix(user.id(), request.billingCycle());
+    }
+
+    @PostMapping("/api/v1/subscription/mercadopago/pix/{paymentId}/confirm")
+    public PixStatusResponse confirmPix(
+        @AuthenticationPrincipal AuthenticatedUser user,
+        @PathVariable String paymentId) {
+
+        return payments.confirmPix(user.id(), paymentId);
     }
 
     @PostMapping("/api/v1/subscription/mercadopago/confirm")

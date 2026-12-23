@@ -20,6 +20,7 @@ public class MercadoPagoProperties {
     private boolean liveMode = true;
     private BigDecimal monthlyPrice = new BigDecimal("14.90");
     private BigDecimal annualPrice = new BigDecimal("119.88");
+    private String receiverName = "";
     private Duration connectTimeout = Duration.ofSeconds(10);
     private Duration requestTimeout = Duration.ofSeconds(20);
 
@@ -111,6 +112,14 @@ public class MercadoPagoProperties {
 
     public void setAnnualPrice(BigDecimal annualPrice) {
         this.annualPrice = annualPrice;
+    }
+
+    public String getReceiverName() {
+        return receiverName;
+    }
+
+    public void setReceiverName(String receiverName) {
+        this.receiverName = receiverName == null ? "" : receiverName.strip();
     }
 
     public Duration getConnectTimeout() {
