@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citiesWithPrices, cityDealsPath, cityFromSlug, pricedStoreNames } from "@/lib/city-deals";
+import { citiesWithPrices, cityDealsPath, cityFromSlug, pricedStoreNames, pricedStores } from "@/lib/city-deals";
 import type { City, Store } from "@/types/api";
 
 const PIRAI: City = { id: "c1", stateId: "rj", name: "Barra do Piraí" };
@@ -28,6 +28,10 @@ describe("mercados com preço atual", () => {
     store("c1", "Mercado Parado", "OUTDATED"),
     store("c2", "Mercado Parado", "OUTDATED"),
   ];
+
+  it("deixa de fora a loja sem preço atual, que some também do carrossel da página inicial", () => {
+    expect(pricedStores(stores).map((item) => item.name)).toEqual(["Mercado Atual"]);
+  });
 
   it("só lista as cidades e os mercados que têm preço de hoje", () => {
     expect(citiesWithPrices([PIRAI, VALENCA], stores)).toEqual([PIRAI]);

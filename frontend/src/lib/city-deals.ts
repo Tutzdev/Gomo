@@ -21,6 +21,6 @@ export function pricedStoreNames(stores: Store[], cityId: string) {
     .map((store) => store.name);
 }
 
-function pricedStores(stores: Store[]) {
+export function pricedStores(stores: Store[]) {
   return stores.filter((store) => store.priceStatus === "CURRENT");
 }

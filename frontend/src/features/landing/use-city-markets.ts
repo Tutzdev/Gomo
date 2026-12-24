@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { pricedStores } from "@/lib/city-deals";
 import { useAllStores, useChains, useCities } from "@/lib/reference-data";
 
 export type CityMarkets = {
@@ -16,7 +17,7 @@ export function useCityMarkets(): CityMarkets[] {
   return useMemo(() => {
     const chainNames = new Map((chains.data?.content ?? []).map((chain) => [chain.id, chain.name]));
     const result = new Map<string, CityMarkets>();
-    for (const store of stores.data?.content ?? []) {
+    for (const store of pricedStores(stores.data?.content ?? [])) {
       const chainName = chainNames.get(store.supermarketChainId);
       const cityName = cities.data?.content.find((item) => item.id === store.cityId)?.name;
       if (!store.active || !chainName || !cityName) continue;
