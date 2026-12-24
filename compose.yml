@@ -35,7 +35,7 @@ services:
       PREZUNIC_ENABLED: "${PREZUNIC_ENABLED:-true}"
       PRINCESA_ENABLED: "${PRINCESA_ENABLED:-true}"
       ATACADAO_BENFICA_ENABLED: "${ATACADAO_BENFICA_ENABLED:-true}"
-      SAMS_CLUB_ENABLED: "${SAMS_CLUB_ENABLED:-false}"
+      SAMS_CLUB_ENABLED: "${SAMS_CLUB_ENABLED:-true}"
       ROYAL_COLLECTION_ENABLED: "${ROYAL_COLLECTION_ENABLED:-true}"
       ROYAL_BASE_URL: "${ROYAL_BASE_URL:-https://www.royalsupermercados.com.br}"
       ROYAL_API_URL: "${ROYAL_API_URL:-https://services.vipcommerce.com.br}"

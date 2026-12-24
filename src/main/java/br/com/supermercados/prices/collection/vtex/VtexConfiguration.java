@@ -85,7 +85,7 @@ public class VtexConfiguration {
     }
 
     @Bean
-    @ConditionalOnProperty(name = "app.collection.sams-club.enabled", havingValue = "true")
+    @ConditionalOnProperty(name = "app.collection.sams-club.enabled", havingValue = "true", matchIfMissing = true)
     SupermarketCollector samsClubRioDeJaneiro(ObjectMapper mapper, Clock clock) {
         return new VtexCollector(SAMS_CLUB, mapper, clock, DELAY);
     }
