@@ -4,6 +4,7 @@ import { DealsBoard } from "@/features/deals/deals-board";
 import { CityLinks, PublicDealsFrame, PublicDealsLayout } from "@/features/deals/public-deals";
 import { BRAND } from "@/lib/brand";
 import { cityDealsPath, cityFromSlug, pricedStoreNames } from "@/lib/city-deals";
+import { inCityPhrase } from "@/lib/city-phrase";
 import { usePageMeta } from "@/lib/page-meta";
 import { useAllStores, useCities } from "@/lib/reference-data";
 import type { City } from "@/types/api";
@@ -35,7 +36,7 @@ export function CityDealsPage() {
 
 function CityDeals({ city }: { city: City }) {
   const stores = useAllStores();
-  const inCity = ` em ${city.name}`;
+  const inCity = inCityPhrase(city.name);
 
   usePageMeta({
     title: `Ofertas de supermercado${inCity} hoje | ${BRAND.name}`,

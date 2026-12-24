@@ -12,6 +12,7 @@ import { useProductImage } from "@/features/catalog/product-image-url";
 import { LandingFooter } from "@/features/landing/landing-footer";
 import { ApiError } from "@/lib/api";
 import { BRAND, formatCurrency, formatDate } from "@/lib/brand";
+import { inCityPhrase } from "@/lib/city-phrase";
 import { cn } from "@/lib/cn";
 import { absoluteUrl, usePageMeta } from "@/lib/page-meta";
 import { productIdFromSlug, productPagePath } from "@/lib/product-page-path";
@@ -79,7 +80,7 @@ export function ProductPricePage() {
 function ProductPrices({ detail, cityName }: { detail: CatalogItemDetail; cityName: string | null }) {
   const { item, offers, access } = detail;
   const { user } = useAuth();
-  const inCity = cityName ? ` em ${cityName}` : "";
+  const inCity = inCityPhrase(cityName);
   const pricedStores = offers.length + access.lockedStores;
   const cheapest = offers[0]?.price.unitPrice ?? null;
   const details = [item.brand, item.sizeLabel, item.category].filter(Boolean).join(" · ");
@@ -248,7 +249,7 @@ function ProductPhoto({ imageUrl }: { imageUrl: string | null }) {
 }
 
 function productMeta({ item, offers, access }: CatalogItemDetail, cityName: string | null, canonicalPath: string) {
-  const inCity = cityName ? ` em ${cityName}` : "";
+  const inCity = inCityPhrase(cityName);
   const pricedStores = offers.length + access.lockedStores;
   const description =
     item.lowestPrice !== null

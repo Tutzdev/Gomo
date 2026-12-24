@@ -18,12 +18,16 @@ record PublicReferences(
         UUID defaultCityId,
         String defaultCityName) {
 
+    private static final Set<String> CITIES_WITH_ARTICLE = Set.of("Rio de Janeiro");
+
     boolean hasDefaultCity() {
         return defaultCityId != null;
     }
 
     String inCity() {
-        return defaultCityName == null ? "" : " em " + defaultCityName;
+        if (defaultCityName == null) {return "";}
+
+        return (CITIES_WITH_ARTICLE.contains(defaultCityName) ? " no " : " em ") + defaultCityName;
     }
 
     PublicReferences in(CityResponse city) {

@@ -43,6 +43,21 @@ class PublicReferenceServiceTest {
         assertThat(PublicReferenceService.busiestCityId(List.of())).isNull();
     }
 
+    @Test
+    void usesTheArticleOnlyInTheCityThatNeedsIt() {
+        assertThat(references("Rio de Janeiro").inCity()).isEqualTo(" no Rio de Janeiro");
+        assertThat(references("Volta Redonda").inCity()).isEqualTo(" em Volta Redonda");
+        assertThat(references(null).inCity()).isEmpty();
+    }
+
+    private static PublicReferences references(String cityName) {
+        return new PublicReferences(
+            null,
+            null,
+            VOLTA_REDONDA,
+            cityName);
+    }
+
     private static StoreResponse store(UUID cityId, StorePriceStatus status) {
         return new StoreResponse(
             UUID.randomUUID(),

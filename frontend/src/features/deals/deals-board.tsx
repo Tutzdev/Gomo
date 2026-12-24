@@ -16,6 +16,7 @@ import { useUpsell } from "@/features/plan/upsell-context";
 import { usePlan } from "@/features/plan/use-plan";
 import { formatCurrency, formatUpdatedAt } from "@/lib/brand";
 import { cityDealsPath } from "@/lib/city-deals";
+import { inCityPhrase } from "@/lib/city-phrase";
 import { productPagePath } from "@/lib/product-page-path";
 import { siteUrl } from "@/lib/site-url";
 import { dealsQueryKey } from "@/lib/public-query-keys";
@@ -52,7 +53,7 @@ export function DealsBoard({ cityId, cityName, inApp }: { cityId: string; cityNa
     staleTime: 5 * 60 * 1000,
     placeholderData: (previous) => previous,
   });
-  const inCity = cityName ? ` em ${cityName}` : "";
+  const inCity = inCityPhrase(cityName);
   const filtered = Boolean(search || storeId || category || onlyMyLists || prices.filled);
   const data = deals.data;
   const dealsInCity = data?.stores.reduce((sum, store) => sum + store.deals, 0) ?? 0;

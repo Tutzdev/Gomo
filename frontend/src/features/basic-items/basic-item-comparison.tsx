@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { AddToList } from "@/features/catalog/add-to-list";
 import { LockedStores } from "@/features/plan/plan-locks";
 import { formatCurrency } from "@/lib/brand";
+import { ofCityPhrase } from "@/lib/city-phrase";
 import { measureName } from "@/features/catalog/unit-price";
 import { cn } from "@/lib/cn";
 import { basicItemApi } from "@/services/gomo-api";
@@ -61,7 +62,7 @@ function ComparisonResult({ comparison, cityName }: { comparison: Comparison; ci
           </h1>
           <p className="mt-1 text-sm text-muted">
             {pricedStores
-              ? `Preço atual em ${pricedStores} de ${pricedStores + missingStores.length} mercados${cityName ? ` de ${cityName}` : ""}.`
+              ? `Preço atual em ${pricedStores} de ${pricedStores + missingStores.length} mercados${ofCityPhrase(cityName)}.`
               : "Nenhum mercado com preço atual agora."}{" "}
             Em cada mercado mostramos a marca mais barata no preço por {measureName(item.measure)}, em embalagem perto de {item.typicalPackage}.
           </p>

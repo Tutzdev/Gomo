@@ -1,5 +1,7 @@
+import { ofCityPhrase } from "@/lib/city-phrase";
+
 export function pricedStoresLabel(count: number, cityName?: string | null) {
-  const where = cityName ? ` de ${cityName}` : "";
+  const where = ofCityPhrase(cityName);
 
   if (count > 1) {
     return `Preço em ${count} mercados${where}`;
