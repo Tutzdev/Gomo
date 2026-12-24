@@ -30,6 +30,9 @@ class DeliveryOnCollectorTest {
         assertThat(collector(DeliveryOnConfiguration.VITORIA).metadata().cityId())
                 .isEqualTo(ServedCity.BARRA_DO_PIRAI.id());
 
+        assertThat(collector(DeliveryOnConfiguration.BEIRA_RIO).metadata().cityId())
+                .isEqualTo(ServedCity.BARRA_DO_PIRAI.id());
+
         assertThat(collector(DeliveryOnConfiguration.MERCADINHO).metadata().cityId())
                 .isEqualTo(ServedCity.VALENCA.id());
 
@@ -96,6 +99,21 @@ class DeliveryOnCollectorTest {
         assertThat(ham.availability()).isEqualTo(StockAvailability.UNKNOWN);
         assertThat(ham.sourceReference()).isEqualTo("deliveryon:vitoria:product:embutido-pernil-perdigao-kg");
         assertThat(ham.originUrl()).isEqualTo("https://web.deliveryon.com.br/cardapio/vitoria");
+    }
+
+    @Test
+    void readsTheButcherCutsAsThePriceOfOneKilogram() {
+        CollectedCatalog catalog = read(DeliveryOnConfiguration.BEIRA_RIO, "beirario");
+
+        assertThat(catalog.store().address())
+                .isEqualTo("Avenida Ramiro Jaime da Fonseca, 32 - Centro - Barra do Piraí/RJ");
+
+        assertThat(catalog.warnings()).isEmpty();
+        assertThat(product(catalog, "ALCATRA COM MAMINHA (preço de 1 kg)").regularPrice()).isEqualByComparingTo("65.90");
+        assertThat(product(catalog, "PÉ FRESCO CHISPE (preço de 1 kg)").regularPrice()).isEqualByComparingTo("9.99");
+        assertThat(product(catalog, "PRESUNTO SEARA (preço de 1 kg)").regularPrice()).isEqualByComparingTo("31.90");
+        assertThat(product(catalog, "CARVAO - 5KG").regularPrice()).isEqualByComparingTo("31.90");
+        assertThat(product(catalog, "SAL GROSSO - 1KG").regularPrice()).isEqualByComparingTo("3.49");
     }
 
     @Test

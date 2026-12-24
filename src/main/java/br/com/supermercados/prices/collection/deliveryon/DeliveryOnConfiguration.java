@@ -42,6 +42,15 @@ public class DeliveryOnConfiguration {
         "Rua do Barroso, 150 - Barroso",
         ServedCity.VALENCA);
 
+    static final DeliveryOnStoreDefinition BEIRA_RIO = new DeliveryOnStoreDefinition(
+        "acougue_beira_rio_barra_do_pirai",
+        "Açougue Beira Rio",
+        "Açougue Beira Rio Centro",
+        "beirario",
+        "Avenida Ramiro Jaime da Fonseca, 32 - Centro, Barra do Piraí",
+        "Avenida Ramiro Jaime da Fonseca, 32 - Centro",
+        ServedCity.BARRA_DO_PIRAI);
+
     @Bean
     SupermarketCollector padariaVitoriaBarraDoPirai(ObjectMapper mapper, Clock clock) {
         return new DeliveryOnCollector(VITORIA, mapper, clock, Duration.ofSeconds(1));
@@ -55,5 +64,10 @@ public class DeliveryOnConfiguration {
     @Bean
     SupermarketCollector hortifrutiJulinhoValenca(ObjectMapper mapper, Clock clock) {
         return new DeliveryOnCollector(JULINHO, mapper, clock, Duration.ofSeconds(1));
+    }
+
+    @Bean
+    SupermarketCollector acougueBeiraRioBarraDoPirai(ObjectMapper mapper, Clock clock) {
+        return new DeliveryOnCollector(BEIRA_RIO, mapper, clock, Duration.ofSeconds(1));
     }
 }
