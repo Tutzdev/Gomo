@@ -14,6 +14,7 @@ record DeliveryOnStoreDefinition(
         String slug,
         String publishedAddress,
         String address,
+        DeliveryOnFilter filter,
         ServedCity city) {
 
     private static final URI PLATFORM = URI.create("https://web.deliveryon.com.br/cardapio/");

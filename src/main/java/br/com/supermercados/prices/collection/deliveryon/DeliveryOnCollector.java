@@ -51,6 +51,8 @@ final class DeliveryOnCollector implements SupermarketCollector {
         List<String> warnings = new ArrayList<>();
 
         for (Category category : page.categories()) {
+            if (store.filter().excludedCategories().contains(category.name())) {continue;}
+
             for (Listing listing : category.listings()) {
                 try {
                     CollectedProduct product = parser.parse(category.name(), listing);

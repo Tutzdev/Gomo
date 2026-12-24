@@ -36,6 +36,9 @@ class DeliveryOnCollectorTest {
         assertThat(collector(DeliveryOnConfiguration.MERCADINHO).metadata().cityId())
                 .isEqualTo(ServedCity.VALENCA.id());
 
+        assertThat(collector(DeliveryOnConfiguration.JOIA_DO_NILO).metadata().cityId())
+                .isEqualTo(ServedCity.VALENCA.id());
+
         assertThat(collector(DeliveryOnConfiguration.JULINHO).metadata().storeSourceReference())
                 .isEqualTo("deliveryon:mercearialevemais");
 
@@ -114,6 +117,42 @@ class DeliveryOnCollectorTest {
         assertThat(product(catalog, "PRESUNTO SEARA (preço de 1 kg)").regularPrice()).isEqualByComparingTo("31.90");
         assertThat(product(catalog, "CARVAO - 5KG").regularPrice()).isEqualByComparingTo("31.90");
         assertThat(product(catalog, "SAL GROSSO - 1KG").regularPrice()).isEqualByComparingTo("3.49");
+    }
+
+    @Test
+    void keepsOnlyThePackagedGoodsAndPlainBreadOfTheBakery() {
+        CollectedCatalog catalog = read(DeliveryOnConfiguration.JOIA_DO_NILO, "joia-do-nilo");
+
+        assertThat(catalog.store().address()).isEqualTo("Rua Comendador Araújo Leite, 127 - Centro - Valença/RJ");
+        assertThat(catalog.foundCount()).isEqualTo(75);
+        assertThat(catalog.products()).hasSize(47);
+        assertThat(product(catalog, "ARROZ PAGLIARIN 1KG TIPO 1").regularPrice()).isEqualByComparingTo("6.90");
+        assertThat(product(catalog, "PAO FRANCÊS EMB. C/ 5 UN").regularPrice()).isEqualByComparingTo("5.00");
+        assertThat(product(catalog, "OVOS CAIPIRA 12 UNIDADES").regularPrice()).isEqualByComparingTo("16.90");
+
+        assertThat(catalog.products())
+                .extracting(CollectedProduct::category)
+                .doesNotContain("LANCHES MATINAIS", "CONFEITARIA");
+
+        assertThat(catalog.warnings()).contains(
+            "Produto MINI FOLHADO PRESUNTO E QUEIJO EMB. C/ 3 UNIDADES: Item de preparo da loja fora da comparação",
+            "Produto PÃO DE GOIABADA UNIDADE: Item de preparo da loja fora da comparação",
+            "Produto PIZZA DE PORTUGUESA: Item de preparo da loja fora da comparação",
+            "Produto SANDUICHE NATURAL DE FRANGO UN: Item de preparo da loja fora da comparação",
+            "Produto MONSTER ENERGY ULTRA: Item sem medida nem quantidade",
+            "Produto FILTRO DE PAPEL TRES CORAÇÕES 103: Item sem medida nem quantidade");
+    }
+
+    @Test
+    void neverTurnsAnApproximateWeightFromTheDescriptionIntoThePackageSize() {
+        CollectedCatalog catalog = read(DeliveryOnConfiguration.JOIA_DO_NILO, "joia-do-nilo");
+
+        assertThat(catalog.warnings()).contains(
+            "Produto QUEIJO MINAS FRESCAL DA ROÇA UNIDADE: Peso aproximado não confirma a base do preço",
+            "Produto QUEIJO 4 QUEIJOS REINO CANASTRA: Peso aproximado não confirma a base do preço",
+            "Produto BISCOITO DE POLVILHO UNIDADE: Peso aproximado não confirma a base do preço");
+
+        assertThat(product(catalog, "PAO DE FORMA TRADICIONAL UNIDADE").regularPrice()).isEqualByComparingTo("8.00");
     }
 
     @Test
