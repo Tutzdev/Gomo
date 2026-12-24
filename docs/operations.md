@@ -215,6 +215,10 @@ Como o acesso funciona: cada pagamento confirmado (`subscription.completed` ou `
 
 O site guarda a sessão no cookie `__Host-gomo_session` (HttpOnly, Secure, SameSite=Lax). Em produção não há nada para configurar: o cookie exige HTTPS, e o Nginx do item 1 já repassa `X-Forwarded-Proto` e `X-Forwarded-Host`, que a API usa para conferir o `Origin` dos pedidos que mudam dados. Sem esses cabeçalhos, todo POST do site é recusado com 403 "Pedido de outra origem recusado.". Só o ambiente local em http usa `AUTH_COOKIE_SECURE=false`, que o perfil `development` já liga.
 
+A sessão vale 60 dias sem uso (`AUTH_TOKEN_TTL`, padrão `P60D`). Quem abre o Gomo renova o prazo inteiro, no máximo uma vez por dia, em `GET /api/v1/auth/session`; a renovação também conta como último acesso na limpeza de contas não confirmadas, que continua apagando depois de 30 dias sem acesso. As sessões ficam em `auth_tokens`, então deploy e reinício não deslogam ninguém. Trocar ou redefinir a senha e "sair de todos os aparelhos" encerram as sessões na hora.
+
+Quem já entrou abre `/` direto no painel: o site guarda no navegador a marca `gomo:signed-in` (sem o código de acesso) e o `entrada.js`, carregado só na página inicial, troca para `/app` antes de desenhar a tela. Endereços com âncora, como `/#preco`, continuam abrindo a página inicial.
+
 ## 8. Medição de uso e de erros (opcional)
 
 Tudo fica desligado até as variáveis existirem. Sem elas, nenhum script de terceiros é carregado.

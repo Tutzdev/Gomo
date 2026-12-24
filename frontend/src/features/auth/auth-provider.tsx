@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthContext, type AuthContextValue } from "@/features/auth/auth-context";
+import { rememberSignedIn } from "@/features/auth/signed-in-hint";
 import { ApiError, legacySessionStorage } from "@/lib/api";
 import { authApi } from "@/services/gomo-api";
 import type { User } from "@/types/api";
@@ -52,6 +53,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("gomo:session-expired", handleExpiredSession);
   }, [refreshUser]);
 
+  useEffect(() => {
+    if (loading || sessionError) {return;}
+
+    rememberSignedIn(user !== null);
+  }, [loading, sessionError, user]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -81,11 +88,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout: async () => {
         try {
           await authApi.logout();
-        } finally {
-          legacySessionStorage.clear();
-          setUser(null);
-          setSessionError(null);
+        } catch (error) {
+          if (!(error instanceof ApiError && error.status === 401)) {throw error;}
         }
+
+        legacySessionStorage.clear();
+        setUser(null);
+        setSessionError(null);
       },
       refreshUser,
     }),

@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class TokenService {
 
     private static final Pattern TOKEN_FORMAT = Pattern.compile("[A-Za-z0-9_-]{43}");
+    private static final Duration RENEWAL_INTERVAL = Duration.ofDays(1);
 
     private final AuthTokenRepository tokens;
     private final PremiumAccess premiumAccess;
@@ -26,7 +27,7 @@ public class TokenService {
         AuthTokenRepository tokens,
         PremiumAccess premiumAccess,
         Clock clock,
-        @Value("${app.auth.token-ttl:PT12H}") Duration tokenTtl) {
+        @Value("${app.auth.token-ttl:P60D}") Duration tokenTtl) {
 
         if (tokenTtl.isZero() || tokenTtl.isNegative()) {
             throw new IllegalArgumentException("app.auth.token-ttl must be positive");
@@ -59,6 +60,25 @@ public class TokenService {
 
         return tokens.findByTokenHashAndExpiresAtAfter(SecureTokenValues.hash(rawToken), now)
                 .map(token -> toPrincipal(token, now));
+    }
+
+    @Transactional
+    public Optional<IssuedToken> renew(String rawToken, UUID userId) {
+        Instant now = clock.instant();
+        Instant expiresAt = now.plus(tokenTtl);
+
+        int renewed = tokens.renew(
+            SecureTokenValues.hash(rawToken),
+            userId,
+            now,
+            expiresAt.minus(RENEWAL_INTERVAL),
+            expiresAt);
+
+        if (renewed == 0) {return Optional.empty();}
+
+        tokens.recordSignIn(userId, now);
+
+        return Optional.of(new IssuedToken(rawToken, expiresAt));
     }
 
     @Transactional

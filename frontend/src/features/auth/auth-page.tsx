@@ -11,6 +11,7 @@ import { TextField } from "@/components/ui/form-field";
 import { NativeButton } from "@/components/ui/native-button";
 import { useAuth } from "@/features/auth/auth-context";
 import { cameBackFromGoogle, googleErrorMessage, useGoogleSignInEnabled } from "@/features/auth/google-sign-in";
+import { hasSignedInHint } from "@/features/auth/signed-in-hint";
 import { AuthDivider, GoogleSignInButton } from "@/features/auth/google-sign-in-button";
 import { LIST_ITEM_ADDED_EVENT, addPendingListItem } from "@/features/catalog/pending-list-item";
 import { ApiError } from "@/lib/api";
@@ -42,7 +43,7 @@ function internalPath(value: string | null) {
 }
 
 export function AuthPage() {
-  const { user, login, register } = useAuth();
+  const { user, loading, login, register } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [mode, setMode] = useState<"login" | "register">(
@@ -55,6 +56,8 @@ export function AuthPage() {
   if (user && cameBackFromGoogle(searchParams)) return <GoogleReturn destination={destination} />;
 
   if (user) return <Navigate to={destination} replace />;
+
+  if (loading && (cameBackFromGoogle(searchParams) || hasSignedInHint())) {return <RouteLoadingPage />;}
 
   const handleLogin = async (values: LoginValues) => {
     await login(values.email, values.password);

@@ -7,17 +7,21 @@ const distDirectory = path.join(frontendRoot, "dist");
 const serverDirectory = path.join(frontendRoot, "build-ssr");
 const pagesDirectory = path.join(distDirectory, "pages");
 const EMPTY_ROOT = '<div id="root"></div>';
+const CHARSET = '<meta charset="UTF-8" />';
+const ENTRY_SCRIPT = '<script src="/entrada.js"></script>';
 
 const { defaultHeadTags, renderPages } = await import(pathToFileURL(path.join(serverDirectory, "prerender.js")).href);
 const shell = await readFile(path.join(distDirectory, "index.html"), "utf8");
 
 requireOnce(shell, defaultHeadTags, "as tags padrão do head");
 requireOnce(shell, EMPTY_ROOT, "o #root vazio");
+requireOnce(shell, CHARSET, "a tag de charset");
 
 await mkdir(pagesDirectory, { recursive: true });
 
 for (const page of renderPages()) {
   const html = shell
+    .replace(CHARSET, page.opensPanelWhenSignedIn ? `${CHARSET}\n    ${ENTRY_SCRIPT}` : CHARSET)
     .replace(defaultHeadTags, page.headTags)
     .replace(EMPTY_ROOT, `<div id="root">${page.body}</div>`);
 

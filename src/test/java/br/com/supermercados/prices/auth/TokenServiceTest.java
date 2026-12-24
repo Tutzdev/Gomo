@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -85,6 +86,29 @@ class TokenServiceTest {
         assertThat(service.authenticate("a".repeat(44))).isEmpty();
 
         verifyNoInteractions(tokens);
+    }
+
+    @Test
+    void renewalRestartsTheWholeTtlAtMostOnceADay() {
+        UUID userId = UUID.randomUUID();
+        Duration ttl = Duration.ofDays(60);
+        Instant expiresAt = NOW.plus(ttl);
+        String rawToken = "a".repeat(43);
+        service = new TokenService(tokens, new PremiumAccess(), CLOCK, ttl);
+
+        when(tokens.renew(SecureTokenValues.hash(rawToken), userId, NOW, expiresAt.minus(Duration.ofDays(1)), expiresAt))
+                .thenReturn(1);
+
+        assertThat(service.renew(rawToken, userId)).contains(new TokenService.IssuedToken(rawToken, expiresAt));
+        verify(tokens).recordSignIn(userId, NOW);
+    }
+
+    @Test
+    void sessionThatWasNotRenewedKeepsItsCookieAndLastAccess() {
+        UUID userId = UUID.randomUUID();
+
+        assertThat(service.renew("a".repeat(43), userId)).isEmpty();
+        verify(tokens, never()).recordSignIn(userId, NOW);
     }
 
     @Test

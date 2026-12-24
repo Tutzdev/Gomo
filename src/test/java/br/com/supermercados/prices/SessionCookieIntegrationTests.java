@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import jakarta.servlet.http.Cookie;
+import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 
@@ -19,6 +20,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -44,6 +46,7 @@ class SessionCookieIntegrationTests {
 
     @Autowired private MockMvc mvc;
     @Autowired private ObjectMapper json;
+    @Autowired private JdbcTemplate jdbc;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -73,6 +76,44 @@ class SessionCookieIntegrationTests {
     @Test
     void sessionCheckWithoutCookieAnswersNoContentInsteadOfUnauthorized() throws Exception {
         mvc.perform(get("/api/v1/auth/session")).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void openingTheSiteRenewsAnAgedSessionForTheWholePeriodOnce() throws Exception {
+        String email = register();
+        Cookie session = sessionCookie(siteLogin(email).andReturn().getResponse());
+
+        mvc.perform(get("/api/v1/auth/session").cookie(session))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+
+        setSessionTimeLeft(email, "1 hour");
+
+        Cookie renewed = mvc.perform(get("/api/v1/auth/session").cookie(session))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getCookie(COOKIE);
+
+        assertThat(renewed).isNotNull();
+        assertThat(renewed.getValue()).isEqualTo(session.getValue());
+        assertThat(renewed.getMaxAge()).isGreaterThan((int) Duration.ofDays(59).toSeconds());
+
+        mvc.perform(get("/api/v1/auth/session").cookie(renewed))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+    }
+
+    @Test
+    void expiredSessionIsNotRenewed() throws Exception {
+        String email = register();
+        Cookie session = sessionCookie(siteLogin(email).andReturn().getResponse());
+
+        setSessionTimeLeft(email, "-1 second");
+
+        mvc.perform(get("/api/v1/auth/session").cookie(session))
+                .andExpect(status().isNoContent())
+                .andExpect(header().string(HttpHeaders.SET_COOKIE, org.hamcrest.Matchers.containsString("Max-Age=0")));
     }
 
     @Test
@@ -186,7 +227,7 @@ class SessionCookieIntegrationTests {
     }
 
     @Test
-    void changingThePasswordKeepsThisSessionAndEndsEveryOtherOne() throws Exception {
+    void changingThePasswordReplacesThisSessionAndEndsEveryOtherOne() throws Exception {
         String email = register();
         Cookie site = sessionCookie(siteLogin(email).andReturn().getResponse());
         String phone = bearerLogin(email, PASSWORD);
@@ -194,9 +235,14 @@ class SessionCookieIntegrationTests {
 
         changePassword(site, "wrong-current-password", newPassword).andExpect(status().isForbidden());
         changePassword(site, PASSWORD, PASSWORD).andExpect(status().isBadRequest());
-        changePassword(site, PASSWORD, newPassword).andExpect(status().isNoContent());
 
-        mvc.perform(get("/api/v1/users/me").cookie(site)).andExpect(status().isOk());
+        Cookie replacement = sessionCookie(changePassword(site, PASSWORD, newPassword)
+                .andExpect(status().isNoContent())
+                .andReturn()
+                .getResponse());
+
+        mvc.perform(get("/api/v1/users/me").cookie(replacement)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/users/me").cookie(site)).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/users/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + phone))
                 .andExpect(status().isUnauthorized());
         mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON).content(credentials(email)))
@@ -220,6 +266,17 @@ class SessionCookieIntegrationTests {
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/users/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + otherAccount))
                 .andExpect(status().isOk());
+    }
+
+    private void setSessionTimeLeft(String email, String timeLeft) {
+        jdbc.update(
+            """
+                UPDATE auth_tokens
+                SET created_at = now() - interval '1 day', expires_at = now() + ?::interval
+                WHERE user_id = (SELECT id FROM app_users WHERE email = ?)
+                """,
+            timeLeft,
+            email);
     }
 
     private ResultActions changePassword(Cookie session, String current, String replacement) throws Exception {

@@ -13,6 +13,22 @@ interface AuthTokenRepository extends JpaRepository<AuthToken, UUID> {
     Optional<AuthToken> findByTokenHashAndExpiresAtAfter(String tokenHash, Instant now);
 
     @Modifying
+    @Query("""
+            update AuthToken token
+            set token.expiresAt = :expiresAt
+            where token.tokenHash = :hash
+                and token.userId = :userId
+                and token.expiresAt > :now
+                and token.expiresAt <= :renewUntil
+            """)
+    int renew(
+        @Param("hash") String hash,
+        @Param("userId") UUID userId,
+        @Param("now") Instant now,
+        @Param("renewUntil") Instant renewUntil,
+        @Param("expiresAt") Instant expiresAt);
+
+    @Modifying
     @Query("delete from AuthToken token where token.tokenHash = :hash and token.userId = :userId")
     void revoke(@Param("hash") String hash, @Param("userId") UUID userId);
 

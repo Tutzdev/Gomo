@@ -12,12 +12,13 @@ interface StaticPage {
   path: string;
   head: PageHead;
   Component: ComponentType;
+  opensPanelWhenSignedIn?: boolean;
 }
 
 const SITE_URL = normalizeSiteUrl(import.meta.env.VITE_SITE_URL);
 
 const PAGES: StaticPage[] = [
-  { file: "inicio.html", path: "/", head: landingHead(SITE_URL), Component: LandingPage },
+  { file: "inicio.html", path: "/", head: landingHead(SITE_URL), Component: LandingPage, opensPanelWhenSignedIn: true },
   { file: "termos.html", path: "/termos", head: TERMS_HEAD, Component: TermsPage },
   { file: "privacidade.html", path: "/privacidade", head: PRIVACY_HEAD, Component: PrivacyPage },
 ];
@@ -25,8 +26,9 @@ const PAGES: StaticPage[] = [
 export const defaultHeadTags = headTags(DEFAULT_HEAD, SITE_URL);
 
 export function renderPages() {
-  return PAGES.map(({ file, path, head, Component }) => ({
+  return PAGES.map(({ file, path, head, Component, opensPanelWhenSignedIn = false }) => ({
     file,
+    opensPanelWhenSignedIn,
     headTags: headTags(head, SITE_URL),
     body: renderToString(
       <AppProviders>

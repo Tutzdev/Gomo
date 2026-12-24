@@ -6,7 +6,7 @@ import { usePageMeta } from "@/lib/page-meta";
 import { PRIVACY_HEAD, TERMS_HEAD } from "@/lib/public-heads";
 import type { PageHead } from "@/lib/seo-head";
 
-const UPDATED_AT = "8 de dezembro de 2026";
+const UPDATED_AT = "24 de dezembro de 2026";
 const RESPONSIBLE = import.meta.env.VITE_LEGAL_RESPONSIBLE?.trim();
 const CONTACT_EMAIL = import.meta.env.VITE_LEGAL_CONTACT_EMAIL?.trim();
 const ANALYTICS = analyticsSettings();
@@ -28,7 +28,7 @@ export function PrivacyPage() {
         <li><strong>Entrar com o Google:</strong> se você escolher essa opção, o Google nos envia seu nome, e-mail, a foto do perfil e um código que identifica sua conta Google. Não recebemos sua senha do Google nem acesso a outros dados dela. A foto aparece só para você, no menu da conta e no perfil.</li>
         <li><strong>O que você cria no app:</strong> listas de compras, as compras que você anota e marca em “Minhas compras”, alertas de preço e as notificações deles, cidade preferida e mercados favoritos.</li>
         <li><strong>Plano:</strong> se a conta é grátis ou Premium e até quando o Premium está pago. Quando você paga, guardamos o código do pagamento e se ele foi aprovado; os dados do Pix ou do cartão ficam só com o Mercado Pago.</li>
-        <li><strong>Sessão:</strong> um código de acesso guardado num cookie do Gomo, que só o nosso servidor lê (o cookie é HttpOnly e não serve para rastrear você). Do nosso lado ele fica só como hash e vale por 12 horas; sair da conta apaga o cookie.</li>
+        <li><strong>Sessão:</strong> um código de acesso guardado num cookie do Gomo, que só o nosso servidor lê (o cookie é HttpOnly e não serve para rastrear você). Do nosso lado ele fica só como hash e vale por 60 dias sem uso: cada vez que você volta, o prazo recomeça. Seu navegador também guarda uma marca de que você já entrou, para abrir direto no painel. Sair da conta apaga os dois.</li>
         <li><strong>Segurança:</strong> o endereço IP de quem tenta entrar ou criar conta é usado, apenas na memória do servidor e por no máximo uma hora, para limitar tentativas repetidas. O servidor também mantém registros técnicos de acesso por um período curto, para investigar falhas e abusos.</li>
       </ul>
       <p>O cookie de sessão é o único cookie do Gomo. Não usamos cookies de publicidade nem de rastreamento.</p>

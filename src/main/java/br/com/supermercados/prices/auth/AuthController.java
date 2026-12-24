@@ -100,7 +100,8 @@ public class AuthController {
         @AuthenticationPrincipal AuthenticatedUser principal,
         @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
         @Valid @RequestBody ChangePasswordRequest request,
-        HttpServletRequest httpRequest) {
+        HttpServletRequest httpRequest,
+        HttpServletResponse httpResponse) {
 
         abuseProtection.checkPasswordChange(principal.id());
 
@@ -110,13 +111,29 @@ public class AuthController {
             request.newPassword(),
             currentToken(authorization, httpRequest));
 
+        if (authorization == null) {
+            tokens.revokeAll(principal.id());
+            cookies.write(httpResponse, tokens.issue(principal.id()));
+        }
+
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/session")
-    public ResponseEntity<UserResponse> currentSession(@AuthenticationPrincipal AuthenticatedUser principal) {
+    public ResponseEntity<UserResponse> currentSession(
+        @AuthenticationPrincipal AuthenticatedUser principal,
+        @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+        HttpServletRequest httpRequest,
+        HttpServletResponse httpResponse) {
+
         if (principal == null) {
             return ResponseEntity.noContent().header(HttpHeaders.CACHE_CONTROL, "no-store").build();
+        }
+
+        if (authorization == null) {
+            cookies.read(httpRequest)
+                    .flatMap(session -> tokens.renew(session, principal.id()))
+                    .ifPresent(session -> cookies.write(httpResponse, session));
         }
 
         return okWithoutCache().body(users.findCurrentUser(principal.id()));

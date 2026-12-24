@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { Navigate, useLocation } from "react-router-dom";
 import { PublicNavbar } from "@/components/layout/public-navbar";
 import { useAuth } from "@/features/auth/auth-context";
 import { ClosingSection } from "@/features/landing/closing-section";
@@ -16,7 +17,15 @@ import "@/features/landing/scroll-reveal.css";
 
 export function LandingPage() {
   const { user } = useAuth();
-  const signUpPath = user ? "/app/produtos" : "/entrar?modo=cadastro";
+  const { hash } = useLocation();
+
+  if (user && !hash) {return <Navigate to="/app" replace />;}
+
+  return <LandingContent signedIn={user !== null} />;
+}
+
+function LandingContent({ signedIn }: { signedIn: boolean }) {
+  const signUpPath = signedIn ? "/app/produtos" : "/entrar?modo=cadastro";
   const pageRef = useRef<HTMLDivElement>(null);
   useScrollReveal(pageRef);
 

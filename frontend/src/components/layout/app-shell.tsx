@@ -6,6 +6,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar";
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
+import { InlineError } from "@/components/ui/feedback";
 import { NativeButton } from "@/components/ui/native-button";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { useAuth } from "@/features/auth/auth-context";
@@ -37,6 +38,7 @@ export function AppShell() {
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(() => readCollapsed());
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const showTabBar = !/^\/app\/listas\/[^/]+\/mercado\//.test(location.pathname);
 
   useEffect(() => {
@@ -58,7 +60,16 @@ export function AppShell() {
   const returnPath = encodeURIComponent(location.pathname + location.search);
 
   const handleLogout = async () => {
-    await logout();
+    setLogoutFailed(false);
+
+    try {
+      await logout();
+    } catch {
+      setLogoutFailed(true);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+
     navigate("/entrar", { replace: true });
   };
 
@@ -188,6 +199,9 @@ export function AppShell() {
             tabIndex={-1}
           >
             <SessionNotice />
+            <InlineError>
+              {logoutFailed ? "Não foi possível sair da conta. Confira sua internet e tente de novo." : null}
+            </InlineError>
             <PremiumExpiryNotice />
             <Outlet />
           </main>
