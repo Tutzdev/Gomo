@@ -2,7 +2,7 @@
 
 A expansão de 18/09/2026, com novas unidades, protocolos, limites e operação, está documentada em [volta-redonda-expansion.md](volta-redonda-expansion.md). O recorte de duas fontes abaixo é o registro do MVP anterior.
 
-O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3`, Barra do Piraí e Valença na `V64` e Quatis na `V68`. Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
+O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3` (o Rio de Janeiro já estava nela e só passou a ser atendido em 24/12/2026), Barra do Piraí e Valença na `V64` e Quatis na `V68`. Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
 
 Os coletores automáticos implementam `SupermarketCollector` e entregam um catálogo normalizado ao mesmo domínio de ingestão. A ausência de uma integração não é convertida em dados inventados.
 
@@ -18,9 +18,11 @@ Continuam fora: agregador de delivery (iFood, Rappi), que bloqueia coleta e cobr
 | --- | --- | --- |
 | Nagumo Ponte Alta | Site Nagumo (Salesforce Commerce) | Coletado. Não publica EAN; o pareamento é pela descrição. Itens indisponíveis vêm sem preço e são ignorados. |
 | Bramil, Pérola, Royal, Spani | VipCommerce | Coletados, inclusive itens vendidos por peso. O script de configuração é descoberto sozinho quando o site muda. |
-| Pame, Ville, Estrela (Quatis) | Mercafácil | Coletados (o Estrela desde 15/12/2026). Não publicam EAN; o tamanho extra da Mercafácil às vezes contradiz a descrição, e esses itens ficam de fora. |
+| Pame, Ville, Estrela (Quatis), Princesa Copacabana (Rio de Janeiro) | Mercafácil | Coletados (o Estrela desde 15/12/2026, o Princesa desde 24/12/2026). Não publicam EAN; o tamanho extra da Mercafácil às vezes contradiz a descrição, e esses itens ficam de fora. |
+| Prezunic Botafogo (Rio de Janeiro) | Loja própria (VTEX) | Coletado desde 24/12/2026, com EAN. Ver [Rio de Janeiro](#mercados-pesquisados-no-rio-de-janeiro-em-24122026). |
+| Sam's Club Linha Amarela (Rio de Janeiro) | Loja própria (VTEX) | Pronto e desligado (`SAMS_CLUB_ENABLED=false`): só sócio pagante compra. |
 | Hortifruti Aterrado | Site Hortifruti | Coletado. |
-| Atacadão São Geraldo e Resende | E-commerce Atacadão (VTEX) | Coletados. O campo `gtin` traz código interno, não EAN. As unidades são registradas na subida por `AtacadaoStoreDirectory`. |
+| Atacadão São Geraldo, Resende e Benfica (Rio de Janeiro) | E-commerce Atacadão (VTEX) | Coletados (Benfica desde 24/12/2026, sem eletrônicos, roupas, papelaria, automotivo, esporte e jardinagem). O campo `gtin` traz código interno, não EAN. As unidades são registradas na subida por `AtacadaoStoreDirectory`. |
 | Açougue Rezende Vista Alegre (Barra Mansa) | Site próprio (OlaClick) | Coletado desde 01/12/2026. Carnes e mercearia, cerca de 450 itens. Ver [a pesquisa de 01/12/2026](#mercados-pesquisados-em-01122026). |
 | Padaria Vitória Centro (Barra do Piraí), Mercadinho Delivery Centro e Hortifruti do Julinho Leve Mais Barroso (Valença) | Cardápio público do DeliveryOn | Coletados desde 02/12/2026. Na leitura real de 02/12/2026: 1.511, 132 e 29 itens. Ver [DeliveryOn](#deliveryon). |
 
@@ -213,6 +215,35 @@ Quatis entrou como sexta cidade, e a varredura das outras cinco foi refeita só 
 | Todas | Mercafácil | Busca por lojas da plataforma nas cinco cidades | Fora | Só Pame e Ville, que já estão ativas. |
 
 VipCommerce e Instabuy continuam recusando o coletor (403) e não foram consultadas de novo; iFood e Pague Bem Menos continuam fora.
+
+### Mercados pesquisados no Rio de Janeiro em 24/12/2026
+
+Entrou a cidade do Rio de Janeiro (o município), só com redes grandes e atacados. Mercadinhos, padarias, açougues e hortifrutis pequenos ficaram de fora do levantamento. Cada site foi consultado com um nome de cliente genérico, começando pelo `robots.txt`. O preço muda de loja para loja, então cada rede entra com uma unidade só, e o nome dela aparece no Gomo.
+
+| Rede / unidade | Site / plataforma | Situação | Motivo e evidência |
+| --- | --- | --- | --- |
+| Prezunic, Rua General Polidoro, 260, Botafogo (loja 731) | [prezunic.com.br](https://www.prezunic.com.br/) (VTEX) | **Adicionado** (`prezunic_botafogo`) | O `robots.txt` libera o catálogo. O CEP 22280-003 devolve uma loja só (`prezunicb731`), e o coletor confere o CEP e o número dela antes de ler. A busca regional bateu com a simulação de compra em 20 de 20 itens. Entre quatro regiões do Rio, os itens em comum (56 a 85 por par) tinham o mesmo preço; muda a disponibilidade. Leitura completa: 7.277 ofertas em 223 s, 6.692 com EAN e 474 por kg. Arroz Camil 2kg a R$ 14,29, Óleo de Soja Liza 900ml a R$ 8,79. |
+| Princesa, Rua Bolívar, 34, Copacabana (CNPJ 27.833.615/0004-06) | [princesasupermercados.com.br](https://www.princesasupermercados.com.br/copacabana) (Mercafácil) | **Adicionado** (`princesa_copacabana`) | O `robots.txt` só fecha `/busca`. O coletor confere id, CNPJ, slug e `active` em cada página. A rede tem loja online também em Pechincha e Cosme Velho. Leitura completa: 2.363 ofertas em 192 s, das quais 106 traziam no nome uma marca interna da loja (`<<< INATIVO >>>`, `<<< ANALISE >>>`, `<<< MORTO >>>`), algumas com preço fictício de R$ 1.050,00; o coletor passou a recusá-las, e sobram 2.257. Arroz Tio João 1kg a R$ 9,19 (R$ 7,99 na promoção). |
+| Atacadão, Av. Brasil, 3702, Benfica (loja 249) | [atacadao.com.br](https://www.atacadao.com.br/) (VTEX) | **Adicionado** (`atacadao_benfica_online`) | Mesmo coletor de São Geraldo e Resende. Fora Benfica, a rede publica Barra, Jacarepaguá, Santa Cruz, Automóvel Clube, Realengo, Guadalupe e Bangu. Leitura completa: 8.414 ofertas em 1.036 s, 4.146 com preço por quantidade. Ficaram fora 243 itens por peso sem base de preço clara, 171 sem preço unitário da loja e 115 da mercearia que o site anuncia mas não lista. Arroz Kicaldo 5kg a R$ 19,90, Óleo de Soja Liza 900ml a R$ 7,99. |
+| Sam's Club, Rua Santiago Guerra, 345, Cachambi (loja 6277, Linha Amarela) | [samsclub.com.br](https://www.samsclub.com.br/) (VTEX) | Pendente (decisão do responsável), coletor pronto e desligado por `SAMS_CLUB_ENABLED=false` | O preço é público, mas a compra exige assinatura paga. Ligado, a loja aparece como "só para sócios". Leitura completa: 3.333 ofertas em 101 s, 497 em promoção. |
+| Zona Sul | zonasul.com.br (plataforma própria) | Fora | O `robots.txt` fecha `/api/`, e as páginas de categoria vêm sem preço. Só as páginas de produto têm preço: são 11.786 no sitemap, de uns 160 KB cada, peso demais para três leituras por dia. |
+| Mundial | supermercadosmundial.com.br | Fora | O site publica 558 ofertas com preço e validade, mas todas são de encarte ou de ativação no aplicativo. Não há loja online. |
+| Guanabara | supermercadosguanabara.com.br | Fora | Só encarte, aplicativo e cartão. |
+| Assaí | assai.com.br | Fora | HTTP 403 na página inicial. |
+| Carrefour | mercado.carrefour.com.br | Fora | As categorias mostram o preço nacional padrão. As consultas de região e de busca responderam 503 em todas as tentativas, então o preço do Rio não pode ser confirmado. |
+| Pão de Açúcar e Extra | paodeacucar.com, extramercado.com.br | Fora | O HTML não traz preço, e o site carrega um script antirrobô. |
+| Rede Supermarket | supermarketdelivery.com.br (Instabuy), superentregasm.com.br e smentregafacil.com.br (VipCommerce) | Bloqueado | As duas plataformas recusam o coletor (403). |
+| SuperPrix, Redeconomia (Delivery da Economia) | VipCommerce | Bloqueado | Identificados pelo DNS, sem consulta às lojas. |
+| Costa Azul | costazulmultimercado.com.br | Fora | Responde HTTP 202 com página vazia, comportamento de verificação antirrobô. |
+| Hortifruti | hortifruti.com.br | Fora | O `robots.txt` atual traz `Disallow: /*?*`, que fecha a consulta usada pelo coletor. O Hortifruti Aterrado, já ativo, usa a mesma consulta e precisa de uma decisão. |
+| Nagumo | nagumo.com.br | Fora | Das 39 lojas listadas, nenhuma fica na cidade do Rio. |
+| Campeão, Vianense | — | Fora | Só iFood, WhatsApp, aplicativo ou encarte. |
+| Inter | supermercadosinter.com.br | Fora | O domínio leva hoje a uma página de apostas sem relação com a rede. |
+| MultiMarket, Super Unidos | — | Fora | Os domínios encontrados são de outras empresas. |
+
+O item vendido por peso usa o preço de 1 kg: na VTEX, `Price` já é por kg quando `measurementUnit` é `kg`. Se a região passar a ter outra loja, ou se uma página vier com menos itens do que o anunciado, a leitura para em vez de gravar preço de outra unidade.
+
+**Carga.** A leitura real do Prezunic foi gravada quatro vezes em um banco de teste: 50 MB na primeira importação (uns 7 KB por oferta, com o produto) e de 6 a 8 MB a cada rodada, que a compactação noturna devolve quando o preço não muda. As três redes ligadas somam cerca de 17,9 mil ofertas e 54 mil linhas de preço por dia, uns 130 MB na entrada. Depois, a estimativa é de 5 a 6 MB por dia (uma linha de menor preço por produto e dia, mais uns 8% de preços que mudam), perto de 1 GB ao fim dos 180 dias de histórico. A leitura leva uns 4 minutos no Prezunic, 3 no Princesa e 17 no Atacadão por rodada, medidos no computador local. Se a VPS sentir, o primeiro a desligar é o Atacadão Benfica. `PREZUNIC_ENABLED`, `PRINCESA_ENABLED` e `ATACADAO_BENFICA_ENABLED` (padrão `true`) desligam cada uma sem mudar o código.
 
 ### iFood em Volta Redonda (25/11/2026)
 
