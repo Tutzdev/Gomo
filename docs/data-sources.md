@@ -301,6 +301,45 @@ Varredura das seis cidades (o município do Rio de Janeiro é tratado à parte).
 
 **Cobertura.** A meta de três supermercados completos por cidade continua cumprida só em Volta Redonda. O que falta nas outras cinco está nas redes da VipCommerce (Bramil, Spani, Royal e Pérola) e da Instabuy (365 e Venturão), que dependem de autorização.
 
+### Porto Real, Itatiaia e Rio Claro (24/12/2026)
+
+Pesquisa para incluir as três cidades fluminenses. A regra de entrada não mudou. **Nenhuma entrou**: não foi encontrado mercado com unidade em uma delas e preço atual publicado em loja online acessível. Por isso não há cidade em `ServedCity`, migração nem coletor novo. Rio Claro aqui é a do estado do Rio (CEP 27460-000, DDD 24), que as buscas confundem com a de São Paulo (DDD 19).
+
+**Lojas de cidades vizinhas que entregam.** As duas já são coletadas, na cidade onde ficam. Elas não foram atribuídas a outra cidade: mostrar uma loja também onde ela só entrega é decisão do responsável e exige mudança no produto, porque hoje cada loja pertence a uma cidade.
+
+| Cidade atendida | Loja | Evidência de 24/12/2026 | Limite |
+| --- | --- | --- | --- |
+| Porto Real | Estrela Supermercados (Quatis) | A página [Regiões e horários de atendimento](https://www.estrelaquatis.com.br/loja/regioes-e-horarios-atendimento) lista "Porto Real (Exceto Bulhões e Parque Mariana)", CEP 27570-000 a 27579-999, de segunda a sábado, e tem linhas próprias para Bulhões e Parque Mariana, de terça a sexta. | Não foi feito pedido de teste. Taxa e valor mínimo não foram confirmados. |
+| Itatiaia, inclusive Penedo | Atacadão Resende (`atacadaobr207`) | A consulta de região do site devolve a loja de Resende para os CEPs 27580-000 e 27598-000. A simulação de frete de um item devolveu "Entrega padrão" em 1 dia útil e retirada em Resende. | Um item só, no centro de cada CEP. Frete e mínimo de uma compra completa não foram conferidos. |
+| Rio Claro | Nenhuma | O Atacadão não devolve loja para 27460-000, 27470-000 e 27475-000, e a simulação em 27460-000 recusou a entrega. | Pame e Ville descrevem a entrega por raio, sem citar cidade. |
+
+O Atacadão também recusou a entrega em Porto Real (27570-000).
+
+| Cidade | Mercados | Situação | Motivo e evidência |
+| --- | --- | --- | --- |
+| Porto Real | Mercado Porto Real, Mercado Vivinho, Mercado JL, Mercado Bulhões, Mercearia Canaã, Mercearia Vila Real, Hortifruti do Mineiro, Padaria e Mercearia Kisabor e Supermercado Bazar da Divisa | Fora | Só endereço e telefone nos diretórios. Nenhuma loja online encontrada. |
+| Porto Real | Açougue do Olavo, Estrada Bulhões-Resende, 320 | Fora | O único link é o Instagram. |
+| Itatiaia | Supermercado Merisa, Supermercado Nova Penedo, Supermercado Paraíso, Mercado Netinho, Casa dos Cereais, Sávios, Mercado da Montanha, Avelar Boutique de Carnes e Quatro Marias Minimercado | Fora | Só endereço e telefone; o Merisa também tem página no Facebook, que não foi aberta. Nenhuma loja online encontrada. `merisa.com.br` é de uma loteadora. |
+| Itatiaia | Mercadinho Online de Itatiaia RJ, Rua Juliana Campos Neves, 1011, Vila Esperança | Fora | Apesar do nome, a ficha só traz telefone e WhatsApp. |
+| Itatiaia | Smart Center Itatiaia, Rua Prefeito Assunção, 216, Centro | Fora | O site indicado na ficha (Wix) responde 404. |
+| Rio Claro | Supermercado MG, Mercado Bom Retiro, Mercado Panaino, Mercado Vila Velha, Mercado Luíza, Cereais 3 Irmãos Lopes, Lídice Mercado, MH Hortifruti, Sacolão do Mineiro e Açougue Serra Verde | Fora | Só endereço e telefone. Nenhuma loja online encontrada. |
+| Rio Claro | Supermercado Milênio, Rua Waldemiro Gonçalves, 144, Passa Três | Fora | Só foi encontrada a página no Facebook, que não foi aberta. O domínio `supermercadomilenio.com.br` não respondeu, e não há prova de que seja dele. |
+| Rio Claro/SP | Covabra, Savegnago, Oba e Mercadão Horticenter | Fora | São de outra cidade, no estado de São Paulo. |
+
+| Plataforma ou base | Como foi pesquisada | Resultado e limite |
+| --- | --- | --- |
+| DeliveryOn | Sitemap (1.191 lojas) e as 15 páginas `/home/<cidade>` publicadas | Não há página das três cidades (404), e toda loja do sitemap aparece em uma das 15. |
+| InstaDelivery | Portal das três cidades (em Rio Claro, o endereço é `rio-claro-2`) | 7 lojas em Porto Real, 13 em Itatiaia e 1 em Rio Claro: lanches, doces, açaí e salgados. Nenhum mercado. |
+| MenuDino e aiqfome | Páginas das três cidades | Só restaurantes, lanches e doces. |
+| Anota AI | Nomes dos três sitemaps (90.721 lojas), filtrados pelos nomes das cidades e de parte dos mercados acima | Nenhum mercado das três cidades. A página não informa a cidade. |
+| Mercafácil | `/loja/nossas-lojas` do Estrela | A rede publica uma só unidade, a de Quatis. |
+| Atacadão e Rede Supermarket | Consulta por CEP e lista de lojas | Nenhuma unidade nas três cidades. |
+| Guia Telefone e supermercado.net.br | Listas de supermercados das três cidades | As listas não mostram site de loja. As fichas individuais não foram abertas. |
+| Bendito Guia | 53 fichas de mercado, mercearia, açougue, hortifruti e padaria, escolhidas pelo nome | Os poucos links são de redes sociais ou de sites fora do ar. Ficha sem link **não prova** que o mercado não venda online. |
+| OlaClick, Kyte e Goomer | Buscas na web por cidade e tipo de mercado | Nada encontrado. Não publicam lista por cidade, e a busca quase não mostra loja pequena. |
+
+VipCommerce, Instabuy, iFood, Pague Bem Menos, Solutudo e Apontador não foram consultados.
+
 ### iFood em Volta Redonda (25/11/2026)
 
 Levantamento no site do iFood, sem login, com entrega na Av. Amaral Peixoto, 748, Centro, e na Av. Antônio de Almeida, 611, Retiro. O único supermercado que o Gomo ainda não tinha era o Supermarket Floresta - Volta Redonda (Aterrado). Os outros supermercados do iFood já entram pela loja online própria (Nagumo, Hortifruti Aterrado, Atacadão São Geraldo, Royal Retiro, Pérola). Bramil, Assaí, as outras unidades do Royal, a Rede Supermarket do Centro, Diga e Paiva não aparecem lá.
