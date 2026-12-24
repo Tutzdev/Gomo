@@ -96,7 +96,7 @@ class PublicPageIntegrationTests {
 
         Document page = Jsoup.parse(html);
 
-        assertThat(page.title()).isEqualTo("Café Fictício 500 g: preço em Rio de Janeiro | Gomo");
+        assertThat(page.title()).isEqualTo("Café Fictício 500 g: preço no Rio de Janeiro | Gomo");
         assertThat(page.select("meta[name=description]")).hasSize(1);
         assertThat(page.select("meta[name=description]").attr("content"))
                 .startsWith("Café Fictício 500 g: a partir de R$\u00a012,90 no Loja fictícia A.");
@@ -172,10 +172,10 @@ class PublicPageIntegrationTests {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString());
 
-        assertThat(page.title()).isEqualTo("Ofertas de supermercado em Rio de Janeiro hoje | Gomo");
+        assertThat(page.title()).isEqualTo("Ofertas de supermercado no Rio de Janeiro hoje | Gomo");
         assertThat(page.select("link[rel=canonical]").attr("href"))
                 .isEqualTo("https://gomo.example.test/ofertas/rio-de-janeiro");
-        assertThat(page.select("#root h1").text()).isEqualTo("Ofertas da semana em Rio de Janeiro");
+        assertThat(page.select("#root h1").text()).isEqualTo("Ofertas da semana no Rio de Janeiro");
         assertThat(page.select("#root main").text()).contains("Mercados comparados: Loja fictícia A.");
         assertThat(page.select("#root ol a").attr("href")).isEqualTo("/precos/cafe-ficticio-500-g-" + coffee);
         assertThat(page.select("script#gomo-state").html()).contains("\"deals\"", coffee.toString());
