@@ -44,6 +44,12 @@ public record ServedCity(
         "Rio de Janeiro",
         "RJ");
 
+    public static final ServedCity PIRAI = new ServedCity(
+        UUID.fromString("f8d4d53a-385c-44a1-99b9-e880c85f4199"),
+        "Piraí",
+        "Rio de Janeiro",
+        "RJ");
+
     public static final ServedCity RIO_DE_JANEIRO = new ServedCity(
         UUID.fromString("623614c4-674b-4e6d-a252-2eafbd98be97"),
         "Rio de Janeiro",

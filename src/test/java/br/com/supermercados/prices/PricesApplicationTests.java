@@ -35,7 +35,7 @@ class PricesApplicationTests {
 
 	@Test
 	void contextLoadsWithVerifiedStoreDirectoryAndNoInventedProductsOrPrices() {
-		assertThat(jdbc.queryForObject("select count(*) from cities", Integer.class)).isEqualTo(7);
+		assertThat(jdbc.queryForObject("select count(*) from cities", Integer.class)).isEqualTo(8);
 		assertThat(jdbc.queryForObject("select name from cities where id = ?", String.class, ServedCity.RIO_DE_JANEIRO.id()))
 				.isEqualTo(ServedCity.RIO_DE_JANEIRO.name());
 		assertThat(jdbc.queryForObject("select count(*) from stores", Integer.class)).isEqualTo(1);

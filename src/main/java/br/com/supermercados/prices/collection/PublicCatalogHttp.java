@@ -32,7 +32,7 @@ public final class PublicCatalogHttp {
         this(delay, Duration.ofSeconds(25));
     }
 
-    PublicCatalogHttp(Duration delay, Duration timeout) {
+    public PublicCatalogHttp(Duration delay, Duration timeout) {
         if (delay.isNegative()) {throw new IllegalArgumentException("Intervalo de coleta inválido");}
 
         this.delay = delay;
