@@ -21,7 +21,7 @@ Continuam fora: agregador de delivery (iFood, Rappi), que bloqueia coleta e cobr
 | Pame, Ville, Estrela (Quatis), Princesa Copacabana (Rio de Janeiro) | Mercafácil | Coletados (o Estrela desde 15/12/2026, o Princesa desde 24/12/2026). Não publicam EAN; o tamanho extra da Mercafácil às vezes contradiz a descrição, e esses itens ficam de fora. |
 | Prezunic Botafogo (Rio de Janeiro) | Loja própria (VTEX) | Coletado desde 24/12/2026, com EAN. Ver [Rio de Janeiro](#mercados-pesquisados-no-rio-de-janeiro-em-24122026). |
 | Sam's Club Linha Amarela (Rio de Janeiro) | Loja própria (VTEX) | Ligado em 24/12/2026 por decisão do responsável. Só sócio pagante compra, e a loja aparece como "só para sócios". |
-| Hortifruti Aterrado | Site Hortifruti | Coletado. |
+| Hortifruti Aterrado | Site Hortifruti | Coletado, mas o `robots.txt` do site não permite a consulta usada. Ver [Hortifruti e o robots.txt](#hortifruti-e-o-robotstxt-24122026). |
 | Atacadão São Geraldo, Resende e Benfica (Rio de Janeiro) | E-commerce Atacadão (VTEX) | Coletados (Benfica desde 24/12/2026, sem eletrônicos, roupas, papelaria, automotivo, esporte e jardinagem). O campo `gtin` traz código interno, não EAN. As unidades são registradas na subida por `AtacadaoStoreDirectory`. |
 | Açougue Rezende Vista Alegre (Barra Mansa) | Loja própria no OlaClick ([acouguerezende.ola.click](https://acouguerezende.ola.click)) | Coletado desde 01/12/2026, no endereço atual desde 24/12/2026. Carnes e mercearia, cerca de 450 itens. Ver [a pesquisa de 01/12/2026](#mercados-pesquisados-em-01122026). |
 | Padaria Vitória Centro (Barra do Piraí), Mercadinho Delivery Centro e Hortifruti do Julinho Leve Mais Barroso (Valença) | Cardápio público do DeliveryOn | Coletados desde 02/12/2026. Na leitura real de 02/12/2026: 1.511, 132 e 29 itens. Ver [DeliveryOn](#deliveryon). |
@@ -90,6 +90,24 @@ Desde a coleta das 6h de 25/11/2026, a API da VipCommerce responde HTTP 403 ao s
 Os preços dessas lojas venceram, e elas saíram das comparações. O 403 é tratado como recusa de acesso: o Gomo não troca a identificação nem usa proxy ou navegador para contorná-lo. A volta depende de autorização da VipCommerce ou das redes. Com o banco vazio, as fontes ativas continuam sendo consultadas depois da carga dos snapshots, inclusive estas.
 
 Conferido em 08/12/2026: a tentativa diária das 6h continua recebendo 403 da Azion na primeira consulta, nas sete lojas. Os domínios `bramilemcasa.com.br`, `perolasupermercados.com.br`, `spanionline.com.br` e `royalsupermercados.com.br` ainda apontam para os servidores da VipCommerce, então nenhuma das redes abriu loja própria em outra plataforma. A importação semanal de domingo às 3h também tentava essas lojas, e a rodada das 6h repetia a tentativa; agora uma recusa na importação semanal vale para o resto do dia. As três lojas da Instabuy (365, Venturão Valença e Venturão Barra do Piraí) seguem com o coletor desligado desde a recusa de 02/12/2026.
+
+### Hortifruti e o robots.txt (24/12/2026)
+
+O `robots.txt` de `www.hortifruti.com.br`, com `Last-Modified` de 22/12/2026, tem no grupo `User-agent: *`, que vale para o coletor, as linhas `Allow: /` e `Disallow: /*?*`. Vale a regra mais específica, então todo endereço com `?` está proibido.
+
+| Endereço que o coletor pede | Situação |
+| --- | --- |
+| `/api/graphql?operationName=ClientPickupPointsQuery&...` (confirma a unidade) | Proibido |
+| `/api/graphql?operationName=GetSellersByPostalCodeQuery&...` (confirma a região) | Proibido |
+| `/api/graphql?operationName=ClientManyProductsQuery&...` (todos os preços) | Proibido |
+| 13 páginas de categoria, como `/bebidas` | Permitido |
+| `/_next/static/*.js` (só quando o site troca as consultas) | Permitido |
+
+As páginas permitidas não servem de fonte. Categoria e produto saem do servidor com `regionId` vazio e só com o vendedor `1`, o padrão do site, e nunca com `hortifrutibraterradohf`. Cada categoria traz só 12 itens; o resto depende da consulta proibida. O sitemap não tem página de loja nem de cidade, e a página `/encarte` não cita o Aterrado.
+
+O preço padrão também não é o do Aterrado. Dos 155 itens lidos nas 13 categorias, 87 tinham preço no Gomo (coleta de 23/12/2026, 18h) e 8 eram diferentes: Lombo de Bacalhau Riberalves 800g, R$ 249,99 no padrão e R$ 189,99 no Aterrado; Filé Mignon sem Cordão, R$ 191,84 e R$ 223,84. Parte da diferença pode vir do intervalo entre as leituras, mas a página não permite provar de qual loja é o preço.
+
+Mandar a mesma consulta por `POST`, codificar o `?` ou usar outro endereço da plataforma seria contornar a regra, e não foi tentado. O coletor só volta a ser permitido se o site liberar a consulta, publicar o preço da unidade em página sem `?` ou der autorização.
 
 ### Mercados pesquisados em 01/12/2026
 
