@@ -68,20 +68,14 @@ public class BasicItemLinker implements CollectionCompletedListener {
         List<Link> links = new ArrayList<>();
 
         jdbc.query(PRICED_PRODUCTS, row -> {
-            String name = row.getString("name");
-            BasicItem item = BasicItems.match(name).orElse(null);
+            UUID productId = row.getObject("id", UUID.class);
 
-            if (item == null) {return;}
-
-            BigDecimal packageAmount = item.packageAmount(
-                name,
+            BasicItems.matchPackage(
+                row.getString("name"),
                 row.getString("package_description"),
                 row.getBigDecimal("quantity"),
-                row.getString("unit")).orElse(null);
-
-            if (packageAmount == null && item.measure() != Measure.UN) {return;}
-
-            links.add(new Link(row.getObject("id", UUID.class), item, packageAmount));
+                row.getString("unit"))
+                    .ifPresent(match -> links.add(new Link(productId, match.item(), match.packageAmount())));
         });
 
         jdbc.update("DELETE FROM basic_item_products");

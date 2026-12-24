@@ -79,7 +79,7 @@ class PublicCollectionIntegrationTests {
         assertThat(jdbc.queryForObject("select count(*) from stores", Integer.class)).isEqualTo(3);
         int prices = jdbc.queryForObject("select count(*) from price_records", Integer.class);
         assertThat(ingestion.ingest(nagumo.metadata(), nagumoCatalog).skippedCount())
-                .isEqualTo(first.updatedCount() + first.errorCount());
+                .isEqualTo(first.updatedCount() + first.skippedCount());
         assertThat(ingestion.ingest(royal.metadata(), royalCatalog).skippedCount()).isEqualTo(second.updatedCount());
         assertThat(jdbc.queryForObject("select count(*) from price_records", Integer.class)).isEqualTo(prices);
 
@@ -121,12 +121,12 @@ class PublicCollectionIntegrationTests {
 
     @Test
     void refreshingPricesDoesNotCreateProductsAndPreservesOriginalSourceNames() {
-        var collected = nagumo.collect();
+        var collected = royal.collect();
         var existing = new CollectedCatalog(collected.store(), collected.products().subList(0, 1),
                 1, collected.collectedAt(), java.util.List.of());
-        ingestion.ingest(nagumo.metadata(), existing);
+        ingestion.ingest(royal.metadata(), existing);
         int before = jdbc.queryForObject("select count(*) from products", Integer.class);
-        var refreshed = ingestion.refreshExisting(nagumo.metadata(), new CollectedCatalog(collected.store(),
+        var refreshed = ingestion.refreshExisting(royal.metadata(), new CollectedCatalog(collected.store(),
                 collected.products(), collected.foundCount(), Instant.now(), collected.warnings()));
         assertThat(refreshed.createdCount()).isZero();
         assertThat(jdbc.queryForObject("select count(*) from products", Integer.class)).isEqualTo(before);

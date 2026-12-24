@@ -33,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 public class CollectedCatalogIngestionService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CollectedCatalogIngestionService.class);
+    private static final String NEVER_STOCKED = " ignorado: em falta e nunca esteve à venda nesta loja";
     private static final String PRICE_CHANGE_REVIEW = "Variação de preço exige revisão antes da publicação.";
 
     private final CollectionCatalogService catalogs;
@@ -43,6 +44,7 @@ public class CollectedCatalogIngestionService {
     private final PriceChangeGuard priceChangeGuard;
     private final PriceObservationReference observationReferences;
     private final CollectedOfferPolicy offers;
+    private final NeverStockedOffers neverStocked;
 
     public CollectionResult ingest(CollectorMetadata metadata, CollectedCatalog collectedCatalog) {
         return ingest(metadata, collectedCatalog, false);
@@ -107,8 +109,14 @@ public class CollectedCatalogIngestionService {
         boolean existingOnly) {
 
         List<ProductPrice> collectedPrices = new ArrayList<>();
+        Set<String> neverStockedReferences = neverStocked.references(metadata, collection, catalog.products());
 
         for (CollectedProduct collectedProduct : catalog.products()) {
+            if (neverStockedReferences.contains(collectedProduct.sourceReference())) {
+                result.addSkippedByRule("Produto " + collectedProduct.sourceReference() + NEVER_STOCKED);
+                continue;
+            }
+
             var rejection = offers.rejection(collectedProduct);
 
             if (rejection.isPresent()) {
@@ -141,8 +149,13 @@ public class CollectedCatalogIngestionService {
                     collectedProduct.imageUrl(),
                     collectedProduct.originUrl());
 
-                var matched = existingOnly ? products.linkExisting(observation)
-                        : Optional.of(products.ingestWithOutcome(observation));
+                Optional<ProductIngestionResult> matched = existingOnly
+                        ? products.linkExisting(observation)
+                        : Optional.empty();
+
+                if (matched.isEmpty() && (!existingOnly || neverStocked.skippedFor(metadata))) {
+                    matched = Optional.of(products.ingestWithOutcome(observation));
+                }
 
                 if (matched.isEmpty()) {
                     reviews.record(

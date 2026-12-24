@@ -324,6 +324,7 @@ O recorte inicial foi validado em **17/09/2026**; suas evidências históricas e
 - Preserva ID, nome, marca, categoria, conteúdo descritivo, preço normal, preço promocional e disponibilidade. O total declarado conta disponíveis, mas as páginas também trazem indisponíveis; `foundCount` conta todos os registros recebidos.
 - **GTIN não fornecido.** Quando um canônico recebe GTIN do Royal por vínculo revisado, isso não significa que o Nagumo o forneceu.
 - Estoque: `available=true/false` vira `AVAILABLE/UNAVAILABLE`; ausência vira `UNKNOWN`.
+- **Item em falta que nunca esteve à venda na loja não é gravado** (cerca de 22 mil dos 30 mil em falta por coleta): o site lista a rede toda. Continuam gravados o item básico, para o aviso "em falta no site", e o que já esteve à venda na loja. A execução conta os demais como ignorados por regra, sem erro. Quando um deles chega com estoque, é cadastrado na mesma coleta, sem esperar a importação de domingo. As fontes com essa regra ficam em `PRICE_COLLECTION_SKIP_NEVER_STOCKED_SOURCES` (padrão `nagumo_delivery`), e ela vale loja a loja.
 - Bandeira `NGM_36_M`: preço condicionado a **Meu Nagumo**, preservado separadamente. Não há validade explícita: `validUntil` e `promotionValidUntil` ficam nulos. Não se fabrica prazo diário.
 - No recorte inicial: 472 registros, 462 preços válidos, 10 descartados por preço normal ausente/inválido. Esses números são históricos; consulte as execuções administrativas para a coleta atual.
 

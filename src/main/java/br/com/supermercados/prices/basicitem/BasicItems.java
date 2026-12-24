@@ -1,5 +1,6 @@
 package br.com.supermercados.prices.basicitem;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -47,6 +48,19 @@ public final class BasicItems {
         String words = CatalogKey.words(productName);
 
         return ALL.stream().filter(item -> item.matches(words)).findFirst();
+    }
+
+    public static Optional<BasicItemMatch> matchPackage(
+        String productName,
+        String packageDescription,
+        BigDecimal quantity,
+        String unit) {
+
+        return match(productName)
+                .map(item -> new BasicItemMatch(
+                    item,
+                    item.packageAmount(productName, packageDescription, quantity, unit).orElse(null)))
+                .filter(match -> match.packageAmount() != null || match.item().measure() == Measure.UN);
     }
 
     public static List<BasicItem> search(String query) {
