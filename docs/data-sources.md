@@ -25,6 +25,7 @@ Continuam fora: agregador de delivery (iFood, Rappi), que bloqueia coleta e cobr
 | Atacadão São Geraldo, Resende e Benfica (Rio de Janeiro) | E-commerce Atacadão (VTEX) | Coletados (Benfica desde 24/12/2026, sem eletrônicos, roupas, papelaria, automotivo, esporte e jardinagem). O campo `gtin` traz código interno, não EAN. As unidades são registradas na subida por `AtacadaoStoreDirectory`. |
 | Açougue Rezende Vista Alegre (Barra Mansa) | Loja própria no OlaClick ([acouguerezende.ola.click](https://acouguerezende.ola.click)) | Coletado desde 01/12/2026, no endereço atual desde 24/12/2026. Carnes e mercearia, cerca de 450 itens. Ver [a pesquisa de 01/12/2026](#mercados-pesquisados-em-01122026). |
 | Padaria Vitória Centro (Barra do Piraí), Mercadinho Delivery Centro e Hortifruti do Julinho Leve Mais Barroso (Valença) | Cardápio público do DeliveryOn | Coletados desde 02/12/2026. Na leitura real de 02/12/2026: 1.511, 132 e 29 itens. Ver [DeliveryOn](#deliveryon). |
+| Açougue Beira Rio Centro (Barra do Piraí) | Cardápio público do DeliveryOn | Adicionado em 24/12/2026. Na leitura real: 84 itens. Ver [a pesquisa de 24/12/2026](#mercados-pesquisados-em-24122026). |
 
 ### Mercados retirados em 10/2026
 
@@ -244,6 +245,42 @@ Entrou a cidade do Rio de Janeiro (o município), só com redes grandes e atacad
 O item vendido por peso usa o preço de 1 kg: na VTEX, `Price` já é por kg quando `measurementUnit` é `kg`. Se a região passar a ter outra loja, ou se uma página vier com menos itens do que o anunciado, a leitura para em vez de gravar preço de outra unidade.
 
 **Carga.** A leitura real do Prezunic foi gravada quatro vezes em um banco de teste: 50 MB na primeira importação (uns 7 KB por oferta, com o produto) e de 6 a 8 MB a cada rodada, que a compactação noturna devolve quando o preço não muda. As quatro redes ligadas somam cerca de 21,3 mil ofertas e 64 mil linhas de preço por dia, uns 150 MB na entrada. Depois, a estimativa é de 6 a 7 MB por dia (uma linha de menor preço por produto e dia, mais uns 8% de preços que mudam), perto de 1,2 GB ao fim dos 180 dias de histórico. A leitura leva uns 4 minutos no Prezunic, 3 no Princesa, 2 no Sam's Club e 17 no Atacadão por rodada, medidos no computador local. Se a VPS sentir, o primeiro a desligar é o Atacadão Benfica. `PREZUNIC_ENABLED`, `PRINCESA_ENABLED`, `SAMS_CLUB_ENABLED` e `ATACADAO_BENFICA_ENABLED` (padrão `true`) desligam cada uma sem mudar o código.
+
+### Mercados pesquisados em 24/12/2026
+
+Varredura das seis cidades (o município do Rio de Janeiro é tratado à parte). A regra de entrada não mudou. VipCommerce, Instabuy, iFood, Pague Bem Menos e o Venturão no DeliveryOn seguem fechados e não entraram na pesquisa. **Entrou um mercado novo**, um açougue; nenhum supermercado completo novo foi encontrado com loja online acessível.
+
+| Cidade | Mercado / unidade | Site / plataforma | Situação | Motivo e evidência |
+| --- | --- | --- | --- | --- |
+| Barra do Piraí | Açougue Beira Rio, Avenida Ramiro Jaime da Fonseca, 32, Centro | [DeliveryOn](https://web.deliveryon.com.br/cardapio/beirario) | **Adicionado** (`acougue_beira_rio_barra_do_pirai`) | Passou nas duas varreduras anteriores porque elas filtravam o sitemap pelo nome, e o endereço é só `beirario`. A leitura real com o coletor trouxe 84 itens e nenhum descarte: 41 com preço por kg escrito no nome (carnes, miúdos e frios), além de temperos, molhos, bebidas e carvão. `lastmod` de 04/12/2026 e preços no patamar do vizinho Açougue da Tereza, lido no mesmo dia: patinho a R$ 52,90 (R$ 51,90 na Tereza), acém a R$ 45,90 (R$ 44,90) e filé de peito a R$ 24,90 nos dois. A página avisa que o valor final varia com o corte: é o peso que varia, não o preço do kg. O servidor de imagens do DeliveryOn respondeu 403, então o logo não foi baixado. |
+| Barra do Piraí | Açougue da Tereza, Travessa Assumpção, 37, Centro | [DeliveryOn](https://web.deliveryon.com.br/cardapio/acouguedatereza) | Pendente (decisão do responsável) | Mesma situação de 15/12/2026: 35 itens, e nenhum corte diz se o preço é por kg. Os valores batem com os do Beira Rio por kg, mas a página não escreve a unidade. |
+| Barra do Piraí | Mercearia do Tio Paulinho, Restaurante Raquel e Peixaria Precioso | DeliveryOn | Fora | A mercearia e o restaurante vendem refeição pronta (o Tio Paulinho tem 6 itens). A peixaria cobra por peso aproximado. |
+| Barra do Piraí | Supermercado Emas (Muqueca), Federal (Praça Heitor Vale) e FAN | Diretório | Fora | Nenhum site no cadastro e nenhuma loja online encontrada. |
+| Barra do Piraí e Valença | Casa do Arroz | casadoarroz.com.br | Fora | O site tem encarte, cartão e a área do cliente na Bnex. Não há loja online. |
+| Barra do Piraí e Valença | Venturão | venturao.com.br | Fora | O site só divulga encarte, aplicativo e delivery por contato. As lojas da Instabuy não foram consultadas. |
+| Valença | Padaria A Jóia do Nilo, Rua Comendador Araújo Leite, 127, Centro | [DeliveryOn](https://web.deliveryon.com.br/cardapio/ajoiadonilo) | Pendente (decisão do responsável) | 333 itens: cerca de um terço é cafeteria e padaria (lanches, sucos, bolos), e o resto é item embalado de mercearia, laticínios, biscoitos e bebidas. Não é mercado, e os preços são de conveniência (Coca-Cola 2L a R$ 16,90). |
+| Valença | Padaria Faculdade do Pão (150 itens), Legran (87), Reis do Pão (58) e Quase Tudo Tem (21) | DeliveryOn | Fora | Padarias e lanchonete. A Faculdade do Pão, no mesmo endereço do Mercadinho Delivery, tem só 19 itens de mercearia. |
+| Valença | Magalhães e Soares (distribuidoras de bebidas) | DeliveryOn | Fora | Vendem bebidas. |
+| Barra Mansa | VERJ, Rua Santa Luzia, 190, Vista Alegre, e Rua Arthur Oscar, 534, Vila Nova | [verjsupermercados.com.br](https://verjsupermercados.com.br/) | Fora por enquanto | O site diz "Em breve, suas compras a um clique. Estamos preparando nossa loja online". É o candidato mais promissor da cidade: conferir de novo a cada varredura. |
+| Volta Redonda, Resende, Barra Mansa e Valença | Rede Supermarket: Retiro (2), Aterrado, Centro, Santa Cecília e São Lucas; Praça da Concórdia, 55 (Resende); Av. Domingos Mariano, 149 (Barra Mansa); Av. Nilo Peçanha, 308 (Valença) | redesupermarket.com.br | Fora | O botão "Compra online" está desligado nas nove lojas; o que existe é WhatsApp (Aterrado) e iFood. O endereço `smpravc.com.br`, que o diretório associa às lojas do Retiro e de Resende, leva a um domínio que não existe mais. |
+| Volta Redonda, Resende e Barra Mansa | Diga | linktr.ee/digasupermercados | Fora | Só grupo de ofertas no WhatsApp. |
+| Volta Redonda | Loja do Zé, Vila Santa Cecília | cardapi.us/lojadoze | Fora por enquanto | Continua "Site temporariamente desabilitado". |
+| Volta Redonda | Paiva, São Lucas | SiteMercado | Fora | Continua em 404. |
+| Resende | Alegria e Máximo | supermercadoalegria.com.br; maximosupermercados.com.br | Fora | O site do Alegria não tem loja; o domínio do Máximo não existe mais. |
+| Quatis | Smart Supermercado | linktr.ee/smartsupermercado | Fora | Continua com pedido por WhatsApp e aplicativo de fidelidade. |
+| Todas | Nagumo, Atacadão e Multi Market | Sites próprios | Fora | O Nagumo continua com 39 lojas, só a 036 na região. No Atacadão, só o CEP de Resende devolve vendedor (`atacadaobr207`). O Multi Market lista 46 lojas, nenhuma nas seis cidades. |
+
+| Plataforma ou base | Como foi pesquisada | Resultado e limite |
+| --- | --- | --- |
+| DeliveryOn | Páginas `/home/<cidade>` de Barra do Piraí (303 lojas), Valença (225), Volta Redonda (52), Barra Mansa (32) e Ipiabas (12), que listam todas as lojas por categoria | Substitui o filtro por nome do sitemap. A categoria é a que a loja escolheu: o Mercadinho Delivery está como restaurante. Não há página de Resende nem de Quatis. |
+| InstaDelivery | Portal das seis cidades: 58, 24, 53, 17, 12 e 3 lojas | O único mercado é o 2 Irmãos, já ativo. |
+| MenuDino e aiqfome | Páginas das seis cidades | Só restaurantes, lanches, açaí e doces. A MenuDino mostra apenas as lojas em destaque. |
+| Anota AI | Nomes dos três sitemaps (90.717 lojas) comparados com os mercados do diretório | As coincidências são de nomes comuns, e a página não informa a cidade. Nenhuma confirmada. |
+| Bendito Guia | 691 fichas de mercado, mercearia, hortifruti, açougue e afins nas seis cidades, escolhidas pelo nome entre 29.793 empresas do sitemap | 86 trazem link: redes já avaliadas, Instagram, Facebook e domínios que não existem mais. Nenhuma loja online nova. Ficha sem link **não prova** que o mercado não venda online. |
+| Solutudo e Apontador | Uma tentativa em cada | Recusaram o acesso (403) e não foram mais consultados. |
+| OlaClick, Kyte, Goomer, Cardápio Web, Osuper, Mercadapp, SiteMercado, DeliveryVip e Mercafácil | Buscas na web por cidade e tipo de mercado | Não publicam lista por cidade, e a busca quase não mostra loja pequena. |
+
+**Cobertura.** A meta de três supermercados completos por cidade continua cumprida só em Volta Redonda. O que falta nas outras cinco está nas redes da VipCommerce (Bramil, Spani, Royal e Pérola) e da Instabuy (365 e Venturão), que dependem de autorização.
 
 ### iFood em Volta Redonda (25/11/2026)
 
