@@ -2,7 +2,7 @@
 
 A expansão de 18/09/2026, com novas unidades, protocolos, limites e operação, está documentada em [volta-redonda-expansion.md](volta-redonda-expansion.md). O recorte de duas fontes abaixo é o registro do MVP anterior.
 
-O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3` (o Rio de Janeiro já estava nela e só passou a ser atendido em 24/12/2026), Barra do Piraí e Valença na `V64`, Quatis na `V68` e Piraí na `V69`. Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
+O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3` (o Rio de Janeiro já estava nela e só passou a ser atendido em 24/12/2026), Barra do Piraí e Valença na `V64`, Quatis na `V68`, Piraí na `V69` e Porto Real e Itatiaia na `V70`. As duas últimas não têm mercado próprio: são atendidas por [lojas de cidades vizinhas que entregam nelas](#lojas-que-entregam-em-cidade-vizinha). Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
 
 Os coletores automáticos implementam `SupermarketCollector` e entregam um catálogo normalizado ao mesmo domínio de ingestão. A ausência de uma integração não é convertida em dados inventados.
 
@@ -339,9 +339,9 @@ Pesquisa para levar o Gomo a três cidades vizinhas, com a mesma regra de entrad
 
 ### Porto Real, Itatiaia e Rio Claro (24/12/2026)
 
-Pesquisa para incluir as três cidades fluminenses. A regra de entrada não mudou. **Nenhuma entrou**: não foi encontrado mercado com unidade em uma delas e preço atual publicado em loja online acessível. Por isso não há cidade em `ServedCity`, migração nem coletor novo. Rio Claro aqui é a do estado do Rio (CEP 27460-000, DDD 24), que as buscas confundem com a de São Paulo (DDD 19).
+Pesquisa para incluir as três cidades fluminenses. A regra de entrada não mudou. **Nenhum mercado delas entrou**: não foi encontrado mercado com unidade em uma delas e preço atual publicado em loja online acessível. Por isso não há cidade em `ServedCity` nem coletor novo. No mesmo dia, o responsável aprovou mostrar Porto Real e Itatiaia pelas lojas vizinhas que entregam nelas; Rio Claro continua fora. Rio Claro aqui é a do estado do Rio (CEP 27460-000, DDD 24), que as buscas confundem com a de São Paulo (DDD 19).
 
-**Lojas de cidades vizinhas que entregam.** As duas já são coletadas, na cidade onde ficam. Elas não foram atribuídas a outra cidade: mostrar uma loja também onde ela só entrega é decisão do responsável e exige mudança no produto, porque hoje cada loja pertence a uma cidade.
+**Lojas de cidades vizinhas que entregam.** As duas já são coletadas, na cidade onde ficam, e continuam pertencendo a ela. Como aparecem nas cidades vizinhas está em [Lojas que entregam em cidade vizinha](#lojas-que-entregam-em-cidade-vizinha).
 
 | Cidade atendida | Loja | Evidência de 24/12/2026 | Limite |
 | --- | --- | --- | --- |
@@ -350,6 +350,20 @@ Pesquisa para incluir as três cidades fluminenses. A regra de entrada não mudo
 | Rio Claro | Nenhuma | O Atacadão não devolve loja para 27460-000, 27470-000 e 27475-000, e a simulação em 27460-000 recusou a entrega. | Pame e Ville descrevem a entrega por raio, sem citar cidade. |
 
 O Atacadão também recusou a entrega em Porto Real (27570-000).
+
+#### <a id="lojas-que-entregam-em-cidade-vizinha"></a>Lojas que entregam em cidade vizinha
+
+Em cidade sem mercado próprio com preço online, o Gomo mostra a loja de uma cidade vizinha que entrega ali e sempre diz onde ela fica ("Fica em Quatis, entrega em Porto Real"). São só dois pares, aprovados em 24/12/2026.
+
+| Cidade | Loja | Dias | Taxa e pedido mínimo |
+| --- | --- | --- | --- |
+| Porto Real | Estrela Supermercados (Quatis) | Segunda a sábado; Bulhões e Parque Mariana, terça a sexta | Não publicados. Os dados da página trazem `price` 0.00 em todos os horários e `price` nulo em todas as regiões; isso não prova entrega grátis, então o Gomo não afirma nada. As páginas públicas não falam em valor mínimo. |
+| Itatiaia, inclusive Penedo | Atacadão Resende | Não publicados por cidade. A simulação de um item devolveu 1 dia útil. | Não publicados. A central de ajuda (`sac-fale-conosco-front.cloud.carrefour.com.br`) respondeu 403, e a consulta ao Atacadão parou ali. A região dos CEPs 27580-000 e 27598-000 continua devolvendo a loja de Resende. |
+
+- A tabela `store_delivery_areas` (`V70`) liga fonte e referência da loja à cidade atendida, porque a loja nasce na coleta e o id dela muda de banco para banco. A visão `store_deliveries` resolve o id: em produção a entrega vale assim que a migração roda, e em banco novo, quando a loja é coletada.
+- A loja, o preço e a coleta não são duplicados. `GET /api/v1/stores` devolve `cityId` (onde a loja fica) e `deliveries` (onde ela só entrega).
+- Para incluir ou tirar um par, crie uma migração que altere `store_delivery_areas`. Confira antes a página de entrega da loja; `delivery_days` só leva o que ela publica.
+- A compra registrada em "Minha economia" continua na cidade da loja e é comparada com os mercados de lá.
 
 | Cidade | Mercados | Situação | Motivo e evidência |
 | --- | --- | --- | --- |

@@ -10,15 +10,15 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white" alt="Java 21">
   <img src="https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot 4.1">
-  <img src="https://img.shields.io/badge/PostgreSQL-60_migrações_Flyway-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL + Flyway">
+  <img src="https://img.shields.io/badge/PostgreSQL-62_migrações_Flyway-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL + Flyway">
   <img src="https://img.shields.io/badge/Spring_Security-tokens_opacos-6DB33F?logo=springsecurity&logoColor=white" alt="Spring Security">
-  <img src="https://img.shields.io/badge/testes-2243-success" alt="2.243 testes">
+  <img src="https://img.shields.io/badge/testes-2311-success" alt="2.311 testes">
   <img src="https://img.shields.io/badge/deploy-GitHub_Actions_→_VPS-2088FF?logo=githubactions&logoColor=white" alt="Deploy contínuo">
 </p>
 
 ## O que é
 
-O Gomo é um **SaaS com backend em Java/Spring Boot**, do scraping ao deploy: **27 lojas** com venda online integradas em Volta Redonda, Barra Mansa, Resende, Barra do Piraí, Valença, Quatis, Piraí e Rio de Janeiro (7 delas sem preço atual desde 25/11/2026, veja [as fontes](docs/data-sources.md#vipcommerce-fora-do-ar-desde-25112026)), coletadas **4 vezes por dia**, num catálogo de **~10 mil produtos comparáveis** (incluindo hortifrúti e açougue por kg). Tem contas com verificação de e-mail, plano gratuito com limites e assinatura do plano pago.
+O Gomo é um **SaaS com backend em Java/Spring Boot**, do scraping ao deploy: **27 lojas** com venda online integradas em Volta Redonda, Barra Mansa, Resende, Barra do Piraí, Valença, Quatis, Piraí e Rio de Janeiro (7 delas sem preço atual desde 25/11/2026, veja [as fontes](docs/data-sources.md#vipcommerce-fora-do-ar-desde-25112026)), duas delas com entrega também em Porto Real e Itatiaia, coletadas **4 vezes por dia**, num catálogo de **~10 mil produtos comparáveis** (incluindo hortifrúti e açougue por kg). Tem contas com verificação de e-mail, plano gratuito com limites e assinatura do plano pago.
 
 O valor do produto está numa regra simples e difícil de cumprir: **a busca devolve um produto genérico ("Coca-Cola 2 L"), nunca o anúncio de cada loja, e a comparação mostra só mercados com preço real e atual.** Nada de linha "indisponível" ou preço vencido.
 
@@ -61,6 +61,7 @@ Detalhes em [`docs/generic-catalog.md`](docs/generic-catalog.md) e [`docs/produc
 
 - **Contas:** cadastro com verificação de e-mail, recuperação de senha com token de uso único, troca de senha, "sair de todos os aparelhos" e, pela LGPD, cópia dos dados para baixar e exclusão da conta na hora.
 - **Busca** que entende tamanho ("coca 1 litro") e só devolve itens com preço atual na cidade.
+- **Entrega de cidade vizinha:** onde não há mercado próprio com preço online, aparece a loja vizinha que entrega ali, sempre dizendo em que cidade ela fica.
 - **Comparação** por produto e por lista, do mais barato ao mais caro, com histórico de preços e um veredito em uma linha: menor preço do período, abaixo do preço de sempre, preço de sempre ou "vale esperar".
 - **Preço de sempre** com uma definição só (média do menor preço de cada dia nos 30 dias antes de hoje, tabela `daily_lowest_prices` mantida por trigger), usada pelo veredito, pelo alerta, pelas ofertas e pela "Hora de estocar".
 - **Ofertas da semana** em página pública (`/ofertas`, no sitemap): o que está pelo menos 10% abaixo do preço de sempre em cada mercado agora, com busca por palavra (sem acento, no nome, na marca e no mercado) e filtro de mercado e corredor; no Premium, só o que está nas listas da pessoa.
@@ -110,8 +111,8 @@ A interface web (`frontend/`, em React) consome só a API `/api/v1` e é publica
 
 ## Qualidade e entrega
 
-- **2.243 testes**: 2.118 no backend (JUnit 5, Spring Boot Test e MockMvc) — parsers dos coletores com fixtures reais de cada site, regras do catálogo genérico, comparação de listas, limites do plano, autenticação e persistência — e 125 no frontend (Vitest) para as contas que envolvem dinheiro, a rota, a fila do modo "No mercado", o celular dos avisos no WhatsApp e os grupos da barra lateral.
-- **60 migrações Flyway** versionadas, com o Hibernate só validando o schema.
+- **2.311 testes**: 2.172 no backend (JUnit 5, Spring Boot Test e MockMvc) — parsers dos coletores com fixtures reais de cada site, regras do catálogo genérico, comparação de listas, limites do plano, autenticação e persistência — e 139 no frontend (Vitest) para as contas que envolvem dinheiro, a rota, a fila do modo "No mercado", o celular dos avisos no WhatsApp e os grupos da barra lateral.
+- **62 migrações Flyway** versionadas, com o Hibernate só validando o schema.
 - **Deploy contínuo:** push na `main` → GitHub Actions (testes com PostgreSQL descartável, testes e build do frontend) → SSH com *forced command* na VPS → `deploy.sh <sha>`, que faz backup do banco antes das migrations. A chave do deploy só aceita esse comando.
 - **Docker Compose** com API, PostgreSQL e Mailpit para rodar o ambiente completo.
 
