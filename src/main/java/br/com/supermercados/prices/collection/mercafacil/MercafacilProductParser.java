@@ -10,9 +10,14 @@ import tools.jackson.databind.JsonNode;
 
 final class MercafacilProductParser {
 
+    private static final String INTERNAL_MARK = "<<<";
+
     CollectedProduct parse(JsonNode product, MercafacilPage page, MercafacilStoreDefinition store) {
         String id = required(product, "id");
         String name = required(product, "name").strip();
+
+        if (name.contains(INTERNAL_MARK)) {throw new IllegalArgumentException("Cadastro marcado pela loja como fora de venda");}
+
         String measurement = product.path("quantityDescription").asString("").strip();
         String unit = page.resolve(product.path("unitOfMeasurement")).path("abbreviation").asString("");
 

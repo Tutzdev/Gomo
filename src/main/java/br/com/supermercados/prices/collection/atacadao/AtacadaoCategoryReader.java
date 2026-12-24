@@ -151,7 +151,7 @@ final class AtacadaoCategoryReader {
         return facets;
     }
 
-    private static String path(JsonNode category) {
+    static String path(JsonNode category) {
         String path = URI.create(category.path("href").asString().strip()).getPath();
 
         if (!path.matches("/[a-z0-9/-]+")) {throw new IllegalStateException("Categoria inválida");}

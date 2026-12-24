@@ -45,7 +45,7 @@ public final class MercafacilCollector implements SupermarketCollector {
     public CollectedCatalog collect() {
         PublicCatalogHttp http = new PublicCatalogHttp(delay);
         MercafacilPage home = fetch(http, "/" + store.slug() + "/categorias");
-        List<JsonNode> departments = home.objects("StoreDepartment");
+        List<JsonNode> departments = home.departments();
 
         if (departments.isEmpty()) {throw new IllegalStateException("Loja sem categorias públicas");}
 

@@ -92,6 +92,8 @@ final class AtacadaoCollector implements SupermarketCollector {
         for (JsonNode category : menu) {
             String path = category.path("href").asString().strip();
 
+            if (!definition.collects(AtacadaoCategoryReader.path(category))) {continue;}
+
             try {
                 var result = checkpoint.category(
                     "complete-pages-v4:" + path,

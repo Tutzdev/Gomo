@@ -22,4 +22,10 @@ public class AtacadaoConfiguration {
     SupermarketCollector atacadaoResende(ObjectMapper mapper, Clock clock) {
         return new AtacadaoCollector(AtacadaoStoreDefinition.RESENDE, mapper, clock);
     }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.collection.atacadao-benfica.enabled", havingValue = "true", matchIfMissing = true)
+    SupermarketCollector atacadaoRioDeJaneiro(ObjectMapper mapper, Clock clock) {
+        return new AtacadaoCollector(AtacadaoStoreDefinition.BENFICA, mapper, clock);
+    }
 }

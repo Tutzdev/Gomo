@@ -49,6 +49,17 @@ public class MercafacilConfiguration {
         "Rua Faustino Pinheiro, 140 - Centro - Quatis/RJ",
         ServedCity.QUATIS);
 
+    static final MercafacilStoreDefinition PRINCESA = new MercafacilStoreDefinition(
+        "princesa_copacabana",
+        "Princesa",
+        "Princesa Copacabana",
+        URI.create("https://www.princesasupermercados.com.br"),
+        "copacabana",
+        "65314468187de6b89070cf81",
+        "27833615000406",
+        "Rua Bolívar, 34 - Copacabana - Rio de Janeiro/RJ",
+        ServedCity.RIO_DE_JANEIRO);
+
     @Bean
     SupermarketCollector pameVoltaRedonda(ObjectMapper mapper, Clock clock) {
         return new MercafacilCollector(PAME, mapper, clock, Duration.ofSeconds(1));
@@ -62,5 +73,11 @@ public class MercafacilConfiguration {
     @Bean
     SupermarketCollector estrelaQuatis(ObjectMapper mapper, Clock clock) {
         return new MercafacilCollector(ESTRELA, mapper, clock, Duration.ofSeconds(1));
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.collection.princesa.enabled", havingValue = "true", matchIfMissing = true)
+    SupermarketCollector princesaRioDeJaneiro(ObjectMapper mapper, Clock clock) {
+        return new MercafacilCollector(PRINCESA, mapper, clock, Duration.ofSeconds(1));
     }
 }

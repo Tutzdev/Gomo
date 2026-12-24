@@ -44,6 +44,12 @@ public record ServedCity(
         "Rio de Janeiro",
         "RJ");
 
+    public static final ServedCity RIO_DE_JANEIRO = new ServedCity(
+        UUID.fromString("623614c4-674b-4e6d-a252-2eafbd98be97"),
+        "Rio de Janeiro",
+        "Rio de Janeiro",
+        "RJ");
+
     public String label() {
         return name + "/" + stateCode;
     }

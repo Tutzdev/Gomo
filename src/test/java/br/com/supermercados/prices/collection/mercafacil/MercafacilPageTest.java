@@ -21,11 +21,37 @@ class MercafacilPageTest {
     void storesEachMarketInItsOwnCity() {
         assertThat(MercafacilConfiguration.PAME.metadata().cityId()).isEqualTo(ServedCity.VOLTA_REDONDA.id());
         assertThat(MercafacilConfiguration.ESTRELA.metadata().cityId()).isEqualTo(ServedCity.QUATIS.id());
+        assertThat(MercafacilConfiguration.PRINCESA.metadata().cityId()).isEqualTo(ServedCity.RIO_DE_JANEIRO.id());
 
         assertThat(MercafacilConfiguration.ESTRELA.metadata().storeSourceReference()).isEqualTo("mercafacil:1");
 
         assertThat(MercafacilConfiguration.ESTRELA.metadata().sourceBaseUrl())
                 .isEqualTo("https://www.estrelaquatis.com.br/loja");
+    }
+
+    @Test
+    void readsTheDepartmentsOfAChainThatPublishesThemAsAShowcase() throws Exception {
+        MercafacilPage page = page("princesa-copacabana-categories");
+
+        assertThat(page.departments())
+                .extracting(department -> department.path("slug").asString())
+                .containsExactly("promocoes", "carnes-e-pescados", "hortifruti");
+
+        assertThat(page.objects("Store")).singleElement().satisfies(identity -> {
+            assertThat(identity.path("id").asString()).isEqualTo(MercafacilConfiguration.PRINCESA.storeId());
+            assertThat(identity.path("cnpj").asString()).isEqualTo(MercafacilConfiguration.PRINCESA.cnpj());
+            assertThat(identity.path("slug").asString()).isEqualTo(MercafacilConfiguration.PRINCESA.slug());
+        });
+    }
+
+    @Test
+    void findsTheRecordGluedToTheEndOfALengthDelimitedText() {
+        String html = """
+                <script>self.__next_f.push([1,"23:Td,<p>Ação</p>11:{\\"__typename\\":\\"Store\\",\\"id\\":\\"7\\"}\\n"])</script>
+                """;
+
+        assertThat(new MercafacilPage(html, mapper).objects("Store")).singleElement()
+                .satisfies(store -> assertThat(store.path("id").asString()).isEqualTo("7"));
     }
 
     @Test
@@ -69,6 +95,16 @@ class MercafacilPageTest {
         product.putArray("variants").addObject().put("name", "sabores variados");
         assertThatThrownBy(() -> new MercafacilProductParser().parse(product, page, store))
                 .hasMessageContaining("individual");
+    }
+
+    @Test
+    void refusesTheProductTheStoreItselfMarkedAsInactive() throws Exception {
+        MercafacilPage page = page("pame-department");
+        ObjectNode product = (ObjectNode) page.objects("EcommerceProduct").getFirst().deepCopy();
+        product.put("name", "Lagarto Plano Bovino Pedaço kg <<< INATIVO >>>");
+
+        assertThatThrownBy(() -> new MercafacilProductParser().parse(product, page, store))
+                .hasMessageContaining("fora de venda");
     }
 
     private MercafacilPage page(String name) throws Exception {

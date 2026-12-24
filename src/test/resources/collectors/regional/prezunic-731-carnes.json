@@ -1,0 +1,77 @@
+{
+ "products": [
+  {
+   "productId": "6821",
+   "productName": "Acém Bovino em Cubos",
+   "brand": "FEITO POR NOS",
+   "link": "/acem-bovino-em-cubos-1474546/p",
+   "categories": [
+    "/Carnes e Aves/Carnes/Bovinas/",
+    "/Carnes e Aves/Carnes/",
+    "/Carnes e Aves/"
+   ],
+   "items": [
+    {
+     "itemId": "7368",
+     "nameComplete": "Acém Bovino em Cubos",
+     "ean": "105519",
+     "measurementUnit": "kg",
+     "unitMultiplier": 0.55,
+     "images": [
+      {
+       "imageUrl": "https://prezunic.vtexassets.com/arquivos/ids/181383/65678b131ef37396807617ff.jpg?v=638368814310230000"
+      }
+     ],
+     "sellers": [
+      {
+       "sellerId": "1",
+       "commertialOffer": {
+        "Price": 49.99,
+        "ListPrice": 49.99,
+        "AvailableQuantity": 10000,
+        "PriceValidUntil": "2027-12-24T04:41:54Z"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productId": "7285",
+   "productName": "Bacon Fatiado Aurora 250g",
+   "brand": "AURORA",
+   "link": "/bacon-fatiado-aurora-250g-1441479/p",
+   "categories": [
+    "/Carnes e Aves/Carnes/Suínas/",
+    "/Carnes e Aves/Carnes/",
+    "/Carnes e Aves/"
+   ],
+   "items": [
+    {
+     "itemId": "7441",
+     "nameComplete": "Bacon Fatiado Aurora 250g",
+     "ean": "7891164003050",
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "images": [
+      {
+       "imageUrl": "https://prezunic.vtexassets.com/arquivos/ids/206303/65b7c49806624f678e27de3c.jpg?v=638421390328700000"
+      }
+     ],
+     "sellers": [
+      {
+       "sellerId": "1",
+       "commertialOffer": {
+        "Price": 21.99,
+        "ListPrice": 21.99,
+        "AvailableQuantity": 10000,
+        "PriceValidUntil": "2027-12-24T04:41:54Z"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "recordsFiltered": 2
+}

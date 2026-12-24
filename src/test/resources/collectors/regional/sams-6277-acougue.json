@@ -1,0 +1,77 @@
+{
+ "products": [
+  {
+   "productId": "78597",
+   "productName": "Bacon Fatiado Haciendas Caixa 200g",
+   "brand": "Haciendas",
+   "link": "/bacon-fatiado-haciendas-200g-7898934008314/p",
+   "categories": [
+    "/Açougue/Carne Suína/Carne Suína/",
+    "/Açougue/Carne Suína/",
+    "/Açougue/"
+   ],
+   "items": [
+    {
+     "itemId": "78737",
+     "nameComplete": "Bacon Fatiado Haciendas Caixa 200g",
+     "ean": "7898934008314",
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "images": [
+      {
+       "imageUrl": "https://samsclub.vtexassets.com/arquivos/ids/161933/BaconFatiadoHaciendas200g.jpg?v=637486494965800000"
+      }
+     ],
+     "sellers": [
+      {
+       "sellerId": "1",
+       "commertialOffer": {
+        "Price": 18.98,
+        "ListPrice": 22.9,
+        "AvailableQuantity": 10000,
+        "PriceValidUntil": "2027-12-24T04:42:37Z"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "productId": "96812",
+   "productName": "Contra Filé Resfriado Maturatta Peça Aprox. 1,3Kg",
+   "brand": "Maturatta",
+   "link": "/contra-file-resfriado-maturatta-aprox-13kg-3182000000000/p",
+   "categories": [
+    "/Açougue/Carne Bovina/Carne Bovina/",
+    "/Açougue/Carne Bovina/",
+    "/Açougue/"
+   ],
+   "items": [
+    {
+     "itemId": "96541",
+     "nameComplete": "Contra Filé Resfriado Maturatta Peça Aprox. 1,3Kg",
+     "ean": "0203182000008",
+     "measurementUnit": "kg",
+     "unitMultiplier": 1.3,
+     "images": [
+      {
+       "imageUrl": "https://samsclub.vtexassets.com/arquivos/ids/163510/contrafileresfriadomaturattaaprox.13kg.jpg?v=637550583618400000"
+      }
+     ],
+     "sellers": [
+      {
+       "sellerId": "1",
+       "commertialOffer": {
+        "Price": 69.98,
+        "ListPrice": 72.98,
+        "AvailableQuantity": 10000,
+        "PriceValidUntil": "2027-12-24T04:40:15Z"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "recordsFiltered": 2
+}

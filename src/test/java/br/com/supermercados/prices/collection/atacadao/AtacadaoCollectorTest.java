@@ -26,6 +26,12 @@ class AtacadaoCollectorTest {
              "postalCode":"27525-598","latitude":-22.47413244557053,"longitude":-44.50783239636526}
             """;
 
+    private static final String BENFICA_STORE = """
+            {"accountName":"atacadaobr249","storeName":"Loja - Benfica","type":"loja","slug":"benfica",
+             "street":"Avenida Brasil, 3702","neighborhood":"Manguinhos","city":"Rio de Janeiro","uf":"RJ",
+             "postalCode":"20930-040","latitude":-22.88012767020989,"longitude":-43.23904053021533}
+            """;
+
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Test
@@ -51,6 +57,18 @@ class AtacadaoCollectorTest {
         assertThat(resende.code()).isNotEqualTo(saoGeraldo.code());
         assertThat(resende.storeSourceReference()).isEqualTo("atacadao:store:207");
         assertThat(resende.cityId()).isEqualTo(ServedCity.RESENDE.id());
+    }
+
+    @Test
+    void benficaBelongsToRioDeJaneiroAndLeavesElectronicsAndClothingOut() {
+        AtacadaoStoreDefinition benfica = AtacadaoStoreDefinition.BENFICA;
+
+        assertThat(benfica.metadata().cityId()).isEqualTo(ServedCity.RIO_DE_JANEIRO.id());
+        assertThat(benfica.metadata().storeSourceReference()).isEqualTo("atacadao:store:249");
+        assertThat(benfica.collects("/mercearia")).isTrue();
+        assertThat(benfica.collects("/eletronicos-e-eletroportateis")).isFalse();
+        assertThat(benfica.collects("/vestuario")).isFalse();
+        assertThat(AtacadaoStoreDefinition.RESENDE.collects("/vestuario")).isTrue();
     }
 
     @Test
@@ -84,6 +102,13 @@ class AtacadaoCollectorTest {
                     assertThat(product.promotionalPrice()).isEqualByComparingTo("11.09");
                     assertThat(product.promotionCondition()).contains("mínimo 6");
                 });
+    }
+
+    @Test
+    void acceptsBenficaAsTheSitePublishesIt() {
+        AtacadaoCollector benfica = new AtacadaoCollector(AtacadaoStoreDefinition.BENFICA, mapper, Clock.systemUTC());
+
+        assertThatCode(() -> benfica.requireStore(mapper.readTree(BENFICA_STORE))).doesNotThrowAnyException();
     }
 
     @Test

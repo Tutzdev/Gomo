@@ -3,6 +3,7 @@ package br.com.supermercados.prices.collection.atacadao;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 import br.com.supermercados.prices.collection.CollectedStore;
 import br.com.supermercados.prices.collection.CollectorMetadata;
@@ -17,7 +18,8 @@ record AtacadaoStoreDefinition(
         String streetAddress,
         BigDecimal latitude,
         BigDecimal longitude,
-        ServedCity city) {
+        ServedCity city,
+        Set<String> skippedDepartments) {
 
     static final String DIRECTORY_SOURCE_CODE = "atacadao_reviewed_flyers";
 
@@ -30,7 +32,8 @@ record AtacadaoStoreDefinition(
         "Rodovia dos Metalúrgicos, 1085 - São Geraldo",
         new BigDecimal("-22.521388"),
         new BigDecimal("-44.080095"),
-        ServedCity.VOLTA_REDONDA);
+        ServedCity.VOLTA_REDONDA,
+        Set.of());
 
     static final AtacadaoStoreDefinition RESENDE = new AtacadaoStoreDefinition(
         "atacadao_resende_online",
@@ -41,9 +44,28 @@ record AtacadaoStoreDefinition(
         "Av. Francisco Fortes Filho, 5 - Jardim Aliança",
         new BigDecimal("-22.474132"),
         new BigDecimal("-44.507832"),
-        ServedCity.RESENDE);
+        ServedCity.RESENDE,
+        Set.of());
 
-    static final List<AtacadaoStoreDefinition> STORES = List.of(SAO_GERALDO, RESENDE);
+    static final AtacadaoStoreDefinition BENFICA = new AtacadaoStoreDefinition(
+        "atacadao_benfica_online",
+        "Atacadão Benfica",
+        249,
+        "benfica",
+        "20930-040",
+        "Avenida Brasil, 3702 - Manguinhos",
+        new BigDecimal("-22.880128"),
+        new BigDecimal("-43.239041"),
+        ServedCity.RIO_DE_JANEIRO,
+        Set.of(
+            "/automotivo",
+            "/eletronicos-e-eletroportateis",
+            "/esporte-e-lazer",
+            "/jardinagem",
+            "/papelaria",
+            "/vestuario"));
+
+    static final List<AtacadaoStoreDefinition> STORES = List.of(SAO_GERALDO, RESENDE, BENFICA);
 
     private static final String CHAIN_NAME = "Atacadão";
     private static final String CHAIN_REFERENCE = "atacadao:chain";
@@ -59,6 +81,10 @@ record AtacadaoStoreDefinition(
 
     String postalCodeDigits() {
         return postalCode.replace("-", "");
+    }
+
+    boolean collects(String departmentPath) {
+        return !skippedDepartments.contains(departmentPath);
     }
 
     CollectedStore store() {

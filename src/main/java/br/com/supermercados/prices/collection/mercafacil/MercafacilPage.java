@@ -27,19 +27,56 @@ final class MercafacilPage {
             }
         }
 
-        for (String line : content.toString().split("\n")) {
-            int separator = line.indexOf(':');
-
-            if (separator < 1) {continue;}
-
-            String json = line.substring(separator + 1);
-
-            if (json.startsWith("{") || json.startsWith("[")) {
-                records.put(line.substring(0, separator), mapper.readTree(json));
-            }
-        }
+        readRows(content.toString(), mapper);
 
         if (records.isEmpty()) {throw new IllegalStateException("A página pública não contém um catálogo reconhecido");}
+    }
+
+    private void readRows(String content, ObjectMapper mapper) {
+        int position = 0;
+
+        while (position < content.length()) {
+            int separator = content.indexOf(':', position);
+
+            if (separator < 0) {return;}
+
+            if (content.startsWith("T", separator + 1)) {
+                position = endOfText(content, separator + 2);
+                continue;
+            }
+
+            int lineBreak = content.indexOf('\n', separator);
+            int end = lineBreak < 0 ? content.length() : lineBreak;
+            String json = content.substring(separator + 1, end);
+
+            if (json.startsWith("{") || json.startsWith("[")) {
+                records.put(content.substring(position, separator).strip(), mapper.readTree(json));
+            }
+
+            position = end + 1;
+        }
+    }
+
+    private static int endOfText(String content, int lengthStart) {
+        int comma = content.indexOf(',', lengthStart);
+        int remainingBytes = Integer.parseInt(content.substring(lengthStart, comma), 16);
+        int position = comma + 1;
+
+        while (remainingBytes > 0 && position < content.length()) {
+            int character = content.codePointAt(position);
+            remainingBytes -= utf8Length(character);
+            position += Character.charCount(character);
+        }
+
+        return position;
+    }
+
+    private static int utf8Length(int character) {
+        if (character < 0x80) {return 1;}
+
+        if (character < 0x800) {return 2;}
+
+        return character < 0x10000 ? 3 : 4;
     }
 
     List<JsonNode> objects(String typename) {
@@ -47,6 +84,12 @@ final class MercafacilPage {
         records.values().forEach(record -> visit(record, typename, matches));
 
         return List.copyOf(matches.values());
+    }
+
+    List<JsonNode> departments() {
+        List<JsonNode> departments = objects("StoreDepartment");
+
+        return departments.isEmpty() ? objects("ShowcaseDepartment") : departments;
     }
 
     JsonNode pagination() {

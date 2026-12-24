@@ -2,6 +2,7 @@ package br.com.supermercados.prices;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import br.com.supermercados.prices.collection.ServedCity;
 import br.com.supermercados.prices.support.PostgresTestDatabase;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -35,6 +36,8 @@ class PricesApplicationTests {
 	@Test
 	void contextLoadsWithVerifiedStoreDirectoryAndNoInventedProductsOrPrices() {
 		assertThat(jdbc.queryForObject("select count(*) from cities", Integer.class)).isEqualTo(7);
+		assertThat(jdbc.queryForObject("select name from cities where id = ?", String.class, ServedCity.RIO_DE_JANEIRO.id()))
+				.isEqualTo(ServedCity.RIO_DE_JANEIRO.name());
 		assertThat(jdbc.queryForObject("select count(*) from stores", Integer.class)).isEqualTo(1);
 		assertThat(jdbc.queryForObject("select source_reference from stores", String.class))
 				.isEqualTo("https://redesupermarket.com.br/lojas/supermarket-aterrado/");
