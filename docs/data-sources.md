@@ -2,7 +2,7 @@
 
 A expansão de 18/09/2026, com novas unidades, protocolos, limites e operação, está documentada em [volta-redonda-expansion.md](volta-redonda-expansion.md). O recorte de duas fontes abaixo é o registro do MVP anterior.
 
-O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3` (o Rio de Janeiro já estava nela e só passou a ser atendido em 24/12/2026), Barra do Piraí e Valença na `V64` e Quatis na `V68`. Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
+O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3` (o Rio de Janeiro já estava nela e só passou a ser atendido em 24/12/2026), Barra do Piraí e Valença na `V64`, Quatis na `V68` e Piraí na `V69`. Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
 
 Os coletores automáticos implementam `SupermarketCollector` e entregam um catálogo normalizado ao mesmo domínio de ingestão. A ausência de uma integração não é convertida em dados inventados.
 
@@ -27,6 +27,7 @@ Continuam fora: agregador de delivery (iFood, Rappi), que bloqueia coleta e cobr
 | Padaria Vitória Centro (Barra do Piraí), Mercadinho Delivery Centro e Hortifruti do Julinho Leve Mais Barroso (Valença) | Cardápio público do DeliveryOn | Coletados desde 02/12/2026. Na leitura real de 02/12/2026: 1.511, 132 e 29 itens. Ver [DeliveryOn](#deliveryon). |
 | Açougue Beira Rio Centro (Barra do Piraí) | Cardápio público do DeliveryOn | Adicionado em 24/12/2026. Na leitura real: 84 itens. Ver [a pesquisa de 24/12/2026](#mercados-pesquisados-em-24122026). |
 | Padaria A Jóia do Nilo Centro (Valença) | Cardápio público do DeliveryOn | Adicionada em 24/12/2026, só com itens embalados e pães simples. Na leitura real: 220 itens. Ver [a pesquisa de 24/12/2026](#mercados-pesquisados-em-24122026). |
+| Bons Amigos Centro (Piraí) | Loja própria no Sistema JJ ([bonsamigos.sistemajj.com.br](https://bonsamigos.sistemajj.com.br)) | Adicionado em 24/12/2026, com EAN. Supermercado completo: 6.310 ofertas na leitura real. Ver [Pinheiral, Piraí e Mendes](#pinheiral-pirai-e-mendes-24122026). |
 
 ### Mercados retirados em 10/2026
 
@@ -300,6 +301,41 @@ Varredura das seis cidades (o município do Rio de Janeiro é tratado à parte).
 | OlaClick, Kyte, Goomer, Cardápio Web, Osuper, Mercadapp, SiteMercado, DeliveryVip e Mercafácil | Buscas na web por cidade e tipo de mercado | Não publicam lista por cidade, e a busca quase não mostra loja pequena. |
 
 **Cobertura.** A meta de três supermercados completos por cidade continua cumprida só em Volta Redonda. O que falta nas outras cinco está nas redes da VipCommerce (Bramil, Spani, Royal e Pérola) e da Instabuy (365 e Venturão), que dependem de autorização.
+
+### <a id="pinheiral-pirai-e-mendes-24122026"></a>Pinheiral, Piraí e Mendes (24/12/2026)
+
+Pesquisa para levar o Gomo a três cidades vizinhas, com a mesma regra de entrada. **Só Piraí entrou**, com um supermercado completo. Pinheiral e Mendes ficam fora do código: nenhum mercado das duas tem, hoje, preço atual em loja online acessível. VipCommerce, Instabuy, iFood, Pague Bem Menos, Solutudo e Apontador não foram consultados.
+
+| Cidade | Mercado / unidade | Site / plataforma | Situação | Motivo e evidência |
+| --- | --- | --- | --- | --- |
+| Piraí | Bons Amigos, Rua Barão do Piraí, 504, Centro, CEP 27175-000 | [bonsamigos.sistemajj.com.br](https://bonsamigos.sistemajj.com.br) (Sistema JJ) | **Adicionado** (`bons_amigos_pirai`) | O domínio próprio, supermercadobonsamigos.com.br, leva a esse endereço, e a página publica rua, CEP e cidade, que o coletor confere a cada leitura. O `robots.txt` libera o catálogo, e o site oferece um feed de produtos "para comparadores". Ele declara que os preços vêm do caixa da loja várias vezes ao dia. As 39 áreas de entrega são de Piraí, com pedido mínimo de R$ 150,00. Leitura completa: 6.310 ofertas em 75 s, 5.786 com EAN, 232 por kg, 23 em promoção e 2 descartes. Arroz Rei da Panela T1 5kg a R$ 19,90, Óleo de Soja Vitaliv 900ml a R$ 8,39 e Leite Barra Mansa Integral 1L a R$ 5,75 (R$ 4,99 na promoção). |
+| Piraí | Mercearia da Cris (207 itens), Mercearia Guadalajara (125) e Mercearia da Vila (58) | DeliveryOn | Fora | Preços de 2021: o `lastmod` das três é de setembro de 2021, e o café de 250 g custa de R$ 6,50 a R$ 9,45 (R$ 19,90 na Jóia do Nilo no mesmo dia). |
+| Piraí | Nova Piraí Distribuidora, Camisa 10 e Ludo | DeliveryOn | Fora | Vendem bebidas, com `lastmod` de agosto e setembro de 2021. |
+| Piraí | César do Peixe | DeliveryOn | Fora | Está como peixaria, mas vende refeição pronta. |
+| Piraí | Disprol | disprolatacadista.com.br | Fora | Atacado para lojistas, com pedido por vendedor. |
+| Piraí | Arrozal, Steter, Mimerpil, SuperSouza, Economia das Laranjeiras e Serve Bem | Diretórios | Fora | Nenhuma loja online encontrada. |
+| Pinheiral | Bramil, Rua das Acácias, 17-19, Oriente, e Av. Nilton Penna Botelho, 95, São Jorge | [bramil.com.br](https://bramil.com.br/) (institucional) | Depende de autorização | Endereços confirmados no site institucional, que não traz preço. A loja online do Bramil é VipCommerce, fechada para o coletor, e não foi consultada: não se sabe se ela vende por essas unidades. |
+| Pinheiral | Padaria Kellymar, Rua Nini Cambraia, 259, Centro | [DeliveryOn](https://web.deliveryon.com.br/cardapio/padariakellymar) | Fora (decisão possível do responsável) | `lastmod` de 02/06/2026. Dos 44 itens, 30 são pães, frios por kg, biscoito e bebidas; o resto é marmitex, açaí, cestas, bolos e tortas. Não chega a 50 itens nem tem arroz, feijão, óleo ou café. |
+| Pinheiral | Oficina da Carne (6 itens) e Depósito de Bebidas Eliezer (74) | DeliveryOn | Fora | `lastmod` de setembro e outubro de 2021. O depósito vende bebidas e descartáveis. |
+| Pinheiral | Estação do Pão, Cheirinho de Pão, Feito Nany e Rainha do Peixe | DeliveryOn | Fora | Lanches, pães artesanais, bolos e marmitex. |
+| Pinheiral | Rede Supermarket, Rua Bulhões de Carvalho, 374, Rolamão | redesupermarket.com.br | Fora | "Compra online" está desligada na página da unidade. |
+| Pinheiral | Multi Mais, Praça Getúlio Vargas, 71, Centro | linktr.ee/redemultimaissupermercado | Fora | Só Instagram e WhatsApp. |
+| Pinheiral | Empório Brasil, Av. Nilton Penna Botelho, 248, São Jorge (endereço de diretório) | — | Fora | Sites de encarte citam uma loja virtual, mas supermercadoemporiobrasil.com.br não existe no DNS. |
+| Mendes | Stock Distribuidora, Rua Falcão Dias, 275 | DeliveryOn | Fora | 120 itens, com `lastmod` de 21/10/2026, mas são bebidas, gelo, espetinhos, açaí e kits. |
+| Mendes | Drogarias Povão | DeliveryOn | Fora | É farmácia. |
+| Mendes | Leal, São Luiz, Kualimp, Nagato, Mini Mercado Beira Rio, Mercearia do Agnelo e outras mercearias | Diretórios | Fora | Nenhuma loja online encontrada. |
+
+| Plataforma ou base | Como foi pesquisada | Resultado e limite |
+| --- | --- | --- |
+| DeliveryOn | Páginas `/home/<cidade>`: Pinheiral (49 lojas), Piraí (50) e Mendes (36). As 1.191 lojas do sitemap estão todas em alguma página de cidade. | Nenhum mercado com preço atual. O `lastmod` separa as lojas abandonadas em 2021. |
+| InstaDelivery | Portal: 3, 8 e 4 lojas | Só doces, lanches, pizza, churrasco e um armarinho. |
+| MenuDino | Páginas das três cidades: 1, 0 e 2 lojas em destaque | Nenhum mercado. |
+| aiqfome | Endereço das três cidades | 404. |
+| Bendito Guia | 145 fichas das três cidades, no sitemap | Um mercado (em Santanésia) e um açougue gourmet (Verdejo), sem link de loja online. |
+| Sistema JJ | Buscas na web | A plataforma não publica lista de lojas. Só o Bons Amigos foi encontrado. |
+| OlaClick, Mercafácil, Goomer, DeliveryVip, Kyte e Cardápio Web | Buscas na web por cidade e tipo de mercado | Nenhuma loja. A busca quase não mostra loja pequena, então isso **não prova** que não exista. |
+
+**Sistema JJ.** O coletor lê a página inicial, que precisa publicar o endereço esperado, e o feed `/feeds/google-products.xml`, com o catálogo inteiro em uma requisição (3,2 MB, uns 20 s). A API pública entrega os mesmos produtos em páginas de até 50, mas cada página leva os mesmos 20 s: seriam 127 consultas pesadas por rodada. O feed não informa a unidade de venda. Nome terminado em "KG", sem número antes e sem EAN, é preço de 1 kg. Nos casos em que o nome não resolve (açougue, frios e hortifruti sem EAN, ou "KG" em item com EAN, 47 na leitura de 24/12/2026), o coletor pergunta a unidade à API, um produto por vez. É assim que "Alho Nacional Roxo N° 8 KG" não vira um pacote de 8 kg e "Laranja Pera" aparece por kg. Se a API recusar, ele para de perguntar e deixa esses itens de fora. Item com nome por kg vendido por unidade é descartado. A promoção só vale dentro do período publicado. Uma busca por texto na API respondeu 504 em 24/12/2026; o coletor não usa essa busca. O milhar escrito com espaço ("1 000ML") é juntado, senão a quantidade viraria zero. O catálogo lido foi gravado em um banco de teste: 6.310 produtos e preços, sem erro, e a segunda carga não criou nada.
 
 ### iFood em Volta Redonda (25/11/2026)
 
