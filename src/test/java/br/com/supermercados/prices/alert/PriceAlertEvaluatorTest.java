@@ -67,7 +67,7 @@ class PriceAlertEvaluatorTest {
         when(prices.findById(record.getId())).thenReturn(Optional.of(record));
         when(stores.requireStore(storeId)).thenReturn(store);
         when(store.getCityId()).thenReturn(cityId);
-        when(alerts.findActiveForEvaluation(productId, cityId)).thenReturn(List.of(alert));
+        when(alerts.findActiveForEvaluation(productId, storeId, cityId)).thenReturn(List.of(alert));
         when(notifications.insertIfAbsent(any(), eq(userId), eq(alert.getId()), eq(record.getId()),
                 eq(storeId), eq(new BigDecimal("8.00")), eq(NOW))).thenReturn(1);
 
@@ -132,7 +132,7 @@ class PriceAlertEvaluatorTest {
         PriceRecord record = belowAverageScenario(productId, cityId, storeId, "8.50");
         PriceAlert twentyPercent = belowAverageAlert(productId, cityId, 20);
         PriceAlert tenPercent = belowAverageAlert(productId, cityId, 10);
-        when(alerts.findActiveForEvaluation(productId, cityId)).thenReturn(List.of(twentyPercent, tenPercent));
+        when(alerts.findActiveForEvaluation(productId, storeId, cityId)).thenReturn(List.of(twentyPercent, tenPercent));
         // Today in São Paulo is 2026-09-15: the 30 days before it, leaving today out.
         when(prices.findDailyLowestAverage(productId, cityId, LocalDate.parse("2026-08-16"),
                 LocalDate.parse("2026-09-15"), 7)).thenReturn(Optional.of(new BigDecimal("10.00")));
@@ -154,7 +154,7 @@ class PriceAlertEvaluatorTest {
         UUID cityId = UUID.randomUUID();
         UUID storeId = UUID.randomUUID();
         PriceRecord record = belowAverageScenario(productId, cityId, storeId, "1.00");
-        when(alerts.findActiveForEvaluation(productId, cityId))
+        when(alerts.findActiveForEvaluation(productId, storeId, cityId))
                 .thenReturn(List.of(belowAverageAlert(productId, cityId, 5)));
         when(prices.findDailyLowestAverage(any(), any(), any(), any(), eq(7))).thenReturn(Optional.empty());
 
@@ -173,7 +173,7 @@ class PriceAlertEvaluatorTest {
         when(stores.requireStore(storeId)).thenReturn(store);
         when(store.getCityId()).thenReturn(cityId);
         User freeOwner = new User("Conta grátis", "gratis@example.test", "not-used-by-test", NOW.minusSeconds(3600));
-        when(alerts.findActiveForEvaluation(productId, cityId)).thenReturn(List.of(new PriceAlert(freeOwner.getId(),
+        when(alerts.findActiveForEvaluation(productId, storeId, cityId)).thenReturn(List.of(new PriceAlert(freeOwner.getId(),
                 CreatePriceAlertRequest.belowAverage(productId, cityId, 10), NOW.minus(Duration.ofDays(2)))));
         when(users.findAllById(any())).thenReturn(List.of(freeOwner));
 
@@ -181,6 +181,32 @@ class PriceAlertEvaluatorTest {
 
         verify(prices, never()).findDailyLowestAverage(any(), any(), any(), any(), eq(7));
         verify(notifications, never()).insertIfAbsent(any(), any(), any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void eachAlertIsMeasuredAgainstTheUsualPriceOfItsOwnCity() {
+        UUID productId = UUID.randomUUID();
+        UUID storeCity = UUID.randomUUID();
+        UUID deliveryCity = UUID.randomUUID();
+        UUID storeId = UUID.randomUUID();
+        PriceRecord record = belowAverageScenario(productId, storeCity, storeId, "8.50");
+        PriceAlert atTheStoreCity = belowAverageAlert(productId, storeCity, 10);
+        PriceAlert atTheDeliveryCity = belowAverageAlert(productId, deliveryCity, 10);
+        when(alerts.findActiveForEvaluation(productId, storeId, storeCity))
+                .thenReturn(List.of(atTheStoreCity, atTheDeliveryCity));
+        when(prices.findDailyLowestAverage(any(), eq(storeCity), any(), any(), eq(7)))
+                .thenReturn(Optional.of(new BigDecimal("8.60")));
+        when(prices.findDailyLowestAverage(any(), eq(deliveryCity), any(), any(), eq(7)))
+                .thenReturn(Optional.of(new BigDecimal("10.00")));
+        when(notifications.insertIfAbsent(any(), any(), eq(atTheDeliveryCity.getId()), eq(record.getId()), eq(storeId),
+                eq(new BigDecimal("8.50")), eq(NOW))).thenReturn(1);
+
+        evaluator.evaluate(record.getId());
+
+        verify(notifications, never()).insertIfAbsent(any(), any(), eq(atTheStoreCity.getId()), any(), any(), any(),
+                any());
+        verify(notifications, times(1)).insertIfAbsent(any(), any(), eq(atTheDeliveryCity.getId()), any(), any(),
+                any(), any());
     }
 
     @Test
@@ -224,7 +250,7 @@ class PriceAlertEvaluatorTest {
         when(prices.findById(record.getId())).thenReturn(Optional.of(record));
         when(stores.requireStore(storeId)).thenReturn(store);
         when(store.getCityId()).thenReturn(cityId);
-        when(alerts.findActiveForEvaluation(productId, cityId)).thenReturn(List.of(alert));
+        when(alerts.findActiveForEvaluation(productId, storeId, cityId)).thenReturn(List.of(alert));
         when(users.findAllById(any())).thenReturn(List.of(owner));
         return record;
     }

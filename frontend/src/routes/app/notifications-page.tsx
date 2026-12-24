@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { EmptyState, ErrorState, SkeletonRows } from "@/components/ui/feedback";
 import { NativeButton } from "@/components/ui/native-button";
 import { PageHeading, StatusBadge } from "@/components/page/page-elements";
+import { StoreDeliveryNote } from "@/features/catalog/store-delivery-note";
 import { formatCurrency, formatDate } from "@/lib/brand";
 import { alertApi } from "@/services/gomo-api";
 import type { AlertNotification } from "@/types/api";
@@ -33,6 +34,7 @@ export function NotificationsPage() {
                     {!notification.readAt ? <StatusBadge tone="warning">Nova</StatusBadge> : null}
                   </div>
                   <p className="mt-1 text-sm text-muted">{notification.storeName} • {formatDate(notification.createdAt)}</p>
+                  <StoreDeliveryNote storeId={notification.storeId} cityId={notification.cityId} />
                   <p className="mt-1 text-xs text-muted">{alertCondition(notification)}</p>
                 </div>
               </div>

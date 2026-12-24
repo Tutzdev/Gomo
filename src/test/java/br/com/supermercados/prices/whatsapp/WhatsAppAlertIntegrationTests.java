@@ -145,6 +145,24 @@ class WhatsAppAlertIntegrationTests {
     }
 
     @Test
+    void theMessageNamesTheCityOfAStoreThatOnlyDeliversInTheCityOfTheAlert() throws Exception {
+        jdbc.update("UPDATE data_sources SET code = 'estrela_quatis_catalog' WHERE id = ?", SOURCE);
+        jdbc.update("""
+                UPDATE stores SET source_reference = 'mercafacil:1',
+                                  city_id = (SELECT id FROM cities WHERE name = 'Quatis')
+                WHERE id = ?""", STORE_A);
+        Account account = accounts.free();
+        authorize(account, "(24) 99999-8888").andExpect(status().isOk());
+        alertBelow(account, "10.00", cityId("Porto Real"));
+
+        price("whatsapp-delivery", "9.00");
+        dispatch();
+
+        assertThat(SENT).singleElement().satisfies(sent -> assertThat(parameters(sent))
+                .containsExactly("Produto FICTÍCIO Alpha", "R$ 9,00", "Loja fictícia A (Quatis)"));
+    }
+
+    @Test
     void theNumberNeedsConsentAndAMobileWithDdd() throws Exception {
         Account account = accounts.free();
 
@@ -180,8 +198,12 @@ class WhatsAppAlertIntegrationTests {
     }
 
     private void alertBelow(Account account, String target) throws Exception {
+        alertBelow(account, target, cityId("Rio de Janeiro"));
+    }
+
+    private void alertBelow(Account account, String target, UUID cityId) throws Exception {
         accounts.perform(post("/api/v1/alerts").content(accounts.write(Map.of(
-                "productId", PRODUCT_A, "cityId", rioCityId(), "targetPrice", new BigDecimal(target)))), account)
+                "productId", PRODUCT_A, "cityId", cityId, "targetPrice", new BigDecimal(target)))), account)
                 .andExpect(status().isCreated());
     }
 
@@ -195,8 +217,8 @@ class WhatsAppAlertIntegrationTests {
         dispatcher.dispatch();
     }
 
-    private UUID rioCityId() {
-        return jdbc.queryForObject("SELECT id FROM cities WHERE name = 'Rio de Janeiro'", UUID.class);
+    private UUID cityId(String name) {
+        return jdbc.queryForObject("SELECT id FROM cities WHERE name = ?", UUID.class, name);
     }
 
     private static List<String> parameters(Sent sent) {

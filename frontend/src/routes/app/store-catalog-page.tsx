@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { PageHeading, Pagination, StatusBadge } from "@/components/page/page-elements";
+import { StoreDeliveryNote } from "@/features/catalog/store-delivery-note";
 import { storeStatus } from "@/features/catalog/store-status";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { TextField } from "@/components/ui/form-field";
@@ -11,10 +12,12 @@ import { catalogApi } from "@/services/gomo-api";
 import { PriceRangeFilter } from "@/features/catalog/price-range-filter";
 import { usePriceRange } from "@/features/catalog/use-price-range";
 import { PriceDetails } from "@/features/catalog/price-details";
+import { useDefaultCityId } from "@/lib/use-default-city";
 import { useScrollToTopOnChange } from "@/lib/use-scroll-to-top";
 
 export function StoreCatalogPage() {
   const { id = "" } = useParams();
+  const cityId = useDefaultCityId();
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -49,6 +52,11 @@ export function StoreCatalogPage() {
         description={
           store.data?.address ?? "Produtos e preços deste mercado."
         }
+      />
+      <StoreDeliveryNote
+        storeId={id}
+        cityId={cityId}
+        detail="days"
       />
       {status &&
       (store.data?.priceSourceNote || store.data?.priceStatus !== "CURRENT") ? (

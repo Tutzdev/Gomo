@@ -9,6 +9,7 @@ import { NativeButton } from "@/components/ui/native-button";
 import { ShareButton } from "@/components/ui/share-button";
 import { useAuth } from "@/features/auth/auth-context";
 import { useProductImage } from "@/features/catalog/product-image-url";
+import { StoreDeliveryNote } from "@/features/catalog/store-delivery-note";
 import { LandingFooter } from "@/features/landing/landing-footer";
 import { ApiError } from "@/lib/api";
 import { BRAND, formatCurrency, formatDate } from "@/lib/brand";
@@ -21,7 +22,7 @@ import { siteUrl } from "@/lib/site-url";
 import { useDefaultCityId } from "@/lib/use-default-city";
 import { catalogApi } from "@/services/gomo-api";
 import type { CatalogItemDetail } from "@/types/api";
-import { useCities } from "@/lib/reference-data";
+import { useCities, useServedOnlyByDelivery } from "@/lib/reference-data";
 import "@/features/landing/landing.css";
 
 export function ProductPricePage() {
@@ -69,7 +70,7 @@ export function ProductPricePage() {
         ) : !detail.data ? (
           <LoadingState label="Buscando os preços…" />
         ) : (
-          <ProductPrices detail={detail.data} cityName={cityName} />
+          <ProductPrices detail={detail.data} cityId={cityId} cityName={cityName} />
         )}
       </main>
       <LandingFooter />
@@ -77,10 +78,19 @@ export function ProductPricePage() {
   );
 }
 
-function ProductPrices({ detail, cityName }: { detail: CatalogItemDetail; cityName: string | null }) {
+function ProductPrices({
+  detail,
+  cityId,
+  cityName,
+}: {
+  detail: CatalogItemDetail;
+  cityId: string;
+  cityName: string | null;
+}) {
   const { item, offers, access } = detail;
   const { user } = useAuth();
   const inCity = inCityPhrase(cityName);
+  const pricedWhere = useServedOnlyByDelivery(cityId) ? "" : inCity;
   const pricedStores = offers.length + access.lockedStores;
   const cheapest = offers[0]?.price.unitPrice ?? null;
   const details = [item.brand, item.sizeLabel, item.category].filter(Boolean).join(" · ");
@@ -111,10 +121,10 @@ function ProductPrices({ detail, cityName }: { detail: CatalogItemDetail; cityNa
             <p className="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-muted">
               <span>
                 {pricedStores === 1
-                  ? `Preço atual em 1 mercado${inCity}`
+                  ? `Preço atual em 1 mercado${pricedWhere}`
                   : pricedStores > 1
-                    ? `Preço atual em ${pricedStores} mercados${inCity}`
-                    : `Sem preço atual nos mercados${inCity}`}
+                    ? `Preço atual em ${pricedStores} mercados${pricedWhere}`
+                    : `Sem preço atual nos mercados${pricedWhere}`}
               </span>
               {item.pricesCollectedAt ? (
                 <span className="inline-flex items-center gap-1">
@@ -170,6 +180,11 @@ function ProductPrices({ detail, cityName }: { detail: CatalogItemDetail; cityNa
                       {offer.storeName}
                       {index === 0 ? <span className="sr-only">(mais barato)</span> : null}
                     </h2>
+                    <StoreDeliveryNote
+                      storeId={offer.storeId}
+                      cityId={cityId}
+                      detail="fee"
+                    />
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                       {offer.price.promotionApplied ? <StatusBadge tone="success">Promoção</StatusBadge> : null}
                       {observation ? <span>Visto em {formatDate(observation.collectedAt)}</span> : null}

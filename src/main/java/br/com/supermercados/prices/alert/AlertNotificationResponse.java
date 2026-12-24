@@ -15,6 +15,7 @@ public record AlertNotificationResponse(
         UUID productId,
         String productName,
         String storeName,
+        UUID cityId,
         PriceAlertKind alertKind,
         BigDecimal targetPrice,
         Integer discountPercent) {}

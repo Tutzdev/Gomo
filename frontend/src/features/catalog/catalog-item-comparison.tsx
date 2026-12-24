@@ -13,10 +13,12 @@ import { basicItemApi, catalogApi } from "@/services/gomo-api";
 import type { CatalogItemDetail } from "@/types/api";
 import { ShareButton } from "@/components/ui/share-button";
 import { productPagePath } from "@/lib/product-page-path";
+import { useServedOnlyByDelivery } from "@/lib/reference-data";
 import { siteUrl } from "@/lib/site-url";
 import { AddToList } from "./add-to-list";
 import { CatalogItemThumbnail } from "./catalog-item-picker";
 import { pricedStoresLabel } from "./comparison-text";
+import { StoreDeliveryNote } from "./store-delivery-note";
 
 function productShareText(name: string, cheapest: number, cheapestStore: string, priciest: number | null) {
   const elsewhere = priciest !== null && priciest > cheapest ? `, e chega a ${formatCurrency(priciest)} em outro mercado` : "";
@@ -46,6 +48,7 @@ export function CatalogItemComparison({
     <>
       <ComparisonResult
         detail={detail.data}
+        cityId={cityId}
         cityName={cityName}
       />
       <AnyBrandBanner
@@ -58,8 +61,17 @@ export function CatalogItemComparison({
   );
 }
 
-function ComparisonResult({ detail, cityName }: { detail: CatalogItemDetail; cityName?: string | null }) {
+function ComparisonResult({
+  detail,
+  cityId,
+  cityName,
+}: {
+  detail: CatalogItemDetail;
+  cityId: string;
+  cityName?: string | null;
+}) {
   const { item, offers, missingStores, access } = detail;
+  const onlyDelivery = useServedOnlyByDelivery(cityId);
   const pricedStores = offers.length + access.lockedStores;
   const cheapest = offers[0]?.price.unitPrice ?? null;
   const priciest = offers.at(-1)?.price.unitPrice ?? null;
@@ -73,7 +85,7 @@ function ComparisonResult({ detail, cityName }: { detail: CatalogItemDetail; cit
             {item.name}
           </h1>
           <p className="mt-1 text-sm text-muted">
-            {pricedStoresLabel(pricedStores, cityName)}
+            {pricedStoresLabel(pricedStores, onlyDelivery ? null : cityName)}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -128,6 +140,11 @@ function ComparisonResult({ detail, cityName }: { detail: CatalogItemDetail; cit
                       {offer.storeName}
                       {index === 0 ? <span className="sr-only">(mais barato)</span> : null}
                     </p>
+                    <StoreDeliveryNote
+                      storeId={offer.storeId}
+                      cityId={cityId}
+                      detail="fee"
+                    />
                     {offer.storeProductName ? (
                       <p className="mt-0.5 line-clamp-2 text-xs text-muted">
                         Nome no mercado: {offer.storeProductName}
@@ -175,7 +192,7 @@ function ComparisonResult({ detail, cityName }: { detail: CatalogItemDetail; cit
           <LockedStores count={access.lockedStores} />
         </>
       )}
-      <MissingStores stores={missingStores} what={item.name} />
+      <MissingStores stores={missingStores} what={item.name} cityId={cityId} />
     </section>
   );
 }

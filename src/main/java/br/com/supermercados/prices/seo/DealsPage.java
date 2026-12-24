@@ -26,6 +26,8 @@ class DealsPage {
     private static final int FIRST_PAGE_SIZE = 24;
     private static final String MAIN_CLASS = "mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12";
 
+    private static final String DELIVERY_FEE_NOTE = "Confira a taxa e o pedido mínimo da entrega no site da loja.";
+
     private final DealService deals;
     private final PublicReferenceService referenceData;
     private final SiteAddress site;
@@ -105,10 +107,12 @@ class DealsPage {
     private PageHead cityHead(PublicReferences references, String path, List<DealResponse> listed) {
         String inCity = references.inCity();
         String title = "Ofertas de supermercado" + inCity + " hoje | Gomo";
-        String description = "O que está abaixo do preço de sempre" + inCity + " em cada mercado agora, com o menor "
+        String where = references.servedOnlyByDelivery() ? " nos mercados que entregam" + inCity
+                : inCity + " em cada mercado";
+        String description = "O que está abaixo do preço de sempre" + where + " agora, com o menor "
                 + "preço dos últimos 90 dias. Atualizado até 3 vezes ao dia.";
 
-        if (references.pricedStoreNames().isEmpty()) {return PageHead.hidden(title, description);}
+        if (references.comparedStores().isEmpty()) {return PageHead.hidden(title, description);}
 
         return PageHead.indexed(
             title,
@@ -166,18 +170,22 @@ class DealsPage {
 
         Element list = main.appendElement("ol").addClass("mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3");
 
-        listed.forEach(deal -> deal(list.appendElement("li").addClass("surface p-4"), deal));
+        listed.forEach(deal -> deal(
+            list.appendElement("li").addClass("surface p-4"),
+            deal,
+            references));
 
         return page;
     }
 
     private static void pricedStores(Element main, PublicReferences references) {
-        List<String> names = references.pricedStoreNames();
+        List<String> names = references.comparedStores();
 
         if (names.isEmpty()) {return;}
 
         main.appendElement("p").addClass("mt-2 max-w-2xl text-sm text-muted")
-                .text("Mercados comparados: " + String.join(", ", names) + ".");
+                .text("Mercados comparados: " + String.join(", ", names) + "."
+                        + (references.hasDeliveringStores() ? " " + DELIVERY_FEE_NOTE : ""));
     }
 
     private static void cityLinks(Element main, PublicReferences references) {
@@ -197,12 +205,16 @@ class DealsPage {
                 .text(city.name()));
     }
 
-    private static void deal(Element card, DealResponse deal) {
+    private static void deal(Element card, DealResponse deal, PublicReferences references) {
         card.appendElement("h2").addClass("font-semibold").appendElement("a")
                 .attr("href", ProductPagePath.of(deal.itemId(), deal.name()))
                 .text(deal.name());
 
         card.appendElement("p").addClass("text-sm text-muted").text(deal.storeName());
+
+        references.deliveryNote(deal.storeId()).ifPresent(note -> card.appendElement("p")
+                .addClass("text-xs text-muted")
+                .text(note));
 
         Element price = card.appendElement("p").addClass("mt-2 text-xl font-extrabold tabular-nums")
                 .text(BrazilianFormat.currency(deal.price()));

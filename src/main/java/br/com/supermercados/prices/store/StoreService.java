@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class StoreService {
 
     private final StoreRepository storeRepository;
+    private final StoreDeliveryRepository deliveryRepository;
     private final ChainRepository chainRepository;
     private final LocationService locationService;
     private final PriceRecordRepository prices;
@@ -43,7 +44,7 @@ public class StoreService {
 
         locationService.requireCity(cityId);
 
-        return withPriceUpdates(storeRepository.findPricedActiveStores(cityId, pageable));
+        return withPriceUpdates(storeRepository.findPricedActiveStoresServing(cityId, pageable));
     }
 
     public Page<StoreResponse> findListedStores(UUID cityId, Pageable pageable) {
@@ -61,13 +62,18 @@ public class StoreService {
         if (cityId != null) {locationService.requireCity(cityId);}
 
         Page<Store> stores = cityId == null ? storeRepository.findByActiveTrue(pageable)
-                : storeRepository.findByCityIdAndActiveTrue(cityId, pageable);
+                : storeRepository.findActiveStoresServing(cityId, pageable);
 
         if (stores.isEmpty()) {return stores.map(StoreResponse::from);}
 
-        Map<UUID, Instant> updates = lastPriceUpdates(stores.stream().map(Store::getId).toList());
+        List<UUID> storeIds = stores.stream().map(Store::getId).toList();
+        Map<UUID, Instant> updates = lastPriceUpdates(storeIds);
+        Map<UUID, List<StoreDeliveryResponse>> deliveries = deliveries(storeIds);
 
-        return stores.map(store -> withStatus(store, updates.get(store.getId())));
+        return stores.map(store -> withStatus(
+            store,
+            updates.get(store.getId()),
+            deliveries.getOrDefault(store.getId(), List.of())));
     }
 
     private static boolean hasUsablePrices(StoreResponse store) {
@@ -77,15 +83,25 @@ public class StoreService {
     public StoreResponse findStore(UUID storeId) {
         Store store = requireStore(storeId);
 
-        return withStatus(store, lastPriceUpdates(List.of(storeId)).get(storeId));
+        return withStatus(
+            store,
+            lastPriceUpdates(List.of(storeId)).get(storeId),
+            deliveries(List.of(storeId)).getOrDefault(storeId, List.of()));
     }
 
-    private StoreResponse withStatus(Store store, Instant lastUpdate) {
+    private StoreResponse withStatus(Store store, Instant lastUpdate, List<StoreDeliveryResponse> deliveries) {
         StorePriceStatus status = lastUpdate == null ? StorePriceStatus.NO_PRICES
                 : lastUpdate.isAfter(clock.instant().minus(pricePolicy.maxAge())) ? StorePriceStatus.CURRENT
                 : StorePriceStatus.OUTDATED;
 
-        return StoreResponse.from(store, lastUpdate, status);
+        return StoreResponse.from(store, lastUpdate, status, deliveries);
+    }
+
+    private Map<UUID, List<StoreDeliveryResponse>> deliveries(List<UUID> storeIds) {
+        return deliveryRepository.findByStores(storeIds).stream()
+                .collect(Collectors.groupingBy(
+                    delivery -> delivery.getId().storeId(),
+                    Collectors.mapping(StoreDeliveryResponse::from, Collectors.toList())));
     }
 
     private Map<UUID, Instant> lastPriceUpdates(List<UUID> storeIds) {
@@ -105,7 +121,7 @@ public class StoreService {
     public List<StoreResponse> findAllActiveStores(UUID cityId, int maximumStores) {
         locationService.requireCity(cityId);
         PageRequest request = PageRequest.of(0, maximumStores, Sort.by("name", "id"));
-        Page<Store> page = storeRepository.findPricedActiveStores(cityId, request);
+        Page<Store> page = storeRepository.findPricedActiveStoresServing(cityId, request);
 
         if (page.getTotalElements() > maximumStores) {
             throw new ApiException(

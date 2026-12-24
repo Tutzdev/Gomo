@@ -10,15 +10,21 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface StoreRepository extends JpaRepository<Store, UUID> {
 
+    String SERVES_CITY = """
+            s.cityId = :cityId
+            or s.id in (select d.id.storeId from StoreDelivery d where d.id.cityId = :cityId)
+            """;
+
     Page<Store> findByActiveTrue(Pageable pageable);
 
-    Page<Store> findByCityIdAndActiveTrue(UUID cityId, Pageable pageable);
+    @Query("select s from Store s where s.active and (" + SERVES_CITY + ")")
+    Page<Store> findActiveStoresServing(UUID cityId, Pageable pageable);
 
     @Query("""
-            select s from Store s where s.cityId = :cityId and s.active
+            select s from Store s where s.active
             and exists (select 1 from PriceRecord r where r.storeId = s.id)
-            """)
-    Page<Store> findPricedActiveStores(UUID cityId, Pageable pageable);
+            and (""" + SERVES_CITY + ")")
+    Page<Store> findPricedActiveStoresServing(UUID cityId, Pageable pageable);
 
     Optional<Store> findBySourceIdAndSourceReference(UUID sourceId, String sourceReference);
 }

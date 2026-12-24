@@ -19,6 +19,7 @@ import { usePriceRange } from "@/features/catalog/use-price-range";
 import { unitPriceFromSize } from "@/features/catalog/unit-price";
 import { queryString } from "@/lib/api";
 import { formatCurrency, formatUpdatedAt } from "@/lib/brand";
+import { CityDeliveryNotes } from "@/features/catalog/store-delivery-note";
 import { catalogApi } from "@/services/gomo-api";
 import type { CatalogItem } from "@/types/api";
 import { useDefaultCityId } from "@/lib/use-default-city";
@@ -154,6 +155,7 @@ export function ProductsPage() {
           </div>
         ) : null}
       </section>
+      <CityDeliveryNotes cityId={cityId} />
       {cities.isError ? <ErrorState retry={() => void cities.refetch()} /> : null}
       {query && page === 0 ? (
         <div className="mb-6">

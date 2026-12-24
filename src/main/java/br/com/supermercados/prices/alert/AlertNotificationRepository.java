@@ -25,6 +25,7 @@ interface AlertNotificationRepository extends JpaRepository<AlertNotification, U
                 alert.productId,
                 product.name,
                 store.name,
+                alert.cityId,
                 alert.kind,
                 alert.targetPrice,
                 alert.discountPercent)

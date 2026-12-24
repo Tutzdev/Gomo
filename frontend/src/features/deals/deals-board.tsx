@@ -11,6 +11,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { AddToList } from "@/features/catalog/add-to-list";
 import { CatalogItemThumbnail } from "@/features/catalog/catalog-item-picker";
 import { PriceRangeFilter } from "@/features/catalog/price-range-filter";
+import { StoreDeliveryNote } from "@/features/catalog/store-delivery-note";
 import { usePriceRange } from "@/features/catalog/use-price-range";
 import { useUpsell } from "@/features/plan/upsell-context";
 import { usePlan } from "@/features/plan/use-plan";
@@ -190,7 +191,7 @@ export function DealsBoard({ cityId, cityName, inApp }: { cityId: string; cityNa
           ) : (
             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {data.deals.content.map((deal) => (
-                <DealCard key={`${deal.itemId}-${deal.storeId}`} deal={deal} inApp={inApp} />
+                <DealCard key={`${deal.itemId}-${deal.storeId}`} deal={deal} cityId={cityId} inApp={inApp} />
               ))}
             </ul>
           )}
@@ -215,7 +216,7 @@ function emptyDescription(filtered: boolean, dealsInCity: number) {
   return "Volte mais tarde: as ofertas mudam a cada coleta.";
 }
 
-function DealCard({ deal, inApp }: { deal: Deal; inApp: boolean }) {
+function DealCard({ deal, cityId, inApp }: { deal: Deal; cityId: string; inApp: boolean }) {
   const details = [deal.brand, deal.sizeLabel].filter(Boolean).join(" · ");
   return (
     <li className="surface anim-trigger flex flex-col p-4">
@@ -247,6 +248,7 @@ function DealCard({ deal, inApp }: { deal: Deal; inApp: boolean }) {
         <Store className="size-4 shrink-0 text-primary" aria-hidden />
         <span className="truncate">{deal.storeName}</span>
       </p>
+      <StoreDeliveryNote storeId={deal.storeId} cityId={cityId} />
       <div className="mt-2 flex flex-wrap gap-1.5">
         {deal.lowestIn90Days ? (
           <StatusBadge tone="success">

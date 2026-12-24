@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, TrendingDown, TrendingUp } from "lucide-react";
 import { Link } from "react-router-dom";
+import { StoreDeliveryNote } from "@/features/catalog/store-delivery-note";
 import { formatCurrency } from "@/lib/brand";
 import { recurringListApi } from "@/services/gomo-api";
 import type { RecurringList } from "@/types/api";
@@ -35,6 +36,7 @@ function RecurringRow({ list }: { list: RecurringList }) {
         <div className="min-w-0">
           <p className="font-semibold">
             {name} hoje sai <span className="tabular-nums">{formatCurrency(list.total!)}</span> no {list.storeName}
+            {list.storeId ? <StoreDeliveryNote storeId={list.storeId} cityId={list.cityId} /> : null}
           </p>
           <p className="mt-0.5 text-sm text-muted">
             {!list.complete ? `Com ${list.pricedItems} de ${list.requestedItems} itens; os outros não têm preço lá. ` : ""}

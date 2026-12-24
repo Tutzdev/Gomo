@@ -7,6 +7,7 @@ import { NativeButton } from "@/components/ui/native-button";
 import { formatCurrency, formatDate } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { shoppingListApi } from "@/services/gomo-api";
+import { StoreDeliveryNote } from "@/features/catalog/store-delivery-note";
 import { LockedStores } from "@/features/plan/plan-locks";
 import { ShoppingRoute } from "@/features/plan/shopping-route";
 import { SplitSavingsBanner } from "@/features/plan/split-savings-banner";
@@ -120,6 +121,7 @@ export function ListComparison({
             <StoreCard
               key={store.storeId}
               listId={id}
+              cityId={cityId}
               store={store}
               position={index}
               bestTotals={bestTotals}
@@ -144,6 +146,9 @@ export function ListComparison({
             Sem preço online de nenhum item da lista
           </h3>
           <p className="mt-1 text-sm">{withoutPrices.map((store) => store.storeName).join(", ")}.</p>
+          {withoutPrices.map((store) => (
+            <StoreDeliveryNote key={store.storeId} storeId={store.storeId} cityId={cityId} />
+          ))}
           <p className="mt-1 text-xs text-muted">
             O site desses mercados não vende estes produtos agora, ou os preços ainda não foram lidos hoje.
           </p>
@@ -159,12 +164,14 @@ export function ListComparison({
 
 function StoreCard({
   listId,
+  cityId,
   store,
   position,
   bestTotals,
   shareText,
 }: {
   listId: string;
+  cityId: string;
   store: ShoppingStoreComparison;
   position: number;
   bestTotals: Map<string, number>;
@@ -190,6 +197,11 @@ function StoreCard({
             {store.storeName}
             {first ? <span className="sr-only"> (melhor opção)</span> : null}
           </h4>
+          <StoreDeliveryNote
+            storeId={store.storeId}
+            cityId={cityId}
+            detail="fee"
+          />
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {store.completeShoppingList ? (
               <StatusBadge tone="success">Tem a lista toda</StatusBadge>
@@ -320,6 +332,7 @@ function SplitPurchase({
               <details key={store.storeId} className="border-t border-border">
                 <summary className="cursor-pointer p-4 font-semibold">
                   {store.storeName} · {store.items.length} itens · {formatCurrency(store.subtotal)}
+                  <StoreDeliveryNote storeId={store.storeId} cityId={cityId} />
                 </summary>
                 <ComparisonItems items={store.items} />
               </details>

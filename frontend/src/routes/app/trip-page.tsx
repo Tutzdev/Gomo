@@ -7,11 +7,13 @@ import { ErrorState, LoadingState } from "@/components/ui/feedback";
 import { NativeButton } from "@/components/ui/native-button";
 import { useAuth } from "@/features/auth/auth-context";
 import { CatalogItemThumbnail } from "@/features/catalog/catalog-item-picker";
+import { StoreDeliveryNote } from "@/features/catalog/store-delivery-note";
 import { pendingCheck, type TripOperation } from "@/features/trip/trip-queue";
 import { clearSession, EMPTY_SESSION, loadSession, loadSnapshot, saveSession, saveSnapshot, type TripSession } from "@/features/trip/trip-session";
 import { useTripQueue, type SyncState } from "@/features/trip/use-trip-queue";
 import { formatCurrency } from "@/lib/brand";
 import { cn } from "@/lib/cn";
+import { useDefaultCityId } from "@/lib/use-default-city";
 import { tripApi } from "@/services/gomo-api";
 import type { Purchase, Trip, TripItem } from "@/types/api";
 
@@ -21,6 +23,7 @@ export function TripPage() {
   const { id: listId = "", storeId = "" } = useParams();
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const cityId = useDefaultCityId();
   const [session, setSession] = useState<TripSession>(() => loadSession(listId, storeId));
   const [confirming, setConfirming] = useState(false);
   const [recorded, setRecorded] = useState<{ purchase: Purchase; listRestarted: boolean } | null>(null);
@@ -153,6 +156,11 @@ export function TripPage() {
             <Store className="size-6 shrink-0 text-primary" aria-hidden />
             {trip.data.storeName}
           </h1>
+          <StoreDeliveryNote
+            storeId={storeId}
+            cityId={cityId}
+            detail="fee"
+          />
         </div>
         <SyncBadge state={state} waiting={queue.length} />
       </header>

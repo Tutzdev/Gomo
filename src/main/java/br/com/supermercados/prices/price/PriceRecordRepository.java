@@ -51,8 +51,11 @@ public interface PriceRecordRepository extends Repository<PriceRecord, UUID> {
             FROM (
                 SELECT d.price_day, MIN(d.lowest_price) AS day_lowest
                 FROM daily_lowest_prices d
-                JOIN stores s ON s.id = d.store_id
-                WHERE d.product_id = :productId AND s.city_id = :cityId
+                WHERE d.product_id = :productId
+                  AND d.store_id IN (
+                      SELECT s.id FROM stores s WHERE s.city_id = :cityId
+                      UNION ALL
+                      SELECT delivery.store_id FROM store_deliveries delivery WHERE delivery.city_id = :cityId)
                   AND d.price_day >= :since AND d.price_day < :until
                 GROUP BY d.price_day
             ) daily

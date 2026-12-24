@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citiesWithPrices, cityDealsPath, cityFromSlug, pricedStoreNames, pricedStores } from "@/lib/city-deals";
+import { citiesWithPrices, cityDealsPath, cityFromSlug, comparedStoreLabels, pricedStores } from "@/lib/city-deals";
 import type { City, Store } from "@/types/api";
 
 const PIRAI: City = { id: "c1", stateId: "rj", name: "Barra do Piraí" };
@@ -35,6 +35,15 @@ describe("mercados com preço atual", () => {
 
   it("só lista as cidades e os mercados que têm preço de hoje", () => {
     expect(citiesWithPrices([PIRAI, VALENCA], stores)).toEqual([PIRAI]);
-    expect(pricedStoreNames(stores, "c1")).toEqual(["Mercado Atual"]);
+    expect(comparedStoreLabels(stores, "c1", [PIRAI, VALENCA])).toEqual(["Mercado Atual"]);
+  });
+
+  it("inclui a cidade onde a loja só entrega e diz onde a loja fica", () => {
+    const delivering = { ...store("c1", "Mercado Atual", "CURRENT"), deliveries: [{ cityId: "c2", deliveryDays: null }] };
+
+    expect(citiesWithPrices([PIRAI, VALENCA], [delivering])).toEqual([PIRAI, VALENCA]);
+    expect(comparedStoreLabels([delivering], "c1", [PIRAI, VALENCA])).toEqual(["Mercado Atual"]);
+    expect(comparedStoreLabels([delivering], "c2", [PIRAI, VALENCA]))
+      .toEqual(["Mercado Atual (fica em Barra do Piraí, entrega em Valença)"]);
   });
 });

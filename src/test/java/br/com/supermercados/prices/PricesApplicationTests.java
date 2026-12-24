@@ -35,7 +35,7 @@ class PricesApplicationTests {
 
 	@Test
 	void contextLoadsWithVerifiedStoreDirectoryAndNoInventedProductsOrPrices() {
-		assertThat(jdbc.queryForObject("select count(*) from cities", Integer.class)).isEqualTo(8);
+		assertThat(jdbc.queryForObject("select count(*) from cities", Integer.class)).isEqualTo(10);
 		assertThat(jdbc.queryForObject("select name from cities where id = ?", String.class, ServedCity.RIO_DE_JANEIRO.id()))
 				.isEqualTo(ServedCity.RIO_DE_JANEIRO.name());
 		assertThat(jdbc.queryForObject("select count(*) from stores", Integer.class)).isEqualTo(1);
@@ -59,7 +59,8 @@ class PricesApplicationTests {
 			assertThat(response.statusCode()).isEqualTo(200);
 			assertThat(response.headers().firstValue("content-type")).hasValueSatisfying(
 					value -> assertThat(value).contains("application/json"));
-			assertThat(response.body()).contains("Rio de Janeiro", "Volta Redonda", "Barra Mansa", "Resende");
+			assertThat(response.body()).contains("Rio de Janeiro", "Volta Redonda", "Barra Mansa", "Resende",
+					"Porto Real", "Itatiaia");
 		}
 	}
 

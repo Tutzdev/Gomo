@@ -53,6 +53,14 @@ class DealFinder {
             HAVING COUNT(*) FILTER (WHERE price_day >= :usualSince) >= :minimumDays
             """;
 
+    private static final String CITIES_WITH_STORES = """
+            SELECT city_id FROM stores WHERE active
+            UNION
+            SELECT delivery.city_id
+            FROM store_deliveries delivery
+            JOIN stores store ON store.id = delivery.store_id AND store.active
+            """;
+
     static final int HISTORY_DAYS = 90;
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -64,7 +72,7 @@ class DealFinder {
     }
 
     List<UUID> citiesWithStores() {
-        return jdbc.getJdbcTemplate().queryForList("SELECT DISTINCT city_id FROM stores WHERE active", UUID.class);
+        return jdbc.getJdbcTemplate().queryForList(CITIES_WITH_STORES, UUID.class);
     }
 
     List<CurrentPrice> currentPrices(Collection<UUID> storeIds, Instant now) {

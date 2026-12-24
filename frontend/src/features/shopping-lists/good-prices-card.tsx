@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Lock, PackagePlus, ThumbsUp } from "lucide-react";
 import { NativeButton } from "@/components/ui/native-button";
+import { StoreDeliveryNote } from "@/features/catalog/store-delivery-note";
 import { useUpsell } from "@/features/plan/upsell-context";
 import { formatCurrency } from "@/lib/brand";
 import { shoppingListApi } from "@/services/gomo-api";
@@ -49,7 +50,7 @@ export function GoodPricesCard({ listId, cityId, onChanged }: { listId: string; 
           <h3 className="text-sm font-bold uppercase tracking-wide text-muted">Hora de estocar</h3>
           <p className="mt-1 text-sm text-muted">Itens de despensa no menor preço do período: dá para levar para as próximas semanas.</p>
           <ul className="mt-3 divide-y divide-border">
-            {stockUp.map((item) => <StockUpRow key={item.itemId} listId={listId} item={item} onChanged={onChanged} />)}
+            {stockUp.map((item) => <StockUpRow key={item.itemId} listId={listId} cityId={cityId} item={item} onChanged={onChanged} />)}
           </ul>
         </div>
       ) : null}
@@ -65,6 +66,7 @@ export function GoodPricesCard({ listId, cityId, onChanged }: { listId: string; 
                 <span className="min-w-0 font-semibold">{item.productName}</span>
                 <span className="text-right">
                   <strong className="tabular-nums">{formatCurrency(item.currentPrice)}</strong> no {item.storeName}
+                  <StoreDeliveryNote storeId={item.storeId} cityId={cityId} />
                   <span className="block text-xs text-muted">{Math.abs(item.differencePercent)}% abaixo do preço de sempre ({formatCurrency(item.usualPrice)})</span>
                 </span>
               </li>
@@ -76,7 +78,17 @@ export function GoodPricesCard({ listId, cityId, onChanged }: { listId: string; 
   );
 }
 
-function StockUpRow({ listId, item, onChanged }: { listId: string; item: GoodPrice; onChanged: () => Promise<void> }) {
+function StockUpRow({
+  listId,
+  cityId,
+  item,
+  onChanged,
+}: {
+  listId: string;
+  cityId: string;
+  item: GoodPrice;
+  onChanged: () => Promise<void>;
+}) {
   const double = useMutation({
     mutationFn: () => shoppingListApi.updateItem(listId, item.itemId, item.quantity * 2),
     onSuccess: onChanged,
@@ -87,6 +99,7 @@ function StockUpRow({ listId, item, onChanged }: { listId: string; item: GoodPri
         <p className="font-semibold">{item.productName}</p>
         <p className="text-sm text-muted">
           <strong className="text-foreground tabular-nums">{formatCurrency(item.currentPrice)}</strong> no {item.storeName} · menor preço dos últimos {item.periodDays} dias · {Math.abs(item.differencePercent)}% abaixo do preço de sempre
+          <StoreDeliveryNote storeId={item.storeId} cityId={cityId} />
         </p>
       </div>
       <NativeButton size="sm" variant="secondary" loading={double.isPending} onClick={() => double.mutate()}>

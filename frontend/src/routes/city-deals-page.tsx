@@ -3,10 +3,11 @@ import { ErrorState, LoadingState } from "@/components/ui/feedback";
 import { DealsBoard } from "@/features/deals/deals-board";
 import { CityLinks, PublicDealsFrame, PublicDealsLayout } from "@/features/deals/public-deals";
 import { BRAND } from "@/lib/brand";
-import { cityDealsPath, cityFromSlug, pricedStoreNames } from "@/lib/city-deals";
+import { cityDealsPath, cityFromSlug, comparedStoreLabels, pricedStoresInCity } from "@/lib/city-deals";
 import { inCityPhrase } from "@/lib/city-phrase";
 import { usePageMeta } from "@/lib/page-meta";
 import { useAllStores, useCities } from "@/lib/reference-data";
+import { DELIVERY_FEE_NOTE, deliversFromAnotherCity, servedOnlyByDelivery } from "@/lib/store-delivery";
 import type { City } from "@/types/api";
 
 export function CityDealsPage() {
@@ -35,19 +36,29 @@ export function CityDealsPage() {
 }
 
 function CityDeals({ city }: { city: City }) {
+  const cities = useCities();
   const stores = useAllStores();
   const inCity = inCityPhrase(city.name);
+  const allStores = stores.data?.content ?? [];
+  const pricedStores = pricedStoresInCity(allStores, city.id);
+  const where = servedOnlyByDelivery(pricedStores, city.id)
+    ? ` nos mercados que entregam${inCity}`
+    : `${inCity} em cada mercado`;
 
   usePageMeta({
     title: `Ofertas de supermercado${inCity} hoje | ${BRAND.name}`,
     description:
-      `O que está abaixo do preço de sempre${inCity} em cada mercado agora, com o menor preço dos últimos 90 dias. `
+      `O que está abaixo do preço de sempre${where} agora, com o menor preço dos últimos 90 dias. `
       + "Atualizado até 3 vezes ao dia.",
     canonicalPath: cityDealsPath(city.name),
   });
 
   return (
-    <PublicDealsLayout inCity={inCity} comparedStores={pricedStoreNames(stores.data?.content ?? [], city.id)}>
+    <PublicDealsLayout
+      inCity={inCity}
+      comparedStores={comparedStoreLabels(allStores, city.id, cities.data?.content ?? [])}
+      storesNote={pricedStores.some((store) => deliversFromAnotherCity(store, city.id)) ? DELIVERY_FEE_NOTE : null}
+    >
       <DealsBoard cityId={city.id} cityName={city.name} inApp={false} />
     </PublicDealsLayout>
   );

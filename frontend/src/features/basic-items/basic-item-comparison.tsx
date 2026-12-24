@@ -7,8 +7,10 @@ import { AddToList } from "@/features/catalog/add-to-list";
 import { LockedStores } from "@/features/plan/plan-locks";
 import { formatCurrency } from "@/lib/brand";
 import { ofCityPhrase } from "@/lib/city-phrase";
+import { StoreDeliveryNote } from "@/features/catalog/store-delivery-note";
 import { measureName } from "@/features/catalog/unit-price";
 import { cn } from "@/lib/cn";
+import { useServedOnlyByDelivery } from "@/lib/reference-data";
 import { basicItemApi } from "@/services/gomo-api";
 import type { BasicItem, BasicItemComparison as Comparison, BasicItemOffer } from "@/types/api";
 import { perMeasure } from "./basic-item-format";
@@ -38,13 +40,23 @@ export function BasicItemComparison({
   return (
     <ComparisonResult
       comparison={comparison.data}
+      cityId={cityId}
       cityName={cityName}
     />
   );
 }
 
-function ComparisonResult({ comparison, cityName }: { comparison: Comparison; cityName?: string | null }) {
+function ComparisonResult({
+  comparison,
+  cityId,
+  cityName,
+}: {
+  comparison: Comparison;
+  cityId: string;
+  cityName?: string | null;
+}) {
   const { item, offers, missingStores, access } = comparison;
+  const onlyDelivery = useServedOnlyByDelivery(cityId);
   const pricedStores = offers.length + access.lockedStores;
   const cheapest = offers[0]?.pricePerMeasure ?? null;
   const priciest = offers.reduce<number | null>(
@@ -62,7 +74,7 @@ function ComparisonResult({ comparison, cityName }: { comparison: Comparison; ci
           </h1>
           <p className="mt-1 text-sm text-muted">
             {pricedStores
-              ? `Preço atual em ${pricedStores} de ${pricedStores + missingStores.length} mercados${ofCityPhrase(cityName)}.`
+              ? `Preço atual em ${pricedStores} de ${pricedStores + missingStores.length} mercados${ofCityPhrase(onlyDelivery ? null : cityName)}.`
               : "Nenhum mercado com preço atual agora."}{" "}
             Em cada mercado mostramos a marca mais barata no preço por {measureName(item.measure)}, em embalagem perto de {item.typicalPackage}.
           </p>
@@ -79,7 +91,14 @@ function ComparisonResult({ comparison, cityName }: { comparison: Comparison; ci
       {offers.length ? (
         <ol className="divide-y divide-border">
           {offers.map((offer, index) => (
-            <OfferRow key={offer.storeId} offer={offer} item={item} position={index} cheapest={cheapest} />
+            <OfferRow
+              key={offer.storeId}
+              offer={offer}
+              cityId={cityId}
+              item={item}
+              position={index}
+              cheapest={cheapest}
+            />
           ))}
         </ol>
       ) : (
@@ -91,18 +110,20 @@ function ComparisonResult({ comparison, cityName }: { comparison: Comparison; ci
         </div>
       )}
       <LockedStores count={access.lockedStores} />
-      <MissingStores stores={missingStores} what={item.name.toLowerCase()} />
+      <MissingStores stores={missingStores} what={item.name.toLowerCase()} cityId={cityId} />
     </section>
   );
 }
 
 function OfferRow({
   offer,
+  cityId,
   item,
   position,
   cheapest,
 }: {
   offer: BasicItemOffer;
+  cityId: string;
   item: BasicItem;
   position: number;
   cheapest: number | null;
@@ -127,6 +148,11 @@ function OfferRow({
           {offer.storeName}
           {first ? <span className="sr-only">(mais barato)</span> : null}
         </p>
+        <StoreDeliveryNote
+          storeId={offer.storeId}
+          cityId={cityId}
+          detail="fee"
+        />
         <p className="mt-0.5 text-sm">
           {offer.catalogItemId ? (
             <Link className="hover:text-primary hover:underline" to={`/app/comparar/${offer.catalogItemId}`}>

@@ -71,7 +71,7 @@ export function ProductOffersPanel({ productId }: { productId: string }) {
         <LoadingState label="Comparando preços…" />
       ) : comparison.data ? (
         <>
-          <StoreOffers stores={comparison.data.stores.content} />
+          <StoreOffers stores={comparison.data.stores.content} cityId={cityId} />
           {comparison.data.access.lockedStores > 0 ? (
             <div className="surface mt-4 overflow-hidden">
               <LockedStores count={comparison.data.access.lockedStores} className="border-t-0" />

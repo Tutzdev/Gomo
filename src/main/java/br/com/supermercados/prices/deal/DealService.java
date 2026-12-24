@@ -55,7 +55,7 @@ public class DealService implements CollectionCompletedListener {
     private final boolean warmUp;
     private final Executor background;
     private final Map<UUID, CityDeals> cache = new ConcurrentHashMap<>();
-    private final Map<UUID, CityHistory> histories = new ConcurrentHashMap<>();
+    private final Map<Set<UUID>, StoresHistory> histories = new ConcurrentHashMap<>();
     private final Set<UUID> refreshing = ConcurrentHashMap.newKeySet();
 
     @Autowired
@@ -235,7 +235,7 @@ public class DealService implements CollectionCompletedListener {
         Set<UUID> storeIds = Set.copyOf(cityStores.keySet());
         List<Offer> offers = Offer.match(
             finder.currentPrices(storeIds, now),
-            history(cityId, storeIds, LocalDate.ofInstant(now, UsualPrice.ZONE)));
+            history(storeIds, LocalDate.ofInstant(now, UsualPrice.ZONE)));
 
         Map<UUID, CatalogItem> byId = items.findAllById(offers.stream().map(Offer::itemId).distinct().toList())
                 .stream().collect(Collectors.toMap(CatalogItem::getId, Function.identity()));
@@ -265,15 +265,16 @@ public class DealService implements CollectionCompletedListener {
         return new CityDeals(now, deals);
     }
 
-    private Map<UUID, DealFinder.ItemHistory> history(UUID cityId, Set<UUID> storeIds, LocalDate today) {
+    private Map<UUID, DealFinder.ItemHistory> history(Set<UUID> storeIds, LocalDate today) {
         if (!caching()) {return finder.history(storeIds, today);}
 
-        CityHistory cached = histories.get(cityId);
+        StoresHistory cached = histories.get(storeIds);
 
-        if (cached != null && cached.covers(storeIds, today)) {return cached.items();}
+        if (cached != null && cached.day().equals(today)) {return cached.items();}
 
-        CityHistory computed = new CityHistory(today, storeIds, finder.history(storeIds, today));
-        histories.put(cityId, computed);
+        StoresHistory computed = new StoresHistory(today, finder.history(storeIds, today));
+        histories.values().removeIf(history -> !history.day().equals(today));
+        histories.put(storeIds, computed);
 
         return computed.items();
     }
@@ -299,10 +300,5 @@ public class DealService implements CollectionCompletedListener {
 
     private record CityDeals(Instant computedAt, List<DealResponse> deals) {}
 
-    private record CityHistory(LocalDate day, Set<UUID> storeIds, Map<UUID, DealFinder.ItemHistory> items) {
-
-        boolean covers(Set<UUID> stores, LocalDate today) {
-            return day.equals(today) && storeIds.equals(stores);
-        }
-    }
+    private record StoresHistory(LocalDate day, Map<UUID, DealFinder.ItemHistory> items) {}
 }

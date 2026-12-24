@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
+import { StoreDeliveryNote } from "./store-delivery-note";
 import { catalogApi } from "@/services/gomo-api";
 
 export function ComparisonStoreFilter({
@@ -66,6 +67,7 @@ export function ComparisonStoreFilter({
                 />
                 <span>
                   {store.name}
+                  <StoreDeliveryNote storeId={store.id} cityId={cityId} />
                   {store.priceSourceNote ? (
                     <span className="block text-xs text-muted">
                       Preços atualizados com menos frequência

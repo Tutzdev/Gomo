@@ -3,6 +3,7 @@ import { ArrowRight, Lock, Replace } from "lucide-react";
 import { InlineError } from "@/components/ui/feedback";
 import { NativeButton } from "@/components/ui/native-button";
 import { CatalogItemThumbnail } from "@/features/catalog/catalog-item-picker";
+import { StoreDeliveryNote } from "@/features/catalog/store-delivery-note";
 import { useUpsell } from "@/features/plan/upsell-context";
 import { formatCurrency } from "@/lib/brand";
 import { shoppingListApi } from "@/services/gomo-api";
@@ -46,13 +47,23 @@ export function SubstitutesCard({ listId, cityId, onChanged }: { listId: string;
       </h2>
       <p className="px-5 pt-3 text-sm text-muted">O mesmo tipo de produto, comparado pelo preço por kg, litro ou unidade. A troca é sua: marca também é gosto.</p>
       <ul className="divide-y divide-border">
-        {items.map((item) => <SubstitutionRow key={item.itemId} listId={listId} item={item} onChanged={onChanged} />)}
+        {items.map((item) => <SubstitutionRow key={item.itemId} listId={listId} cityId={cityId} item={item} onChanged={onChanged} />)}
       </ul>
     </section>
   );
 }
 
-function SubstitutionRow({ listId, item, onChanged }: { listId: string; item: Substitution; onChanged: () => Promise<void> }) {
+function SubstitutionRow({
+  listId,
+  cityId,
+  item,
+  onChanged,
+}: {
+  listId: string;
+  cityId: string;
+  item: Substitution;
+  onChanged: () => Promise<void>;
+}) {
   const replace = useMutation({
     mutationFn: () => shoppingListApi.replaceItem(listId, item.itemId, { catalogItemId: item.substituteCatalogItemId, quantity: item.suggestedQuantity }),
     onSuccess: onChanged,
@@ -73,6 +84,7 @@ function SubstitutionRow({ listId, item, onChanged }: { listId: string; item: Su
             <span className="block text-xs text-muted">
               {formatCurrency(item.substitutePrice)} no {item.substituteStoreName} · {formatCurrency(item.substitutePricePerMeasure)}/{measure}
             </span>
+            <StoreDeliveryNote storeId={item.substituteStoreId} cityId={cityId} />
           </span>
         </span>
       </div>

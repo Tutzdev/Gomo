@@ -17,7 +17,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -81,12 +83,21 @@ public class PriceAlertEvaluator {
         if (quote.status() != PriceStatus.KNOWN) {return;}
 
         BigDecimal price = quote.unitPrice();
-        List<PriceAlert> candidates = alerts.findActiveForEvaluation(record.getProductId(), store.getCityId());
+
+        List<PriceAlert> candidates = alerts.findActiveForEvaluation(
+            record.getProductId(),
+            record.getStoreId(),
+            store.getCityId());
+
         Set<UUID> premiumUsers = findPremiumUsers(candidates, now);
-        CityUsualPrice usualPrice = new CityUsualPrice(record.getProductId(), store.getCityId(), now);
+        Map<UUID, CityUsualPrice> usualPrices = new HashMap<>();
 
         for (PriceAlert alert : candidates) {
             boolean premium = premiumUsers.contains(alert.getUserId());
+
+            CityUsualPrice usualPrice = usualPrices.computeIfAbsent(
+                alert.getCityId(),
+                cityId -> new CityUsualPrice(record.getProductId(), cityId, now));
 
             if (shouldFire(alert, premium, price, usualPrice, now)) {sendNotification(alert, record, price, now);}
         }

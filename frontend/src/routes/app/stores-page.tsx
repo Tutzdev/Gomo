@@ -7,6 +7,7 @@ import { NativeButton } from "@/components/ui/native-button";
 import { PageHeading, StatusBadge } from "@/components/page/page-elements";
 import { useAuth } from "@/features/auth/auth-context";
 import { catalogApi, preferenceApi } from "@/services/gomo-api";
+import { StoreDeliveryNote } from "@/features/catalog/store-delivery-note";
 import { storeStatus } from "@/features/catalog/store-status";
 import { useDefaultCityId } from "@/lib/use-default-city";
 import { useCities } from "@/lib/reference-data";
@@ -138,6 +139,11 @@ export function StoresPage() {
                   ) : null}
                 </div>
                 <h2 className="mt-4 font-bold">{store.name}</h2>
+                <StoreDeliveryNote
+                  storeId={store.id}
+                  cityId={cityId}
+                  detail="days"
+                />
                 <p className="mt-2 flex items-start gap-2 text-sm leading-6 text-muted">
                   <MapPin className="mt-1 size-4 shrink-0" aria-hidden />
                   {store.address ?? "Endereço não informado"}

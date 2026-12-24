@@ -114,6 +114,18 @@ class DealServiceTest {
     }
 
     @Test
+    void citiesServedByTheSameStoresShareTheHeavyHistoryRead() {
+        UUID deliveryCity = UUID.randomUUID();
+        List<StoreResponse> sameStores = stores.selectComparisonStores(cityId, null, 500);
+        when(stores.selectComparisonStores(deliveryCity, null, 500)).thenReturn(sameStores);
+
+        service.find(null, cityId, null, null, null, PriceRange.ANY, false, PageRequest.of(0, 24));
+        service.find(null, deliveryCity, null, null, null, PriceRange.ANY, false, PageRequest.of(0, 24));
+
+        verify(finder, times(1)).history(any(), any());
+    }
+
+    @Test
     void startupAndEveryCollectionComputeTheCitiesWithStoresAhead() {
         when(finder.citiesWithStores()).thenReturn(List.of(cityId));
 

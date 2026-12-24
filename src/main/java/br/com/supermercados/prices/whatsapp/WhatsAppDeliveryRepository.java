@@ -14,12 +14,14 @@ class WhatsAppDeliveryRepository {
     private static final int LONGEST_ERROR = 300;
 
     private static final String PENDING = """
-            SELECT n.id, c.phone_number, p.name AS product_name, s.name AS store_name, n.unit_price
+            SELECT n.id, c.phone_number, p.name AS product_name, n.unit_price,
+                   CASE WHEN s.city_id = a.city_id THEN s.name ELSE s.name || ' (' || city.name || ')' END AS store_name
             FROM alert_notifications n
             JOIN whatsapp_contacts c ON c.user_id = n.user_id AND n.created_at >= c.consented_at
             JOIN price_alerts a ON a.id = n.alert_id
             JOIN products p ON p.id = a.product_id
             JOIN stores s ON s.id = n.store_id
+            JOIN cities city ON city.id = s.city_id
             LEFT JOIN whatsapp_deliveries d ON d.notification_id = n.id
             WHERE n.created_at > ?
               AND d.sent_at IS NULL

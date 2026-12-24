@@ -11,10 +11,11 @@ import "@/features/landing/landing.css";
 interface PublicDealsLayoutProps {
   inCity: string;
   comparedStores?: string[];
+  storesNote?: string | null;
   children: ReactNode;
 }
 
-export function PublicDealsLayout({ inCity, comparedStores = [], children }: PublicDealsLayoutProps) {
+export function PublicDealsLayout({ inCity, comparedStores = [], storesNote, children }: PublicDealsLayoutProps) {
   return (
     <PublicDealsFrame>
       <nav aria-label="Você está em" className="mb-5 text-sm text-muted">
@@ -28,7 +29,9 @@ export function PublicDealsLayout({ inCity, comparedStores = [], children }: Pub
         dia do último mês.
       </p>
       {comparedStores.length ? (
-        <p className="mt-2 max-w-2xl text-sm text-muted">Mercados comparados: {comparedStores.join(", ")}.</p>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          Mercados comparados: {comparedStores.join(", ")}.{storesNote ? ` ${storesNote}` : ""}
+        </p>
       ) : null}
       <CityLinks />
       <div className="mt-6">{children}</div>

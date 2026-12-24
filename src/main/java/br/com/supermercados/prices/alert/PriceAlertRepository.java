@@ -23,9 +23,13 @@ interface PriceAlertRepository extends JpaRepository<PriceAlert, UUID> {
     @Query("""
             select alert from PriceAlert alert
             where alert.productId = :productId
-              and alert.cityId = :cityId
+              and (alert.cityId = :storeCityId
+                or alert.cityId in (select d.id.cityId from StoreDelivery d where d.id.storeId = :storeId))
               and alert.active = true
             order by alert.id
             """)
-    List<PriceAlert> findActiveForEvaluation(@Param("productId") UUID productId, @Param("cityId") UUID cityId);
+    List<PriceAlert> findActiveForEvaluation(
+        @Param("productId") UUID productId,
+        @Param("storeId") UUID storeId,
+        @Param("storeCityId") UUID storeCityId);
 }

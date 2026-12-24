@@ -10,10 +10,14 @@ import { MeasurementPrice } from "./measurement-price";
 
 import { PriceDetails } from "./price-details";
 
+import { StoreDeliveryNote } from "./store-delivery-note";
+
 export function StoreOffers({
   stores,
+  cityId,
 }: {
   stores: ProductComparison["stores"]["content"];
+  cityId: string;
 }) {
   const sorted = [...stores].sort(
     (a, b) => (a.price.unitPrice ?? Infinity) - (b.price.unitPrice ?? Infinity),
@@ -66,6 +70,12 @@ export function StoreOffers({
               </div>
 
               <h3 className="mt-4 font-bold">{item.storeName}</h3>
+
+              <StoreDeliveryNote
+                storeId={item.storeId}
+                cityId={cityId}
+                detail="fee"
+              />
 
               {item.matchedProduct ? (
                 <p className="mt-2 text-sm text-muted">

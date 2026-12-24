@@ -156,6 +156,13 @@ export interface Store {
   priceSourceNote: string | null;
   /** Só vem em /stores e /stores/{id}; nas comparações é null. */
   priceStatus?: StorePriceStatus | null;
+  /** Cidades vizinhas onde a loja só entrega; ela continua em `cityId`. */
+  deliveries?: StoreDelivery[];
+}
+
+export interface StoreDelivery {
+  cityId: string;
+  deliveryDays: string | null;
 }
 
 export type SalesChannel = "ONLINE" | "PHYSICAL_FLYER" | "UNSPECIFIED";
@@ -457,6 +464,7 @@ export interface AlertNotification {
   productId: string;
   productName: string;
   storeName: string;
+  cityId: string;
   alertKind: PriceAlertKind;
   targetPrice: number | null;
   discountPercent: number | null;

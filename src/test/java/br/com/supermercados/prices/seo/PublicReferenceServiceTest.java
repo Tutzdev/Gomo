@@ -74,6 +74,7 @@ class PublicReferenceServiceTest {
             null,
             null,
             null,
-            status);
+            status,
+            List.of());
     }
 }
