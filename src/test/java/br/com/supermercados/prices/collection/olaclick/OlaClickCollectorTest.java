@@ -79,7 +79,7 @@ class OlaClickCollectorTest {
 
         assertThat(rice.regularPrice()).isEqualByComparingTo("26.98");
         assertThat(rice.category()).isEqualTo("ARROZ, FEIJÃO E GRÃOS");
-        assertThat(rice.originUrl()).isEqualTo("https://acouguerezende.com/arroz-feijao-e-graos/arroz-5kg");
+        assertThat(rice.originUrl()).isEqualTo("https://acouguerezende.ola.click/arroz-feijao-e-graos/arroz-5kg");
         assertThat(rice.imageUrl()).startsWith("https://assets.olaclick.app/");
         assertThat(rice.availability()).isEqualTo(StockAvailability.UNKNOWN);
 
@@ -137,6 +137,23 @@ class OlaClickCollectorTest {
 
         assertThatThrownBy(() -> collector.read(page(moved), page(fixture("rezende-products.html")), NOW))
                 .hasMessageContaining("identidade da unidade mudou");
+    }
+
+    @Test
+    void readsTheStoreAtTheUrlItPublishesForItself() throws IOException {
+        String website = OlaClickConfiguration.REZENDE.website().toString();
+
+        assertThat(fixture("rezende-home.html"))
+                .contains("\"url\":\"" + website + "\"")
+                .contains("\"menu\":\"" + website + "/products\"");
+    }
+
+    @Test
+    void stopsWhenTheDomainExpiresAndOnlyShowsAParkingPage() throws IOException {
+        OlaClickPage parked = page(fixture("rezende-parked-domain.html"));
+
+        assertThatThrownBy(() -> collector.read(parked, parked, NOW))
+                .hasMessageContaining("sem endereço publicado");
     }
 
     @Test

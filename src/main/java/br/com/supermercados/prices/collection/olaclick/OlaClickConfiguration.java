@@ -22,7 +22,7 @@ public class OlaClickConfiguration {
         "rezende_vista_alegre",
         "Açougue Rezende",
         "Açougue Rezende Vista Alegre",
-        URI.create("https://acouguerezende.com"),
+        URI.create("https://acouguerezende.ola.click"),
         "acouguerezende",
         "Av. Cristiano dos Reis Meireles Filho, 530 - Vista Alegre, Barra Mansa - RJ, 27320-010, Brasil",
         "Av. Cristiano dos Reis Meireles Filho, 530 - Vista Alegre",
