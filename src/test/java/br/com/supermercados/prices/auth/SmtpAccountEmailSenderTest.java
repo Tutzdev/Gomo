@@ -1,7 +1,11 @@
 package br.com.supermercados.prices.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
+import br.com.supermercados.prices.seo.SiteAddress;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.InputStreamReader;
@@ -12,9 +16,14 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 class SmtpAccountEmailSenderTest {
+
+    private static final String SITE = "https://gomo.example.test";
 
     @Test
     void sendsVerificationThroughLocalSmtpWithoutCredentials() throws Exception {
@@ -28,15 +37,41 @@ class SmtpAccountEmailSenderTest {
             mailSender.setPort(smtp.getLocalPort());
             mailSender.getJavaMailProperties().put("mail.smtp.connectiontimeout", "5000");
             mailSender.getJavaMailProperties().put("mail.smtp.timeout", "5000");
-            SmtpAccountEmailSender sender = new SmtpAccountEmailSender(mailSender, "no-reply@localhost");
+            SmtpAccountEmailSender sender = new SmtpAccountEmailSender(
+                mailSender,
+                new SiteAddress(SITE),
+                "no-reply@localhost");
 
             sender.sendEmailVerification("person@example.test", "local-verification-token");
 
             assertThat(receivedMessage.get())
                     .contains("To: person@example.test")
-                    .contains("POST /api/v1/auth/email-verifications/confirm")
-                    .contains("local-verification-token");
+                    .contains(SITE + "/confirmar-email#local-verification-token");
         }
+    }
+
+    @Test
+    void passwordResetLinksToThePageThatSetsTheNewPassword() {
+        JavaMailSender mailSender = mock(JavaMailSender.class);
+        SmtpAccountEmailSender sender = new SmtpAccountEmailSender(mailSender, new SiteAddress(SITE), "no-reply@localhost");
+
+        sender.sendPasswordReset("person@example.test", "reset-token");
+
+        ArgumentCaptor<SimpleMailMessage> message = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        verify(mailSender).send(message.capture());
+        assertThat(message.getValue().getTo()).containsExactly("person@example.test");
+        assertThat(message.getValue().getText())
+                .contains("\n" + SITE + "/redefinir-senha#reset-token\n")
+                .doesNotContain("/api/");
+    }
+
+    @Test
+    void sendingWithoutTheSiteAddressFailsAtStartup() {
+        JavaMailSender mailSender = mock(JavaMailSender.class);
+
+        assertThatThrownBy(() -> new SmtpAccountEmailSender(mailSender, new SiteAddress(""), "no-reply@localhost"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("SITE_URL");
     }
 
     private String receiveMessage(ServerSocket server) throws Exception {

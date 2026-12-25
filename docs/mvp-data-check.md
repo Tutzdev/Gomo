@@ -73,6 +73,7 @@ $env:DATABASE_PASSWORD = [IO.File]::ReadAllText((Join-Path $PWD '.local/gomo-che
 $env:PORT = '8081'
 $env:CORS_ALLOWED_ORIGINS = 'http://localhost:5173'
 $env:MAIL_ENABLED = 'true'
+$env:SITE_URL = 'http://localhost:5173'
 $env:SPRING_MAIL_HOST = '127.0.0.1'
 $env:SPRING_MAIL_PORT = '1025'
 $env:ADMIN_BOOTSTRAP_EMAIL = ''

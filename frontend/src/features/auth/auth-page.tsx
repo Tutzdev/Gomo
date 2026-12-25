@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { RouteLoadingPage } from "@/app/route-loading-page";
 import { BrandLogo } from "@/components/brand-logo";
@@ -13,6 +13,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { cameBackFromGoogle, googleErrorMessage, useGoogleSignInEnabled } from "@/features/auth/google-sign-in";
 import { hasSignedInHint } from "@/features/auth/signed-in-hint";
 import { AuthDivider, GoogleSignInButton } from "@/features/auth/google-sign-in-button";
+import { tokenFromHash } from "@/features/auth/token-from-hash";
 import { LIST_ITEM_ADDED_EVENT, addPendingListItem } from "@/features/catalog/pending-list-item";
 import { ApiError } from "@/lib/api";
 import { authApi, shoppingListApi } from "@/services/gomo-api";
@@ -299,8 +300,8 @@ export function EmailConfirmationPage() {
 }
 
 function TokenActionPage({ kind }: { kind: "password" | "email" }) {
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get("token") ?? "";
+  const { hash } = useLocation();
+  const token = tokenFromHash(hash);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(kind === "email" ? "loading" : "idle");
   const [message, setMessage] = useState<string | null>(null);
   const schema = z.object({ password: z.string().min(6, "Use pelo menos 6 caracteres.").max(72) });
@@ -309,7 +310,7 @@ function TokenActionPage({ kind }: { kind: "password" | "email" }) {
 
   useEffect(() => {
     if (kind !== "email") return;
-    if (!token) { setStatus("error"); setMessage("Token de verificação ausente."); return; }
+    if (!token) { setStatus("error"); setMessage("Este link está incompleto. Abra de novo o link do e-mail."); return; }
     void authApi.confirmEmail(token).then(() => { setStatus("success"); setMessage("E-mail verificado com sucesso."); }).catch((error: unknown) => { setStatus("error"); setMessage(error instanceof ApiError ? error.message : "Não foi possível verificar o e-mail."); });
   }, [kind, token]);
 
@@ -322,7 +323,7 @@ function TokenActionPage({ kind }: { kind: "password" | "email" }) {
           <><p className="mt-4 text-sm text-muted" role="status">{status === "loading" ? "Confirmando seu e-mail…" : message}</p>{status !== "loading" ? <NativeButton to="/entrar" className="mt-6 w-full">Ir para o login</NativeButton> : null}</>
         ) : (
           <form className="mt-6" noValidate onSubmit={handleSubmit(async ({ password }) => {
-            if (!token) { setStatus("error"); setMessage("Token de redefinição ausente."); return; }
+            if (!token) { setStatus("error"); setMessage("Este link está incompleto. Abra de novo o link do e-mail."); return; }
             setMessage(null);
             try { await authApi.resetPassword(token, password); setStatus("success"); setMessage("Senha alterada. Você já pode entrar."); } catch (error) { setStatus("error"); setMessage(error instanceof ApiError ? error.message : "Não foi possível alterar a senha."); }
           })}>

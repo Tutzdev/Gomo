@@ -3,6 +3,7 @@ import { ListChecks, Users } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { EmptyState, InlineError, LoadingState } from "@/components/ui/feedback";
 import { NativeButton } from "@/components/ui/native-button";
+import { tokenFromHash } from "@/features/auth/token-from-hash";
 import { ApiError } from "@/lib/api";
 import { formatDate } from "@/lib/brand";
 import { sharingApi } from "@/services/gomo-api";
@@ -10,7 +11,7 @@ import { sharingApi } from "@/services/gomo-api";
 // O token vem depois do #, que o navegador não manda ao servidor, e segue para a API no corpo do pedido.
 export function InvitePage() {
   const { hash } = useLocation();
-  const token = decodeURIComponent(hash.replace(/^#/, "")).trim();
+  const token = tokenFromHash(hash);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const preview = useQuery({
