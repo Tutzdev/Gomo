@@ -22,6 +22,7 @@ public final class PublicCatalogHttp {
 
     public static final String USER_AGENT = "Gomo/1.0 public-price-collector (+https://github.com/Tutzdev/Gomo)";
     private static final Set<Integer> RETRYABLE = Set.of(502, 503, 504);
+    private static final Set<Integer> REDIRECTS = Set.of(301, 302, 303, 307, 308);
     private static final int MAX_BYTES = 8_000_000;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final Duration delay;
@@ -66,10 +67,12 @@ public final class PublicCatalogHttp {
 
                 if (RETRYABLE.contains(response.statusCode()) && attempt < 2) {continue;}
 
-                if (response.statusCode() != 200) {
-                    throw new IllegalStateException("Fonte respondeu HTTP " + response.statusCode()
-                            + " em " + uri.getHost() + uri.getPath());
-                }
+                String answer = "Fonte respondeu HTTP " + response.statusCode()
+                        + " em " + uri.getHost() + uri.getPath();
+
+                if (REDIRECTS.contains(response.statusCode())) {throw new SourceRedirectedException(answer);}
+
+                if (response.statusCode() != 200) {throw new IllegalStateException(answer);}
 
                 return new String(response.body(), StandardCharsets.UTF_8);
             } catch (IOException exception) {

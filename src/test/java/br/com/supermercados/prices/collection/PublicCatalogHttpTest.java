@@ -61,6 +61,24 @@ class PublicCatalogHttpTest {
     }
 
     @Test
+    void reportsARedirectWithoutFollowingIt() {
+        var requests = new AtomicInteger();
+        server.createContext("/moved", exchange -> {
+            try (exchange) {
+                requests.incrementAndGet();
+                exchange.getResponseHeaders().add("Location", "/new");
+                exchange.sendResponseHeaders(302, -1);
+            }
+        });
+        var http = new PublicCatalogHttp(Duration.ZERO);
+
+        assertThatThrownBy(() -> http.get(uri("/moved")))
+                .isInstanceOf(SourceRedirectedException.class)
+                .hasMessageContaining("HTTP 302");
+        assertThat(requests).hasValue(1);
+    }
+
+    @Test
     void deadlineIncludesResponseBodyAfterHeadersHaveArrived() {
         server.createContext("/slow", exchange -> {
             try (exchange) {

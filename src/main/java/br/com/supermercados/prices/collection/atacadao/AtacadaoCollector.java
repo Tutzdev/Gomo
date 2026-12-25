@@ -8,7 +8,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.jsoup.Jsoup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -62,15 +61,7 @@ final class AtacadaoCollector implements SupermarketCollector {
             }
         }
 
-        var document = Jsoup.parse(http.get(WEBSITE.resolve("/limpeza")));
-        var script = document.selectFirst("script#__NEXT_DATA__");
-
-        if (script == null) {throw new IllegalStateException("Menu público Atacadão indisponível");}
-
-        JsonNode menu = mapper.readTree(script.data()).path("props").path("pageProps")
-                .path("cmsMenuCategory").path("menu").path("menuCategories").path("menuItems");
-
-        if (!menu.isArray() || menu.isEmpty()) {throw new IllegalStateException("Departamentos Atacadão ausentes");}
+        JsonNode menu = new AtacadaoDepartments(http, mapper, WEBSITE.resolve("/limpeza")).read();
 
         if (regionId == null) {
             LOGGER.info("{}: região do CEP sem o vendedor; consulta pelo vendedor", definition.name());

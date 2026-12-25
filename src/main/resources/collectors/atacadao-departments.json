@@ -1,0 +1,1921 @@
+[
+ {
+  "href": "/bebidas",
+  "subCategories": [
+   {
+    "href": "/bebidas/aguas",
+    "subCategories": [
+     {
+      "href": "/bebidas/aguas/agua-com-gas"
+     },
+     {
+      "href": "/bebidas/aguas/agua-sem-gas"
+     },
+     {
+      "href": "/bebidas/aguas/agua-de-coco"
+     },
+     {
+      "href": "/bebidas/aguas/tonica-e-saborizada"
+     }
+    ]
+   },
+   {
+    "href": "/bebidas/cervejas",
+    "subCategories": [
+     {
+      "href": "/bebidas/cervejas/cerveja-pilsen"
+     },
+     {
+      "href": "/bebidas/cervejas/cerveja-puro-malte"
+     },
+     {
+      "href": "/bebidas/cervejas/cerveja-especial"
+     },
+     {
+      "href": "/bebidas/cervejas/cerveja-artesanal"
+     },
+     {
+      "href": "/bebidas/cervejas/cerveja-ipa"
+     },
+     {
+      "href": "/bebidas/cervejas/cerveja-sem-alcool"
+     }
+    ]
+   },
+   {
+    "href": "/bebidas/champanhes-espumantes-e-sidras",
+    "subCategories": [
+     {
+      "href": "/bebidas/champanhes-espumantes-e-sidras/champanhe-importado"
+     },
+     {
+      "href": "/bebidas/champanhes-espumantes-e-sidras/champanhe-nacional"
+     },
+     {
+      "href": "/bebidas/champanhes-espumantes-e-sidras/espumante-importado"
+     },
+     {
+      "href": "/bebidas/champanhes-espumantes-e-sidras/espumante-nacional"
+     }
+    ]
+   },
+   {
+    "href": "/bebidas/chas-prontos",
+    "subCategories": [
+     {
+      "href": "/bebidas/chas-prontos/cha-branco"
+     },
+     {
+      "href": "/bebidas/chas-prontos/cha-capim-limao"
+     },
+     {
+      "href": "/bebidas/chas-prontos/cha-de-hibisco"
+     },
+     {
+      "href": "/bebidas/chas-prontos/cha-mate"
+     },
+     {
+      "href": "/bebidas/chas-prontos/cha-preto"
+     },
+     {
+      "href": "/bebidas/chas-prontos/cha-verde"
+     }
+    ]
+   },
+   {
+    "href": "/bebidas/coqueteis",
+    "subCategories": [
+     {
+      "href": "/bebidas/coqueteis/bebida-mista"
+     },
+     {
+      "href": "/bebidas/coqueteis/catuaba"
+     },
+     {
+      "href": "/bebidas/coqueteis/conhaque"
+     },
+     {
+      "href": "/bebidas/coqueteis/licor"
+     },
+     {
+      "href": "/bebidas/coqueteis/rum"
+     }
+    ]
+   },
+   {
+    "href": "/bebidas/destilados",
+    "subCategories": [
+     {
+      "href": "/bebidas/destilados/aguardente"
+     },
+     {
+      "href": "/bebidas/destilados/aperitivo"
+     },
+     {
+      "href": "/bebidas/destilados/corote"
+     },
+     {
+      "href": "/bebidas/destilados/gin"
+     },
+     {
+      "href": "/bebidas/destilados/ingredientes-para-drinks"
+     },
+     {
+      "href": "/bebidas/destilados/saque"
+     },
+     {
+      "href": "/bebidas/destilados/tequila"
+     },
+     {
+      "href": "/bebidas/destilados/vermouth-e-steinhager"
+     },
+     {
+      "href": "/bebidas/destilados/vodka"
+     }
+    ]
+   },
+   {
+    "href": "/bebidas/energeticos-e-isotonicos",
+    "subCategories": [
+     {
+      "href": "/bebidas/energeticos-e-isotonicos/energetico"
+     },
+     {
+      "href": "/bebidas/energeticos-e-isotonicos/isotonico"
+     }
+    ]
+   },
+   {
+    "href": "/bebidas/refrigerantes",
+    "subCategories": [
+     {
+      "href": "/bebidas/refrigerantes/refrigerante-cola"
+     },
+     {
+      "href": "/bebidas/refrigerantes/refrigerante-guarana"
+     },
+     {
+      "href": "/bebidas/refrigerantes/refrigerante-de-sabor"
+     },
+     {
+      "href": "/bebidas/refrigerantes/refrigerante-sem-acucar"
+     }
+    ]
+   },
+   {
+    "href": "/bebidas/sucos-e-refrescos",
+    "subCategories": [
+     {
+      "href": "/bebidas/sucos-e-refrescos/bebida-de-amendoa"
+     },
+     {
+      "href": "/bebidas/sucos-e-refrescos/bebida-de-castanha"
+     },
+     {
+      "href": "/bebidas/sucos-e-refrescos/bebida-de-soja"
+     },
+     {
+      "href": "/bebidas/sucos-e-refrescos/refresco-em-po"
+     },
+     {
+      "href": "/bebidas/sucos-e-refrescos/suco-concentrado"
+     },
+     {
+      "href": "/bebidas/sucos-e-refrescos/suco-integral"
+     },
+     {
+      "href": "/bebidas/sucos-e-refrescos/suco-pronto"
+     },
+     {
+      "href": "/bebidas/sucos-e-refrescos/suco-refrigerado"
+     },
+     {
+      "href": "/bebidas/sucos-e-refrescos/xarope-de-guarana-e-groselha"
+     }
+    ]
+   },
+   {
+    "href": "/bebidas/vinhos",
+    "subCategories": [
+     {
+      "href": "/bebidas/vinhos/chopp-de-vinho"
+     },
+     {
+      "href": "/bebidas/vinhos/coquetel-de-vinho"
+     },
+     {
+      "href": "/bebidas/vinhos/vinho-importado"
+     },
+     {
+      "href": "/bebidas/vinhos/vinho-nacional"
+     }
+    ]
+   },
+   {
+    "href": "/bebidas/whiskies",
+    "subCategories": [
+     {
+      "href": "/bebidas/whiskies/whisky"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/mercearia",
+  "subCategories": [
+   {
+    "href": "/mercearia/acucar-e-adocantes",
+    "subCategories": [
+     {
+      "href": "/mercearia/acucar-e-adocantes/acucar"
+     },
+     {
+      "href": "/mercearia/acucar-e-adocantes/adocante"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/alimento-infantil",
+    "subCategories": [
+     {
+      "href": "/mercearia/alimento-infantil/alimento-infantil-diversos"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/azeites-oleos-e-vinagres",
+    "subCategories": [
+     {
+      "href": "/mercearia/azeites-oleos-e-vinagres/azeite"
+     },
+     {
+      "href": "/mercearia/azeites-oleos-e-vinagres/oleo-composto"
+     },
+     {
+      "href": "/mercearia/azeites-oleos-e-vinagres/oleo-de-algodao"
+     },
+     {
+      "href": "/mercearia/azeites-oleos-e-vinagres/oleo-de-canola"
+     },
+     {
+      "href": "/mercearia/azeites-oleos-e-vinagres/oleo-de-coco"
+     },
+     {
+      "href": "/mercearia/azeites-oleos-e-vinagres/oleo-de-girassol"
+     },
+     {
+      "href": "/mercearia/azeites-oleos-e-vinagres/oleo-de-milho"
+     },
+     {
+      "href": "/mercearia/azeites-oleos-e-vinagres/oleo-de-soja"
+     },
+     {
+      "href": "/mercearia/azeites-oleos-e-vinagres/oleo-emulsificante"
+     },
+     {
+      "href": "/mercearia/azeites-oleos-e-vinagres/vinagre-e-aceto-balsamico"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/biscoitos",
+    "subCategories": [
+     {
+      "href": "/mercearia/biscoitos/biscoito-de-maizena"
+     },
+     {
+      "href": "/mercearia/biscoitos/biscoito-doce"
+     },
+     {
+      "href": "/mercearia/biscoitos/biscoito-integral"
+     },
+     {
+      "href": "/mercearia/biscoitos/biscoito-recheado"
+     },
+     {
+      "href": "/mercearia/biscoitos/biscoito-salgado"
+     },
+     {
+      "href": "/mercearia/biscoitos/biscoito-waffer"
+     },
+     {
+      "href": "/mercearia/biscoitos/cookies"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/bomboniere",
+    "subCategories": [
+     {
+      "href": "/mercearia/bomboniere/bala"
+     },
+     {
+      "href": "/mercearia/bomboniere/confeito"
+     },
+     {
+      "href": "/mercearia/bomboniere/goma-de-mascar"
+     },
+     {
+      "href": "/mercearia/bomboniere/pirulito"
+     }
+    ]
+   },
+   {
+    "href": "/cafes-chas-e-achocolatados",
+    "subCategories": [
+     {
+      "href": "/mercearia/cafes-chas-e-achocolatados/achocolatado-em-po"
+     },
+     {
+      "href": "/mercearia/cafes-chas-e-achocolatados/cafe-em-graos"
+     },
+     {
+      "href": "/mercearia/cafes-chas-e-achocolatados/cafe-soluvel"
+     },
+     {
+      "href": "/mercearia/cafes-chas-e-achocolatados/cafe-torrado-e-moido"
+     },
+     {
+      "href": "/mercearia/cafes-chas-e-achocolatados/cappuccino"
+     },
+     {
+      "href": "/mercearia/cafes-chas-e-achocolatados/capsula"
+     },
+     {
+      "href": "/mercearia/cafes-chas-e-achocolatados/cha"
+     },
+     {
+      "href": "/mercearia/cafes-chas-e-achocolatados/filtro-de-papel"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/chocolates",
+    "subCategories": [
+     {
+      "href": "/mercearia/chocolates/barra-de-chocolate"
+     },
+     {
+      "href": "/mercearia/chocolates/bombom"
+     },
+     {
+      "href": "/mercearia/chocolates/gota-e-pedaco"
+     },
+     {
+      "href": "/mercearia/coberturas-cremes-e-recheios"
+     },
+     {
+      "href": "/mercearia/coberturas-cremes-e-recheios/cobertura"
+     },
+     {
+      "href": "/mercearia/coberturas-cremes-e-recheios/creme-de-avela"
+     },
+     {
+      "href": "/mercearia/coberturas-cremes-e-recheios/essencias"
+     },
+     {
+      "href": "/mercearia/coberturas-cremes-e-recheios/pasta-de-amendoim"
+     },
+     {
+      "href": "/mercearia/coberturas-cremes-e-recheios/pasta-de-chocolate"
+     },
+     {
+      "href": "/mercearia/coberturas-cremes-e-recheios/recheio"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/confeitaria",
+    "subCategories": [
+     {
+      "href": "/mercearia/confeitaria/chocolate-em-po-e-granulado"
+     },
+     {
+      "href": "/mercearia/confeitaria/creme-culinario-e-de-leite"
+     },
+     {
+      "href": "/mercearia/confeitaria/doce-para-enrolar"
+     },
+     {
+      "href": "/mercearia/confeitaria/fermento"
+     },
+     {
+      "href": "/mercearia/confeitaria/gelatina"
+     },
+     {
+      "href": "/mercearia/confeitaria/glicose"
+     },
+     {
+      "href": "/mercearia/confeitaria/leite-condensado-e-mistura-lactea"
+     },
+     {
+      "href": "/mercearia/confeitaria/leite-de-coco-e-coco-ralado"
+     },
+     {
+      "href": "/mercearia/confeitaria/mistura-de-bolo-mousse-e-pudim"
+     },
+     {
+      "href": "/mercearia/confeitaria/sagu"
+     },
+     {
+      "href": "/mercearia/confeitaria/sorvete-e-acompanhamentos"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/conservas-e-enlatados",
+    "subCategories": [
+     {
+      "href": "/mercearia/conservas-e-enlatados/atum-e-sardinha"
+     },
+     {
+      "href": "/mercearia/conservas-e-enlatados/azeitona"
+     },
+     {
+      "href": "/mercearia/conservas-e-enlatados/cogumelo"
+     },
+     {
+      "href": "/mercearia/conservas-e-enlatados/demais-conservas"
+     },
+     {
+      "href": "/mercearia/conservas-e-enlatados/ervilha"
+     },
+     {
+      "href": "/mercearia/conservas-e-enlatados/milho-verde"
+     },
+     {
+      "href": "/mercearia/conservas-e-enlatados/palmito"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/doces",
+    "subCategories": [
+     {
+      "href": "/mercearia/doces/doce-de-batata-doce"
+     },
+     {
+      "href": "/mercearia/doces/doce-de-fruta"
+     },
+     {
+      "href": "/mercearia/doces/fruta-em-calda"
+     },
+     {
+      "href": "/mercearia/doces/pao-de-mel"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/farinhas",
+    "subCategories": [
+     {
+      "href": "/mercearia/farinhas/amido-de-milho"
+     },
+     {
+      "href": "/mercearia/farinhas/cevada"
+     },
+     {
+      "href": "/mercearia/farinhas/farinha-de-mandioca"
+     },
+     {
+      "href": "/mercearia/farinhas/farinha-de-milho"
+     },
+     {
+      "href": "/mercearia/farinhas/farinha-de-rosca"
+     },
+     {
+      "href": "/mercearia/farinhas/farinha-de-trigo-integral"
+     },
+     {
+      "href": "/mercearia/farinhas/farinha-de-trigo-tradicional"
+     },
+     {
+      "href": "/mercearia/farinhas/farinha-especial"
+     },
+     {
+      "href": "/mercearia/farinhas/farofa"
+     },
+     {
+      "href": "/mercearia/farinhas/fecula-de-mandioca"
+     },
+     {
+      "href": "/mercearia/farinhas/floco-de-arroz"
+     },
+     {
+      "href": "/mercearia/farinhas/polvilho"
+     },
+     {
+      "href": "/mercearia/farinhas/tapioca"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/graos",
+    "subCategories": [
+     {
+      "href": "/mercearia/graos/arroz-branco"
+     },
+     {
+      "href": "/mercearia/graos/arroz-integral"
+     },
+     {
+      "href": "/mercearia/graos/arroz-parboilizado"
+     },
+     {
+      "href": "/mercearia/graos/feijao"
+     },
+     {
+      "href": "/mercearia/graos/graos-diversos"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/massas-e-molhos",
+    "subCategories": [
+     {
+      "href": "/mercearia/massas-e-molhos/macarrao-instantaneo"
+     },
+     {
+      "href": "/mercearia/massas-e-molhos/massa-de-pizza"
+     },
+     {
+      "href": "/mercearia/massas-e-molhos/massa-seca"
+     },
+     {
+      "href": "/mercearia/massas-e-molhos/molho"
+     },
+     {
+      "href": "/mercearia/massas-e-molhos/molho-de-tomate"
+     },
+     {
+      "href": "/mercearia/massas-e-molhos/queijo-ralado"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/salgadinhos-e-snacks",
+    "subCategories": [
+     {
+      "href": "/mercearia/salgadinhos-e-snacks/amendoim"
+     },
+     {
+      "href": "/mercearia/salgadinhos-e-snacks/amendoim-doce"
+     },
+     {
+      "href": "/mercearia/salgadinhos-e-snacks/barra-de-cereais"
+     },
+     {
+      "href": "/mercearia/salgadinhos-e-snacks/batata-palha"
+     },
+     {
+      "href": "/mercearia/salgadinhos-e-snacks/pipoca"
+     },
+     {
+      "href": "/mercearia/salgadinhos-e-snacks/salgadinho"
+     },
+     {
+      "href": "/mercearia/salgadinhos-e-snacks/snack"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/sopas-e-cremes",
+    "subCategories": [
+     {
+      "href": "/mercearia/sopas-e-cremes/sopa-e-creme"
+     }
+    ]
+   },
+   {
+    "href": "/mercearia/temperos-e-condimentos",
+    "subCategories": [
+     {
+      "href": "/mercearia/temperos-e-condimentos/alho-e-cebola"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/bicarbonato"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/ervas-e-especiarias"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/ketchup"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/maionese"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/molho-barbecue"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/molho-de-pimenta"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/molho-para-salada"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/molho-shoyu"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/molho-variado"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/mostarda"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/sal"
+     },
+     {
+      "href": "/mercearia/temperos-e-condimentos/tempero-pronto-e-caldo"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/limpeza",
+  "subCategories": [
+   {
+    "href": "/limpeza/limpeza-de-banheiro",
+    "subCategories": [
+     {
+      "href": "/limpeza/limpeza-de-banheiro/agua-sanitaria-e-cloro"
+     },
+     {
+      "href": "/limpeza/limpeza-de-banheiro/desinfetante-sanitario"
+     },
+     {
+      "href": "/limpeza/limpeza-de-banheiro/desodorizador-e-detergente-sanitario"
+     },
+     {
+      "href": "/limpeza/limpeza-de-banheiro/limpador-sanitario"
+     }
+    ]
+   },
+   {
+    "href": "/limpeza/limpeza-de-casa",
+    "subCategories": [
+     {
+      "href": "/limpeza/limpeza-de-casa/alcool-e-removedor"
+     },
+     {
+      "href": "/limpeza/limpeza-de-casa/antimofo"
+     },
+     {
+      "href": "/limpeza/limpeza-de-casa/aromatizante"
+     },
+     {
+      "href": "/limpeza/limpeza-de-casa/cera-e-polidor"
+     },
+     {
+      "href": "/limpeza/limpeza-de-casa/inseticida"
+     },
+     {
+      "href": "/limpeza/limpeza-de-casa/limpa-piso-e-vidro"
+     },
+     {
+      "href": "/limpeza/limpeza-de-casa/limpador-perfumado-e-de-uso-geral"
+     },
+     {
+      "href": "/limpeza/limpeza-de-casa/lustra-movel"
+     }
+    ]
+   },
+   {
+    "href": "/limpeza/limpeza-de-cozinha",
+    "subCategories": [
+     {
+      "href": "/limpeza/limpeza-de-cozinha/detergente"
+     },
+     {
+      "href": "/limpeza/limpeza-de-cozinha/esponja-e-la-de-aco"
+     },
+     {
+      "href": "/limpeza/limpeza-de-cozinha/lava-louca"
+     },
+     {
+      "href": "/limpeza/limpeza-de-cozinha/limpador-de-forno"
+     },
+     {
+      "href": "/limpeza/limpeza-de-cozinha/limpador-e-desengordurante"
+     },
+     {
+      "href": "/limpeza/limpeza-de-cozinha/sabao-em-pasta-e-saponaceo"
+     }
+    ]
+   },
+   {
+    "href": "/limpeza/limpeza-de-roupas",
+    "subCategories": [
+     {
+      "href": "/limpeza/limpeza-de-roupas/alvejante"
+     },
+     {
+      "href": "/limpeza/limpeza-de-roupas/amaciante"
+     },
+     {
+      "href": "/limpeza/limpeza-de-roupas/lava-roupa-em-po"
+     },
+     {
+      "href": "/limpeza/limpeza-de-roupas/lava-roupa-liquido"
+     },
+     {
+      "href": "/limpeza/limpeza-de-roupas/passa-roupa"
+     },
+     {
+      "href": "/limpeza/limpeza-de-roupas/sabao-em-barra"
+     },
+     {
+      "href": "/limpeza/limpeza-de-roupas/sanitizante-em-po"
+     },
+     {
+      "href": "/limpeza/limpeza-de-roupas/sanitizante-liquido"
+     },
+     {
+      "href": "/limpeza/limpeza-de-roupas/tira-manchas"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/higiene-e-perfumaria",
+  "subCategories": [
+   {
+    "href": "/higiene-e-perfumaria/bebes",
+    "subCategories": [
+     {
+      "href": "/higiene-e-perfumaria/bebes/acessorio-para-bebe"
+     },
+     {
+      "href": "/higiene-e-perfumaria/bebes/creme-para-assadura"
+     },
+     {
+      "href": "/higiene-e-perfumaria/bebes/fralda-g"
+     },
+     {
+      "href": "/higiene-e-perfumaria/bebes/fralda-m"
+     },
+     {
+      "href": "/higiene-e-perfumaria/bebes/fralda-p"
+     },
+     {
+      "href": "/higiene-e-perfumaria/bebes/fralda-rn"
+     },
+     {
+      "href": "/higiene-e-perfumaria/bebes/fralda-xg"
+     },
+     {
+      "href": "/higiene-e-perfumaria/bebes/fralda-xxg"
+     },
+     {
+      "href": "/higiene-e-perfumaria/bebes/lenco-de-papel-e-umedecido"
+     }
+    ]
+   },
+   {
+    "href": "/higiene-e-perfumaria/cabelo",
+    "subCategories": [
+     {
+      "href": "/higiene-e-perfumaria/cabelo/agua-oxigenada-e-descolorante"
+     },
+     {
+      "href": "/higiene-e-perfumaria/cabelo/condicionador"
+     },
+     {
+      "href": "/higiene-e-perfumaria/cabelo/creme-para-pentear"
+     },
+     {
+      "href": "/higiene-e-perfumaria/cabelo/creme-para-tratamento"
+     },
+     {
+      "href": "/higiene-e-perfumaria/cabelo/gel-fixador"
+     },
+     {
+      "href": "/higiene-e-perfumaria/cabelo/kit-para-cabelo"
+     },
+     {
+      "href": "/higiene-e-perfumaria/cabelo/pente-e-escova"
+     },
+     {
+      "href": "/higiene-e-perfumaria/cabelo/shampoo"
+     },
+     {
+      "href": "/higiene-e-perfumaria/cabelo/tintura-para-cabelo"
+     }
+    ]
+   },
+   {
+    "href": "/higiene-e-perfumaria/corpo",
+    "subCategories": [
+     {
+      "href": "/higiene-e-perfumaria/corpo/bucha-e-esponja-de-banho"
+     },
+     {
+      "href": "/higiene-e-perfumaria/corpo/desodorante-para-os-pes"
+     },
+     {
+      "href": "/higiene-e-perfumaria/corpo/esmalte-e-acetona"
+     },
+     {
+      "href": "/higiene-e-perfumaria/corpo/locao-talco-e-hidratante"
+     },
+     {
+      "href": "/higiene-e-perfumaria/corpo/oleo-perfumado"
+     },
+     {
+      "href": "/higiene-e-perfumaria/corpo/repelente"
+     }
+    ]
+   },
+   {
+    "href": "/higiene-e-perfumaria/cremes-de-barbear-e-barbeadores",
+    "subCategories": [
+     {
+      "href": "/higiene-e-perfumaria/cremes-de-barbear-e-barbeadores/aparelho-carga-e-lamina-de-barbear"
+     },
+     {
+      "href": "/higiene-e-perfumaria/cremes-de-barbear-e-barbeadores/creme-e-espuma-de-barbear"
+     },
+     {
+      "href": "/higiene-e-perfumaria/cremes-de-barbear-e-barbeadores/produtos-para-barba"
+     }
+    ]
+   },
+   {
+    "href": "/higiene-e-perfumaria/desodorantes",
+    "subCategories": [
+     {
+      "href": "/higiene-e-perfumaria/desodorantes/aerossol"
+     },
+     {
+      "href": "/higiene-e-perfumaria/desodorantes/creme"
+     },
+     {
+      "href": "/higiene-e-perfumaria/desodorantes/liquido"
+     },
+     {
+      "href": "/higiene-e-perfumaria/desodorantes/roll-on"
+     }
+    ]
+   },
+   {
+    "href": "/higiene-e-perfumaria/higiene-bucal",
+    "subCategories": [
+     {
+      "href": "/higiene-e-perfumaria/higiene-bucal/creme-dental"
+     },
+     {
+      "href": "/higiene-e-perfumaria/higiene-bucal/enxaguante-bucal"
+     },
+     {
+      "href": "/higiene-e-perfumaria/higiene-bucal/escova-dental"
+     },
+     {
+      "href": "/higiene-e-perfumaria/higiene-bucal/fio-dental"
+     }
+    ]
+   },
+   {
+    "href": "/higiene-e-perfumaria/higiene-intima",
+    "subCategories": [
+     {
+      "href": "/higiene-e-perfumaria/higiene-intima/absorvente"
+     },
+     {
+      "href": "/higiene-e-perfumaria/higiene-intima/sabonete-intimo"
+     }
+    ]
+   },
+   {
+    "href": "/higiene-e-perfumaria/papel-higienico",
+    "subCategories": [
+     {
+      "href": "/higiene-e-perfumaria/papel-higienico/folha-dupla"
+     },
+     {
+      "href": "/higiene-e-perfumaria/papel-higienico/folha-simples"
+     },
+     {
+      "href": "/higiene-e-perfumaria/papel-higienico/folha-tripla"
+     }
+    ]
+   },
+   {
+    "href": "/higiene-e-perfumaria/sabonetes",
+    "subCategories": [
+     {
+      "href": "/higiene-e-perfumaria/sabonetes/sabonete-em-barra"
+     },
+     {
+      "href": "/higiene-e-perfumaria/sabonetes/sabonete-liquido"
+     }
+    ]
+   },
+   {
+    "href": "/higiene-e-perfumaria/saude",
+    "subCategories": [
+     {
+      "href": "/higiene-e-perfumaria/saude/alcool-gel"
+     },
+     {
+      "href": "/higiene-e-perfumaria/saude/algodao-e-curativo"
+     },
+     {
+      "href": "/higiene-e-perfumaria/saude/fralda-geriatrica"
+     },
+     {
+      "href": "/higiene-e-perfumaria/saude/hastes-flexiveis"
+     },
+     {
+      "href": "/higiene-e-perfumaria/saude/preservativo"
+     },
+     {
+      "href": "/higiene-e-perfumaria/saude/protetor-solar"
+     },
+     {
+      "href": "/higiene-e-perfumaria/saude/roupa-intima"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/padaria-e-matinais",
+  "subCategories": [
+   {
+    "href": "/padaria-e-matinais/aveias-e-cereais",
+    "subCategories": [
+     {
+      "href": "/padaria-e-matinais/aveias-e-cereais/aveia"
+     },
+     {
+      "href": "/padaria-e-matinais/aveias-e-cereais/cereal-matinal"
+     },
+     {
+      "href": "/padaria-e-matinais/aveias-e-cereais/granola"
+     }
+    ]
+   },
+   {
+    "href": "/padaria-e-matinais/leites",
+    "subCategories": [
+     {
+      "href": "/padaria-e-matinais/leites/leite-0--lactose"
+     },
+     {
+      "href": "/padaria-e-matinais/leites/leite-desnatado"
+     },
+     {
+      "href": "/padaria-e-matinais/leites/leite-em-po"
+     },
+     {
+      "href": "/padaria-e-matinais/leites/leite-integral"
+     },
+     {
+      "href": "/padaria-e-matinais/leites/leite-semidesnatado"
+     }
+    ]
+   },
+   {
+    "href": "/padaria-e-matinais/mel-geleias-e-pates",
+    "subCategories": [
+     {
+      "href": "/padaria-e-matinais/mel-geleias-e-pates/geleia"
+     },
+     {
+      "href": "/padaria-e-matinais/mel-geleias-e-pates/mel"
+     },
+     {
+      "href": "/padaria-e-matinais/mel-geleias-e-pates/pate"
+     }
+    ]
+   },
+   {
+    "href": "/padaria-e-matinais/paes-e-torradas",
+    "subCategories": [
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/bisnaguinha"
+     },
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/colomba-pascal"
+     },
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/pao-de-coco"
+     },
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/pao-de-forma"
+     },
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/pao-de-hamburguer"
+     },
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/pao-de-hot-dog"
+     },
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/pao-de-milho"
+     },
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/pao-especial"
+     },
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/pao-integral"
+     },
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/pao-sem-gluten"
+     },
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/pao-sovado"
+     },
+     {
+      "href": "/padaria-e-matinais/paes-e-torradas/torrada"
+     }
+    ]
+   },
+   {
+    "href": "/padaria-e-matinais/panetones-e-chocotones",
+    "subCategories": [
+     {
+      "href": "/padaria-e-matinais/panetones-e-chocotones/chocotone"
+     },
+     {
+      "href": "/padaria-e-matinais/panetones-e-chocotones/panetone"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/papelaria",
+  "subCategories": [
+   {
+    "href": "/papelaria/material-escolar",
+    "subCategories": [
+     {
+      "href": "/papelaria/material-escolar/agenda-e-cadernos"
+     },
+     {
+      "href": "/papelaria/material-escolar/apontador"
+     },
+     {
+      "href": "/papelaria/material-escolar/bobina"
+     },
+     {
+      "href": "/papelaria/material-escolar/borracha"
+     },
+     {
+      "href": "/papelaria/material-escolar/caneta-giz-de-cera-e-lapis"
+     },
+     {
+      "href": "/papelaria/material-escolar/cola"
+     },
+     {
+      "href": "/papelaria/material-escolar/corretivo"
+     },
+     {
+      "href": "/papelaria/material-escolar/fita-adesiva"
+     },
+     {
+      "href": "/papelaria/material-escolar/mochila"
+     },
+     {
+      "href": "/papelaria/material-escolar/papel-sulfite"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/pet-shop",
+  "subCategories": [
+   {
+    "href": "/pet-shop/acessorios-pet-shop",
+    "subCategories": [
+     {
+      "href": "/pet-shop/acessorios-pet-shop/brinquedo-e-acessorio"
+     },
+     {
+      "href": "/pet-shop/acessorios-pet-shop/comedouro-e-bebedouro"
+     }
+    ]
+   },
+   {
+    "href": "/pet-shop/higiene-e-limpeza",
+    "subCategories": [
+     {
+      "href": "/pet-shop/higiene-e-limpeza/areia-para-gatos"
+     },
+     {
+      "href": "/pet-shop/higiene-e-limpeza/eliminador-de-odores"
+     },
+     {
+      "href": "/pet-shop/higiene-e-limpeza/shampoo-e-condicionador"
+     },
+     {
+      "href": "/pet-shop/higiene-e-limpeza/tapete-higienico"
+     }
+    ]
+   },
+   {
+    "href": "/pet-shop/petiscos",
+    "subCategories": [
+     {
+      "href": "/pet-shop/petiscos/biscoito-para-caes"
+     },
+     {
+      "href": "/pet-shop/petiscos/biscoito-para-gatos"
+     }
+    ]
+   },
+   {
+    "href": "/pet-shop/racao",
+    "subCategories": [
+     {
+      "href": "/pet-shop/racao/racao-seca-para-caes"
+     },
+     {
+      "href": "/pet-shop/racao/racao-seca-para-gatos"
+     },
+     {
+      "href": "/pet-shop/racao/racao-umida-para-caes"
+     },
+     {
+      "href": "/pet-shop/racao/racao-umida-para-gatos"
+     }
+    ]
+   },
+   {
+    "href": "/pet-shop/sementes",
+    "subCategories": [
+     {
+      "href": "/pet-shop/sementes/semente"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/automotivo?category-1=automotivo",
+  "subCategories": [
+   {
+    "href": "/automotivo/acessorios-automotivos",
+    "subCategories": [
+     {
+      "href": "/automotivo/acessorios-automotivos/acessorio-automotivo"
+     }
+    ]
+   },
+   {
+    "href": "/automotivo/limpadores-polidores-e-oleos",
+    "subCategories": [
+     {
+      "href": "/automotivo/limpadores-polidores-e-oleos/limpador-e-polidor"
+     },
+     {
+      "href": "/automotivo/limpadores-polidores-e-oleos/oleo-para-motor"
+     }
+    ]
+   },
+   {
+    "href": "/automotivo/pneus",
+    "subCategories": [
+     {
+      "href": "/automotivo/pneus/aro-13"
+     },
+     {
+      "href": "/automotivo/pneus/aro-14"
+     },
+     {
+      "href": "/automotivo/pneus/aro-15"
+     },
+     {
+      "href": "/automotivo/pneus/aro-16"
+     },
+     {
+      "href": "/automotivo/pneus/aro-17"
+     },
+     {
+      "href": "/automotivo/pneus/aro-18"
+     },
+     {
+      "href": "/automotivo/pneus/aro-19"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/frios-e-congelados",
+  "subCategories": [
+   {
+    "href": "/frios-e-congelados/embutidos",
+    "subCategories": [
+     {
+      "href": "/frios-e-congelados/embutidos/apresuntado-mortadela-e-presunto"
+     },
+     {
+      "href": "/frios-e-congelados/embutidos/lombo"
+     },
+     {
+      "href": "/frios-e-congelados/embutidos/lanche"
+     },
+     {
+      "href": "/frios-e-congelados/embutidos/embutido"
+     }
+    ]
+   },
+   {
+    "href": "/frios-e-congelados/lacteos",
+    "subCategories": [
+     {
+      "href": "/frios-e-congelados/lacteos/bebida-lactea"
+     },
+     {
+      "href": "/frios-e-congelados/lacteos/cream-cheese-e-requeijao"
+     },
+     {
+      "href": "/frios-e-congelados/lacteos/fondue"
+     },
+     {
+      "href": "/frios-e-congelados/lacteos/iogurte"
+     }
+    ]
+   },
+   {
+    "href": "/frios-e-congelados/margarinas-e-manteigas",
+    "subCategories": [
+     {
+      "href": "/frios-e-congelados/margarinas-e-manteigas/manteiga-com-sal"
+     },
+     {
+      "href": "/frios-e-congelados/margarinas-e-manteigas/manteiga-sem-sal"
+     },
+     {
+      "href": "/frios-e-congelados/margarinas-e-manteigas/margarina-com-sal"
+     },
+     {
+      "href": "/frios-e-congelados/margarinas-e-manteigas/margarina-sem-sal"
+     },
+     {
+      "href": "/frios-e-congelados/margarinas-e-manteigas/creme-vegetal"
+     },
+     {
+      "href": "/frios-e-congelados/margarinas-e-manteigas/banha-e-gordura"
+     }
+    ]
+   },
+   {
+    "href": "/frios-e-congelados/massas-frescas",
+    "subCategories": [
+     {
+      "href": "/frios-e-congelados/massas-frescas/capeletti"
+     },
+     {
+      "href": "/frios-e-congelados/massas-frescas/massa-para-lasanha"
+     },
+     {
+      "href": "/frios-e-congelados/massas-frescas/massa-para-pastel"
+     },
+     {
+      "href": "/frios-e-congelados/massas-frescas/nhoque"
+     },
+     {
+      "href": "/frios-e-congelados/massas-frescas/raviolli"
+     },
+     {
+      "href": "/frios-e-congelados/massas-frescas/outras-massas"
+     }
+    ]
+   },
+   {
+    "href": "/frios-e-congelados/queijos",
+    "subCategories": [
+     {
+      "href": "/frios-e-congelados/queijos/queijo-minas-frescal-e-padrao"
+     },
+     {
+      "href": "/frios-e-congelados/queijos/queijo-mussarela"
+     },
+     {
+      "href": "/frios-e-congelados/queijos/queijo-provolone"
+     },
+     {
+      "href": "/frios-e-congelados/queijos/queijo-coalho"
+     },
+     {
+      "href": "/frios-e-congelados/queijos/queijo-prato"
+     },
+     {
+      "href": "/frios-e-congelados/queijos/queijo-processado"
+     },
+     {
+      "href": "/frios-e-congelados/queijos/ricota-e-creme-de-ricota"
+     },
+     {
+      "href": "/frios-e-congelados/queijos/queijo-cheddar"
+     },
+     {
+      "href": "/frios-e-congelados/queijos/queijo-especial"
+     }
+    ]
+   },
+   {
+    "href": "/frios-e-congelados/hamburgueres",
+    "subCategories": [
+     {
+      "href": "/frios-e-congelados/hamburgueres/hamburguer-bovino"
+     },
+     {
+      "href": "/frios-e-congelados/hamburgueres/hamburguer-de-frango"
+     },
+     {
+      "href": "/frios-e-congelados/hamburgueres/hamburguer-gourmet"
+     },
+     {
+      "href": "/frios-e-congelados/hamburgueres/hamburguer-misto"
+     },
+     {
+      "href": "/frios-e-congelados/hamburgueres/hamburguer-de-vegetal"
+     }
+    ]
+   },
+   {
+    "href": "/frios-e-congelados/pratos-prontos",
+    "subCategories": [
+     {
+      "href": "/frios-e-congelados/pratos-prontos/empanado"
+     },
+     {
+      "href": "/frios-e-congelados/pratos-prontos/lanche-congelado"
+     },
+     {
+      "href": "/frios-e-congelados/pratos-prontos/lasanha-congelada"
+     },
+     {
+      "href": "/frios-e-congelados/pratos-prontos/pao"
+     },
+     {
+      "href": "/frios-e-congelados/pratos-prontos/pizza"
+     },
+     {
+      "href": "/frios-e-congelados/pratos-prontos/salgado"
+     },
+     {
+      "href": "/frios-e-congelados/pratos-prontos/sobremesa"
+     },
+     {
+      "href": "/frios-e-congelados/pratos-prontos/torta-salgada"
+     },
+     {
+      "href": "/frios-e-congelados/pratos-prontos/pao-de-alho"
+     },
+     {
+      "href": "/frios-e-congelados/pratos-prontos/kibe-e-almondega"
+     },
+     {
+      "href": "/frios-e-congelados/pratos-prontos/prato-pronto"
+     }
+    ]
+   },
+   {
+    "href": "/frios-e-congelados/sorvetes-e-acai",
+    "subCategories": [
+     {
+      "href": "/frios-e-congelados/sorvetes-e-acai/acai"
+     },
+     {
+      "href": "/frios-e-congelados/sorvetes-e-acai/sorvete"
+     },
+     {
+      "href": "/frios-e-congelados/sorvetes-e-acai/gelo"
+     }
+    ]
+   },
+   {
+    "href": "/frios-e-congelados/legumes-e-vegetais",
+    "subCategories": [
+     {
+      "href": "/frios-e-congelados/legumes-e-vegetais/batata-congelada"
+     },
+     {
+      "href": "/frios-e-congelados/legumes-e-vegetais/legume-e-vegetal"
+     }
+    ]
+   },
+   {
+    "href": "/frios-e-congelados/polpas-e-frutas",
+    "subCategories": [
+     {
+      "href": "/frios-e-congelados/polpas-e-frutas/polpa-de-fruta"
+     },
+     {
+      "href": "/frios-e-congelados/polpas-e-frutas/fruta-congelada"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/eletronicos-e-eletroportateis",
+  "subCategories": [
+   {
+    "href": "/eletronicos-e-eletroportateis/eletroportateis",
+    "subCategories": [
+     {
+      "href": "/eletronicos-e-eletroportateis/eletroportateis/beleza"
+     },
+     {
+      "href": "/eletronicos-e-eletroportateis/eletroportateis/casa"
+     },
+     {
+      "href": "/eletronicos-e-eletroportateis/eletroportateis/cozinha"
+     }
+    ]
+   },
+   {
+    "href": "/eletronicos-e-eletroportateis/eletronicos",
+    "subCategories": [
+     {
+      "href": "/eletronicos-e-eletroportateis/eletronicos/som"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/hortifruti",
+  "subCategories": [
+   {
+    "href": "/hortifruti/frutas",
+    "subCategories": [
+     {
+      "href": "/frutas/fruta-fresca"
+     },
+     {
+      "href": "frutas/fruta-seca-e-processada"
+     }
+    ]
+   },
+   {
+    "href": "/hortifruti/legumes-e-vegetais",
+    "subCategories": [
+     {
+      "href": "/hortifruti/legumes-e-vegetais/alho-e-cebola"
+     },
+     {
+      "href": "/hortifruti/legumes-e-vegetais/legume-e-vegetal"
+     },
+     {
+      "href": "/hortifruti/legumes-e-vegetais/batata"
+     }
+    ]
+   },
+   {
+    "href": "/hortifruti/ovos",
+    "subCategories": [
+     {
+      "href": "/hortifruti/ovos/ovo-branco"
+     },
+     {
+      "href": "/hortifruti/ovos/ovo-vermelho"
+     },
+     {
+      "href": "/hortifruti/ovos/ovo-organico"
+     },
+     {
+      "href": "/hortifruti/ovos/ovo-pasteurizado"
+     },
+     {
+      "href": "/hortifruti/ovos/ovo-de-codorna"
+     }
+    ]
+   },
+   {
+    "href": "/verduras-e-hortalicas",
+    "subCategories": [
+     {
+      "href": "/hortifruti/verduras-e-hortalicas/tempero-fresco"
+     },
+     {
+      "href": "/hortifruti/verduras-e-hortalicas/verdura"
+     },
+     {
+      "href": "/hortifruti/verduras-e-hortalicas/alga"
+     }
+    ]
+   },
+   {
+    "href": "/hortifruti/higienizadores-de-alimentos"
+   }
+  ]
+ },
+ {
+  "href": "/carnes-aves-e-peixes",
+  "subCategories": [
+   {
+    "href": "/carnes-aves-e-peixes/aves",
+    "subCategories": [
+     {
+      "href": "carnes-aves-e-peixes/aves/ave-natalina"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/aves/corte-de-frango"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/aves/aves-diversas"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/aves/miudo"
+     }
+    ]
+   },
+   {
+    "href": "/carnes-aves-e-peixes/peixes-e-frutos-do-mar",
+    "subCategories": [
+     {
+      "href": "/carnes-aves-e-peixes/peixes-e-frutos-do-mar/bacalhau"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/peixes-e-frutos-do-mar/frutos-do-mar"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/peixes-e-frutos-do-mar/peixe"
+     }
+    ]
+   },
+   {
+    "href": "/carnes-aves-e-peixes/secas-salgadas-e-defumadas",
+    "subCategories": [
+     {
+      "href": "/carnes-aves-e-peixes/secas-salgadas-e-defumadas/charque"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/secas-salgadas-e-defumadas/bacon"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/secas-salgadas-e-defumadas/carne-de-sol"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/secas-salgadas-e-defumadas/ingredientes-para-feijoada"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/secas-salgadas-e-defumadas/carne-seca"
+     }
+    ]
+   },
+   {
+    "href": "/carnes-aves-e-peixes/carnes",
+    "subCategories": [
+     {
+      "href": "/carnes-aves-e-peixes/carnes/carne-bovina"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/carnes/carne-suina"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/carnes/espeto"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/carnes/ovino-e-caprino"
+     }
+    ]
+   },
+   {
+    "href": "/carnes-aves-e-peixes/linguicas-salsichas-e-chouricos",
+    "subCategories": [
+     {
+      "href": "/carnes-aves-e-peixes/linguicas-salsichas-e-chouricos/linguica"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/linguicas-salsichas-e-chouricos/salsicha"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/linguicas-salsichas-e-chouricos/chourico"
+     },
+     {
+      "href": "/carnes-aves-e-peixes/linguicas-salsichas-e-chouricos/linguicinha"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/vestuario",
+  "subCategories": [
+   {
+    "href": "/vestuario/roupas-e-calcados",
+    "subCategories": [
+     {
+      "href": "/vestuario/roupas-e-calcados/chinelo"
+     },
+     {
+      "href": "/vestuario/roupas-e-calcados/roupa-e-calcado"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/utilidades-domesticas",
+  "subCategories": [
+   {
+    "href": "/utilidades-domesticas/artigos-para-festa",
+    "subCategories": [
+     {
+      "href": "/utilidades-domesticas/artigos-para-festa/artigo-para-festa"
+     },
+     {
+      "href": "/utilidades-domesticas/artigos-para-festa/caixa-termica"
+     }
+    ]
+   },
+   {
+    "href": "/utilidades-domesticas/banheiro-e-lavanderia",
+    "subCategories": [
+     {
+      "href": "/utilidades-domesticas/banheiro-e-lavanderia/acessorio"
+     },
+     {
+      "href": "/utilidades-domesticas/banheiro-e-lavanderia/assento-sanitario"
+     },
+     {
+      "href": "/utilidades-domesticas/banheiro-e-lavanderia/cantoneira"
+     },
+     {
+      "href": "/utilidades-domesticas/banheiro-e-lavanderia/escova-sanitaria"
+     },
+     {
+      "href": "/utilidades-domesticas/banheiro-e-lavanderia/pregador-de-roupa-e-varal"
+     },
+     {
+      "href": "/utilidades-domesticas/banheiro-e-lavanderia/resistencia"
+     },
+     {
+      "href": "/utilidades-domesticas/banheiro-e-lavanderia/saboneteira"
+     }
+    ]
+   },
+   {
+    "href": "/utilidades-domesticas/cama-mesa-e-banho",
+    "subCategories": [
+     {
+      "href": "/utilidades-domesticas/cama-mesa-e-banho/cama-mesa-e-banho-diversos"
+     }
+    ]
+   },
+   {
+    "href": "/utilidades-domesticas/cozinha",
+    "subCategories": [
+     {
+      "href": "/utilidades-domesticas/cozinha/acessorio-para-pia-de-cozinha"
+     },
+     {
+      "href": "/utilidades-domesticas/cozinha/assadeira"
+     },
+     {
+      "href": "/utilidades-domesticas/cozinha/cadeira-banqueta-e-mesa"
+     },
+     {
+      "href": "/utilidades-domesticas/cozinha/conjunto-de-jantar"
+     },
+     {
+      "href": "/utilidades-domesticas/cozinha/copo-caneca-e-taca"
+     },
+     {
+      "href": "/utilidades-domesticas/cozinha/demais-acessorios-para-cozinha"
+     },
+     {
+      "href": "/utilidades-domesticas/cozinha/faca-de-cozinha-e-faqueiro"
+     },
+     {
+      "href": "/utilidades-domesticas/cozinha/garrafa-termica"
+     },
+     {
+      "href": "/utilidades-domesticas/cozinha/panela"
+     },
+     {
+      "href": "/utilidades-domesticas/cozinha/pote-tigela-e-jarra"
+     }
+    ]
+   },
+   {
+    "href": "/utilidades-domesticas/organizacao-e-limpeza",
+    "subCategories": [
+     {
+      "href": "/utilidades-domesticas/organizacao-e-limpeza/balde"
+     },
+     {
+      "href": "/utilidades-domesticas/organizacao-e-limpeza/caixa-organizadora"
+     },
+     {
+      "href": "/utilidades-domesticas/organizacao-e-limpeza/carrinho"
+     },
+     {
+      "href": "/utilidades-domesticas/organizacao-e-limpeza/cesto-de-roupa"
+     },
+     {
+      "href": "/utilidades-domesticas/organizacao-e-limpeza/desentupidor"
+     },
+     {
+      "href": "/utilidades-domesticas/organizacao-e-limpeza/escada"
+     },
+     {
+      "href": "/utilidades-domesticas/organizacao-e-limpeza/lixeira"
+     },
+     {
+      "href": "/utilidades-domesticas/organizacao-e-limpeza/pano-e-toalha-de-limpeza"
+     },
+     {
+      "href": "/utilidades-domesticas/organizacao-e-limpeza/saco-de-lixo"
+     },
+     {
+      "href": "/utilidades-domesticas/organizacao-e-limpeza/vassoura-rodo-e-acessorio"
+     }
+    ]
+   },
+   {
+    "href": "/utilidades-domesticas/utilidades-domesticas-diversas",
+    "subCategories": [
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/acessorio-para-manicure"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/adaptador-ferramenta-extensao-e-lanterna"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/bomba-de-ar"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/churrasqueira-e-acessorios"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/colchao"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/corante-para-roupas"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/escova"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/espelho"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/guarda-chuva"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/lampada"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/luva-de-procedimento"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/mala"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/pilha-e-bateria"
+     },
+     {
+      "href": "/utilidades-domesticas/utilidades-domesticas-diversas/verniz-para-calcados"
+     }
+    ]
+   },
+   {
+    "href": "/utilidades-domesticas/velas-e-acendedores",
+    "subCategories": [
+     {
+      "href": "/utilidades-domesticas/velas-e-acendedores/fosforo-carvao-e-lenha"
+     },
+     {
+      "href": "/utilidades-domesticas/velas-e-acendedores/vela"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/jardinagem",
+  "subCategories": [
+   {
+    "href": "/jardinagem/acessorios-para-jardim",
+    "subCategories": [
+     {
+      "href": "/jardinagem/acessorios-para-jardim/acessorio-para-jardim"
+     }
+    ]
+   },
+   {
+    "href": "/jardinagem/solo",
+    "subCategories": [
+     {
+      "href": "/jardinagem/solo/terra-vegetal"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/descartaveis-e-embalagens",
+  "subCategories": [
+   {
+    "href": "/descartaveis",
+    "subCategories": [
+     {
+      "href": "/copo-plastico"
+     },
+     {
+      "href": "/guardanapo"
+     },
+     {
+      "href": "/mascara"
+     },
+     {
+      "href": "/palito-de-dente"
+     },
+     {
+      "href": "/papel-filme"
+     },
+     {
+      "href": "/papel-toalha"
+     },
+     {
+      "href": "/prato"
+     },
+     {
+      "href": "/talher"
+     }
+    ]
+   },
+   {
+    "href": "/embalagens",
+    "subCategories": [
+     {
+      "href": "/embalagem-para-pizza"
+     },
+     {
+      "href": "/embalagem-para-uso-geral"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "href": "/esporte-e-lazer",
+  "subCategories": [
+   {
+    "href": "/esporte-e-lazer/barracas-e-acessorios",
+    "subCategories": [
+     {
+      "href": "/esporte-e-lazer/barracas-e-acessorios/barraca"
+     },
+     {
+      "href": "/esporte-e-lazer/barracas-e-acessorios/manta"
+     },
+     {
+      "href": "/esporte-e-lazer/barracas-e-acessorios/tenda"
+     },
+     {
+      "href": "/esporte-e-lazer/barracas-e-acessorios/travesseiro"
+     }
+    ]
+   },
+   {
+    "href": "/esporte-e-lazer/brinquedos",
+    "subCategories": [
+     {
+      "href": "/esporte-e-lazer/brinquedos/brinquedo"
+     }
+    ]
+   },
+   {
+    "href": "/esporte-e-lazer/esporte-e-lazer-diversos",
+    "subCategories": [
+     {
+      "href": "/esporte-e-lazer/esporte-e-lazer-diversos/bicicleta-adulto"
+     },
+     {
+      "href": "/esporte-e-lazer/esporte-e-lazer-diversos/bicicleta-infantil"
+     },
+     {
+      "href": "/esporte-e-lazer/esporte-e-lazer-diversos/piscina"
+     }
+    ]
+   },
+   {
+    "href": "/esporte-e-lazer/jogos-diversos",
+    "subCategories": [
+     {
+      "href": "/esporte-e-lazer/jogos-diversos/baralho"
+     },
+     {
+      "href": "/esporte-e-lazer/jogos-diversos/domino"
+     },
+     {
+      "href": "/esporte-e-lazer/jogos-diversos/uno"
+     }
+    ]
+   }
+  ]
+ }
+]
