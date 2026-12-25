@@ -37,6 +37,8 @@ class SmtpAccountEmailSenderTest {
             mailSender.setPort(smtp.getLocalPort());
             mailSender.getJavaMailProperties().put("mail.smtp.connectiontimeout", "5000");
             mailSender.getJavaMailProperties().put("mail.smtp.timeout", "5000");
+            mailSender.getJavaMailProperties().put("mail.from", "no-reply@localhost");
+            mailSender.getJavaMailProperties().put("mail.smtp.localhost", "localhost");
             SmtpAccountEmailSender sender = new SmtpAccountEmailSender(
                 mailSender,
                 new SiteAddress(SITE),

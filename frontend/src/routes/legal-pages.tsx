@@ -31,7 +31,7 @@ export function PrivacyPage() {
         <li><strong>Sessão:</strong> um código de acesso guardado num cookie do Gomo, que só o nosso servidor lê (o cookie é HttpOnly e não serve para rastrear você). Do nosso lado ele fica só como hash e vale por 60 dias sem uso: cada vez que você volta, o prazo recomeça. Seu navegador também guarda uma marca de que você já entrou, para abrir direto no painel. Sair da conta apaga os dois.</li>
         <li><strong>Segurança:</strong> o endereço IP de quem tenta entrar ou criar conta é usado, apenas na memória do servidor e por no máximo uma hora, para limitar tentativas repetidas. O servidor também mantém registros técnicos de acesso por um período curto, para investigar falhas e abusos.</li>
       </ul>
-      <p>O cookie de sessão é o único cookie do Gomo. Não usamos cookies de publicidade nem de rastreamento.</p>
+      <p>Além do cookie de sessão, o Gomo só usa um cookie temporário enquanto você entra com o Google. Não usamos cookies de publicidade nem de rastreamento.</p>
       <Measurement />
 
       <h2>Para que usamos</h2>

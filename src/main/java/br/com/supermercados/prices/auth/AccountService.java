@@ -216,7 +216,7 @@ public class AccountService {
     }
 
     private ApiException invalidToken() {
-        return new ApiException(HttpStatus.BAD_REQUEST, "Token inválido, expirado ou já utilizado.");
+        return new ApiException(HttpStatus.BAD_REQUEST, "Este link venceu ou já foi usado. Peça um novo e tente de novo.");
     }
 
     private static void requirePositive(Duration value, String property) {
