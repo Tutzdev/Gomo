@@ -66,7 +66,7 @@ max_parallel_workers_per_gather = 0    # 1 vCPU: consulta paralela só disputa o
 
 ## 2. Backup do banco
 
-`scripts/backup.sh` gera um `pg_dump` (formato custom) e mantém os 7 mais recentes (`GOMO_BACKUP_KEEP`, no ambiente ou no próprio `/etc/gomo/gomo.env`). O `deploy.sh` o executa antes de publicar cada versão. Se o backup falhar, o deploy para antes das migrations, que não são desfeitas no rollback.
+`scripts/backup.sh` gera um `pg_dump` (formato custom) e tem duas rotações separadas: as 7 cópias diárias mais recentes (`GOMO_BACKUP_KEEP`) e as 3 últimas feitas por deploy (`gomo-deploy-*.dump`, `GOMO_DEPLOY_BACKUP_KEEP`), com as variáveis no ambiente ou no próprio `/etc/gomo/gomo.env`. Assim, vários deploys no mesmo dia não apagam as cópias dos dias anteriores. O `deploy.sh` executa `backup.sh deploy` antes de publicar cada versão. Se o backup falhar, o deploy para antes das migrations, que não são desfeitas no rollback.
 
 ```bash
 # Como root, a partir do clone em /var/www/gomo
