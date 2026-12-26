@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/PostgreSQL-62_migrações_Flyway-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL + Flyway">
   <img src="https://img.shields.io/badge/Spring_Security-tokens_opacos-6DB33F?logo=springsecurity&logoColor=white" alt="Spring Security">
   <img src="https://img.shields.io/badge/testes-2323-success" alt="2.323 testes">
-  <img src="https://img.shields.io/badge/deploy-GitHub_Actions_→_VPS-2088FF?logo=githubactions&logoColor=white" alt="Deploy contínuo">
+  <img src="https://img.shields.io/badge/deploy-GitHub_Actions_→_VPS-2088FF?logo=githubactions&logoColor=white" alt="Deploy pelo GitHub Actions">
 </p>
 
 ## O que é
@@ -113,7 +113,7 @@ A interface web (`frontend/`, em React) consome só a API `/api/v1` e é publica
 
 - **2.323 testes**: 2.178 no backend (JUnit 5, Spring Boot Test e MockMvc) — parsers dos coletores com fixtures reais de cada site, regras do catálogo genérico, comparação de listas, limites do plano, autenticação e persistência — e 145 no frontend (Vitest) para as contas que envolvem dinheiro, a rota, a fila do modo "No mercado", o celular dos avisos no WhatsApp e os grupos da barra lateral.
 - **62 migrações Flyway** versionadas, com o Hibernate só validando o schema.
-- **Deploy contínuo:** push na `main` → GitHub Actions (testes com PostgreSQL descartável, testes e build do frontend) → SSH com *forced command* na VPS → `deploy.sh <sha>`, que faz backup do banco antes das migrations. A chave do deploy só aceita esse comando.
+- **Deploy com versões:** o push na `main` só roda os testes (GitHub Actions, com PostgreSQL descartável, e testes e build do frontend). Publicar é manual, em **Actions → Deploy Gomo → Run workflow**: cada publicação vira uma versão (`v2`, `v3`...) em Releases, e digitar uma versão antiga volta para ela. O deploy vai por SSH com *forced command* → `deploy.sh <sha>`, que faz backup do banco antes das migrations. A chave só aceita esse comando.
 - **Docker Compose** com API, PostgreSQL e Mailpit para rodar o ambiente completo.
 
 ## Como rodar

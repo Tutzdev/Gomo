@@ -1,0 +1,50 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: JDK 21
+        uses: actions/setup-java@v5
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+
+      # Os testes de integração sobem um PostgreSQL descartável com o initdb que já vem no runner.
+      - name: Backend — testes e build (Maven)
+        run: |
+          chmod +x mvnw
+          export PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)"
+          echo "PostgreSQL dos testes: $PG_BIN"
+          ./mvnw -B -ntp clean verify
+
+      - name: Logs do PostgreSQL dos testes
+        if: failure()
+        run: tail -n 50 target/postgres-tests/*.log target/postgres-tests/*/server.log 2>/dev/null || true
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Frontend — testes (Vitest) e build (Vite)
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build

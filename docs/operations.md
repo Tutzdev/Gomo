@@ -64,6 +64,15 @@ max_parallel_workers_per_gather = 0    # 1 vCPU: consulta paralela só disputa o
 
 `random_page_cost` fica no padrão (4): com 1.1 o planejador trocou a leitura sequencial de `daily_lowest_prices` por milhares de buscas no índice e a consulta de ofertas foi de 0,7 s para 4 s nesse disco. Com o ajuste, ela levava ~0,5 s, mas com 2,4 milhões de preços e o servidor usando swap passou de 60 s e a página `/app/ofertas` deu 504 (22/11/2026). Desde a V58 o cálculo tem duas partes: o preço atual de cada produto vem só de `latest_prices` (que agora guarda o preço, sem ir em `price_records`), e o histórico de cada item (preço de sempre e menor preço em 90 dias, ~8 s em produção) é lido uma vez por dia por cidade, porque só usa os dias antes de hoje. O visitante nunca espera pelo cálculo: as ofertas de cada cidade são calculadas quando a API sobe e depois de cada coleta, e qualquer página já calculada é servida na hora enquanto a nova é calculada em segundo plano (`DealService`).
 
+## Publicar e voltar versão
+
+O push na `main` roda os testes e não publica nada. Em **Actions → Deploy Gomo → Run workflow**:
+
+- **Publicar:** deixe a versão vazia. O commit mais novo da `main` vai ao ar, se os testes dele passaram, e vira a próxima versão (`v2`, `v3`...), com a descrição que você escrever.
+- **Voltar:** digite a versão (`v1`). As versões ficam em **Releases**, e a marcada como *Latest* é a que está no ar.
+
+Voltar versão troca o código, não o banco: as migrations já aplicadas ficam. Se a versão antiga não funcionar com o banco atual (uma tabela que uma migration apagou, por exemplo), ela não sobe e o `deploy.sh` recoloca a que estava no ar.
+
 ## 2. Backup do banco
 
 `scripts/backup.sh` gera um `pg_dump` (formato custom) e tem duas rotações separadas: as 7 cópias diárias mais recentes (`GOMO_BACKUP_KEEP`) e as 3 últimas feitas por deploy (`gomo-deploy-*.dump`, `GOMO_DEPLOY_BACKUP_KEEP`), com as variáveis no ambiente ou no próprio `/etc/gomo/gomo.env`. Assim, vários deploys no mesmo dia não apagam as cópias dos dias anteriores. O `deploy.sh` executa `backup.sh deploy` antes de publicar cada versão. Se o backup falhar, o deploy para antes das migrations, que não são desfeitas no rollback.
