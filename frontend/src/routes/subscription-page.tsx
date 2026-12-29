@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/brand-logo";
 import { useAuth } from "@/features/auth/auth-context";
+import { PaymentWaitingDialog } from "@/features/plan/subscription/payment-waiting-dialog";
 import { PlanActions } from "@/features/plan/subscription/plan-picker";
 import { PremiumReceipt } from "@/features/plan/subscription/premium-receipt";
 import { priceLabel } from "@/features/plan/subscription/pricing";
@@ -90,6 +91,8 @@ export function SubscriptionPage() {
           </div>
         </section>
       </main>
+
+      <PaymentWaitingDialog checkout={checkout} />
 
       <div className="subscription-sticky-cta" role="region" aria-label="Assinar o Premium">
         <div className="min-w-0">

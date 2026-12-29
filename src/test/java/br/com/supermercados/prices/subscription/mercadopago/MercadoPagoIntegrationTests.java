@@ -128,6 +128,29 @@ class MercadoPagoIntegrationTests {
     }
 
     @Test
+    void theWaitingPageLearnsThatThePixWasPaidEvenOnARenewal() throws Exception {
+        webhook(payment("approved", openCheckout(BillingCycle.MONTHLY), Instant.now(), MONTHLY));
+
+        String renewal = openCheckout(BillingCycle.MONTHLY);
+        String paymentId = payment("pending", renewal, null, MONTHLY);
+        webhook(paymentId).andExpect(status().isOk());
+        checkoutStatus(renewal).andExpect(status().isOk()).andExpect(jsonPath("$.paid").value(false));
+
+        stub(paymentId, "approved", renewal, Instant.now(), MONTHLY);
+        webhook(paymentId).andExpect(status().isOk());
+
+        checkoutStatus(renewal).andExpect(status().isOk()).andExpect(jsonPath("$.paid").value(true));
+    }
+
+    @Test
+    void theCheckoutOfAnotherAccountStaysHidden() throws Exception {
+        String checkoutId = openCheckout(BillingCycle.MONTHLY);
+        token = registerAndLogin(UUID.randomUUID() + "@example.com");
+
+        checkoutStatus(checkoutId).andExpect(status().isNotFound());
+    }
+
+    @Test
     void aRefundEndsThePremium() throws Exception {
         String checkoutId = openCheckout(BillingCycle.MONTHLY);
         String paymentId = payment("approved", checkoutId, Instant.now(), MONTHLY);
@@ -202,6 +225,7 @@ class MercadoPagoIntegrationTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("billingCycle", cycle.name()))))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.checkoutId").value(checkoutId))
                 .andExpect(jsonPath("$.checkoutUrl").value(url.toString()));
 
         return checkoutId;
@@ -241,6 +265,11 @@ class MercadoPagoIntegrationTests {
         return mvc.perform(post(MercadoPagoGateway.WEBHOOK_PATH)
                 .param("type", "payment")
                 .param("data.id", paymentId));
+    }
+
+    private ResultActions checkoutStatus(String checkoutId) throws Exception {
+        return mvc.perform(get("/api/v1/subscription/checkout/{id}", checkoutId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
     }
 
     private ResultActions confirm(String paymentId) throws Exception {

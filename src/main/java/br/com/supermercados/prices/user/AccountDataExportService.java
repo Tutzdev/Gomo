@@ -79,7 +79,7 @@ public class AccountDataExportService {
             """;
 
     private static final String CHECKOUTS = """
-            SELECT billing_cycle AS "ciclo", created_at AS "iniciadoEm"
+            SELECT billing_cycle AS "ciclo", created_at AS "iniciadoEm", paid_at AS "pagoEm"
             FROM billing_checkouts WHERE user_id = ? ORDER BY created_at
             """;
 

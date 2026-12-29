@@ -43,6 +43,7 @@ import type {
   ShoppingListSummary,
   Store,
   StoreProduct,
+  StartedCheckout,
   SubscriptionStatus,
   User,
   UserPreference,
@@ -429,7 +430,9 @@ export const adminApi = {
 export const subscriptionApi = {
   status: () => apiRequest<SubscriptionStatus>("/subscription"),
   checkout: (billingCycle: BillingCycle) =>
-    apiRequest<{ checkoutUrl: string }>("/subscription/checkout", { method: "POST", body: { billingCycle } }),
+    apiRequest<StartedCheckout>("/subscription/checkout", { method: "POST", body: { billingCycle } }),
+  checkoutStatus: (checkoutId: string) =>
+    apiRequest<{ paid: boolean }>(`/subscription/checkout/${encodeURIComponent(checkoutId)}`),
   cancelSubscription: () => apiRequest<SubscriptionStatus>("/subscription", { method: "DELETE" }),
   confirmMercadoPago: (paymentId: string) =>
     apiRequest<SubscriptionStatus>("/subscription/mercadopago/confirm", { method: "POST", body: { paymentId } }),

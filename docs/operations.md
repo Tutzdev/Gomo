@@ -172,6 +172,8 @@ Enquanto não há CNPJ, o Premium é pago pelo Mercado Pago numa conta de pessoa
 
 O aviso do Mercado Pago (webhook) só serve de sinal: o Gomo sempre busca o pagamento em `GET /v1/payments/{id}` com o próprio token e só libera o Premium se ele estiver `approved`, em reais, com o valor de um dos planos, no ambiente certo (`live_mode`) e com o `external_reference` de um checkout aberto pelo Gomo. Por isso não depende da assinatura `x-signature`. Ao voltar da página de pagamento, o site também pede essa confirmação (`POST /api/v1/subscription/mercadopago/confirm`), para o Premium aparecer na hora mesmo se o aviso atrasar. Estorno (`refunded`) ou contestação (`charged_back`) encerra o Premium na hora.
 
+O Mercado Pago só traz a pessoa de volta automaticamente nos pagamentos com cartão; no Pix ela ficava parada na página dele. Por isso o pagamento abre numa aba nova e a página `/assinar` pergunta a cada 3 segundos por `GET /api/v1/subscription/checkout/{id}`. Quando o aviso do Mercado Pago marca o checkout como pago (`billing_checkouts.paid_at`), o site fecha a aba do pagamento e mostra a confirmação. Se o navegador bloquear a aba nova, o pagamento abre na mesma aba, como antes.
+
 1. **Crie a aplicação** em [Suas integrações](https://www.mercadopago.com.br/developers/panel/app), com a sua conta do Mercado Pago: produto "Pagamentos online", integração "Checkout Pro". Ela traz as credenciais de teste e as de produção.
 2. **Teste primeiro** com as credenciais de teste e as contas de teste (comprador e vendedor) do painel. Configure no `/etc/gomo.env` e reinicie o serviço:
 

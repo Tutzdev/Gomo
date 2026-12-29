@@ -80,7 +80,7 @@ public class PaidSubscriptionService {
             cycle.name(),
             Timestamp.from(clock.instant()));
 
-        return new CheckoutResponse(checkout.url());
+        return new CheckoutResponse(checkout.id(), checkout.url());
     }
 
     public void cancel(UUID userId) {
@@ -115,6 +115,19 @@ public class PaidSubscriptionService {
             userId);
 
         return count != null && count > 0;
+    }
+
+    public CheckoutStatusResponse checkoutStatus(UUID userId, String checkoutId) {
+        List<Boolean> paid = jdbc.queryForList(
+            "SELECT paid_at IS NOT NULL FROM billing_checkouts WHERE id = ? AND user_id = ?",
+            Boolean.class,
+            checkoutId,
+            userId);
+
+        return paid.stream()
+                .findFirst()
+                .map(CheckoutStatusResponse::new)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Pagamento não encontrado."));
     }
 
     @Transactional
@@ -169,6 +182,7 @@ public class PaidSubscriptionService {
                 Timestamp.from(now));
 
             extend(owner.userId(), cycle, event.paidAt(), now);
+            markPaid(event.checkoutId(), now);
         });
     }
 
@@ -195,6 +209,7 @@ public class PaidSubscriptionService {
             Instant start = current != null && current.isAfter(paidAt) ? current : paidAt;
 
             user.extendPaidPremium(plusCycle(start, owner.cycle()), now);
+            markPaid(event.checkoutId(), now);
         });
     }
 
@@ -255,6 +270,10 @@ public class PaidSubscriptionService {
         ZonedDateTime local = start.atZone(FreePlan.BILLING_ZONE);
 
         return (cycle == BillingCycle.ANNUAL ? local.plusYears(1) : local.plusMonths(1)).toInstant();
+    }
+
+    private void markPaid(String checkoutId, Instant now) {
+        jdbc.update("UPDATE billing_checkouts SET paid_at = ? WHERE id = ?", Timestamp.from(now), checkoutId);
     }
 
     private void markCancelled(String subscriptionId, Instant now) {

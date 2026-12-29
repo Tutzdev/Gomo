@@ -55,6 +55,11 @@ export interface ComparisonAccess {
   lockedStores: number;
 }
 
+export interface StartedCheckout {
+  checkoutId: string;
+  checkoutUrl: string;
+}
+
 export interface SubscriptionStatus {
   premium: boolean;
   premiumSource: PremiumSource;
