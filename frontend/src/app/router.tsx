@@ -43,6 +43,21 @@ export const router = createBrowserRouter([
     })),
   },
   {
+    path: "/como-funciona",
+    hydrateFallbackElement,
+    lazy: () => import("@/routes/topic-pages").then(({ HowItWorksPage }) => ({ Component: HowItWorksPage })),
+  },
+  {
+    path: "/planos",
+    hydrateFallbackElement,
+    lazy: () => import("@/routes/topic-pages").then(({ PlansPage }) => ({ Component: PlansPage })),
+  },
+  {
+    path: "/duvidas",
+    hydrateFallbackElement,
+    lazy: () => import("@/routes/topic-pages").then(({ FaqPage }) => ({ Component: FaqPage })),
+  },
+  {
     path: "/termos",
     hydrateFallbackElement,
     lazy: () => import("@/routes/legal-pages").then(({ TermsPage }) => ({ Component: TermsPage })),

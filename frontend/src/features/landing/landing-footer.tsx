@@ -9,9 +9,9 @@ interface FooterLink {
 }
 
 const pageLinks: FooterLink[] = [
-  { label: "Como funciona", href: "/#como-funciona" },
-  { label: "Planos", href: "/#preco" },
-  { label: "Dúvidas", href: "/#duvidas" },
+  { label: "Como funciona", href: "/como-funciona" },
+  { label: "Planos", href: "/planos" },
+  { label: "Dúvidas", href: "/duvidas" },
 ];
 
 const appLinks: FooterLink[] = [

@@ -1,10 +1,11 @@
 import { Plus } from "lucide-react";
 import { BRAND, formatCurrency } from "@/lib/brand";
+import type { SectionHeading } from "./section-heading";
 import { joinNames, useCityMarkets } from "./use-city-markets";
 
 const CITIES_FALLBACK = "O Gomo compara os mercados das cidades onde já coleta preços, e novas cidades entram aos poucos.";
 
-export function FaqSection() {
+export function FaqSection({ heading: Heading = "h2" }: { heading?: SectionHeading }) {
   const cities = useCityMarkets().map((city) => city.name);
   const citiesAnswer = cities.length
     ? `Hoje o Gomo compara os mercados de ${joinNames(cities)}. Novas cidades da região entram aos poucos, e cada uma aparece aqui quando os preços dela começam a ser coletados.`
@@ -39,7 +40,7 @@ export function FaqSection() {
       <div className="landing-wide landing-faq">
         <header className="landing-heading">
           <p className="landing-eyebrow">Dúvidas</p>
-          <h2 id="faq-title" className="landing-heading__title">Perguntas frequentes</h2>
+          <Heading id="faq-title" className="landing-heading__title">Perguntas frequentes</Heading>
           <p className="landing-heading__text">O que costumam perguntar antes de começar.</p>
         </header>
 

@@ -13,7 +13,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SitemapService {
 
-    static final List<String> FIXED_PAGES = List.of("/", "/ofertas", "/termos", "/privacidade");
+    static final List<String> FIXED_PAGES = List.of(
+        "/",
+        "/ofertas",
+        "/como-funciona",
+        "/planos",
+        "/duvidas",
+        "/termos",
+        "/privacidade");
     static final int MAXIMUM_PRODUCT_PAGES = 49_000;
 
     private final JdbcTemplate jdbc;

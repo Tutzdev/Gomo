@@ -1,9 +1,15 @@
 import { Bell, BellRing, History, ListChecks, type LucideIcon, PackagePlus, PiggyBank, Route, Search, ShoppingCart, Store, Tag, Users } from "lucide-react";
 import { NativeButton } from "@/components/ui/native-button";
 import { BRAND, formatCurrency } from "@/lib/brand";
+import type { SectionHeading } from "./section-heading";
 import "./pricing.css";
 
 type PlanItem = { icon: LucideIcon; text: string };
+
+interface PricingSectionProps {
+  signUpPath: string;
+  heading?: SectionHeading;
+}
 
 const freeItems: PlanItem[] = [
   { icon: Store, text: "Os 3 mercados mais baratos de cada produto" },
@@ -26,14 +32,14 @@ const premiumItems: PlanItem[] = [
 
 const amount = (value: number) => formatCurrency(value).replace("R$", "").trim();
 
-export function PricingSection({ signUpPath }: { signUpPath: string }) {
+export function PricingSection({ signUpPath, heading: Heading = "h2" }: PricingSectionProps) {
   return (
     <section id="preco" className="landing-section scroll-mt-20" aria-labelledby="pricing-title">
       <div className="landing-wide">
         <div className="plans">
           <div className="plans__intro">
             <p className="landing-eyebrow">Planos</p>
-            <h2 id="pricing-title" className="landing-heading__title">Comece grátis. Assine se valer a pena.</h2>
+            <Heading id="pricing-title" className="landing-heading__title">Comece grátis. Assine se valer a pena.</Heading>
             <p className="plans__intro-text">
               O plano grátis já compara de verdade. O Premium mostra a cidade inteira e o caminho mais barato.
             </p>

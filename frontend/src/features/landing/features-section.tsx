@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import type { SectionHeading } from "./section-heading";
 import "./how-it-works.css";
 
 const features: { text: string; art: ReactNode }[] = [
@@ -9,7 +10,7 @@ const features: { text: string; art: ReactNode }[] = [
   { text: "Veja as ofertas de todos os mercados num lugar só.", art: <DealsArt /> },
 ];
 
-export function FeaturesSection() {
+export function FeaturesSection({ heading: Heading = "h2" }: { heading?: SectionHeading }) {
   return (
     <section
       id="como-funciona"
@@ -19,9 +20,9 @@ export function FeaturesSection() {
       <div className="landing-wide">
         <header className="landing-heading landing-heading--center">
           <p className="landing-eyebrow">Como funciona</p>
-          <h2 id="how-title" className="landing-heading__title">
+          <Heading id="how-title" className="landing-heading__title">
             Você pesquisa uma vez. <span className="inline-block">O Gomo compara a cidade toda.</span>
-          </h2>
+          </Heading>
         </header>
 
         <ArtDefs />

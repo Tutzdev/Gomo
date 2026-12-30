@@ -9,15 +9,18 @@ final class PublicLayout {
     private static final List<Link> HEADER_LINKS = List.of(
         new Link("Buscar preços", "/app/produtos"),
         new Link("Ofertas", "/ofertas"),
-        new Link("Como funciona", "/#como-funciona"),
-        new Link("Planos", "/#preco"),
-        new Link("Dúvidas", "/#duvidas"),
+        new Link("Como funciona", "/como-funciona"),
+        new Link("Planos", "/planos"),
+        new Link("Dúvidas", "/duvidas"),
         new Link("Entrar", "/entrar"),
         new Link("Começar grátis", "/entrar?modo=cadastro"));
 
     private static final List<Link> FOOTER_LINKS = List.of(
         new Link("Ofertas da semana", "/ofertas"),
         new Link("Supermercados", "/app/supermercados"),
+        new Link("Como funciona", "/como-funciona"),
+        new Link("Planos", "/planos"),
+        new Link("Dúvidas", "/duvidas"),
         new Link("Criar conta", "/entrar?modo=cadastro"),
         new Link("Termos de Uso", "/termos"),
         new Link("Privacidade", "/privacidade"));

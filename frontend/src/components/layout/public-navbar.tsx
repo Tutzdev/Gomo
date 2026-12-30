@@ -9,9 +9,9 @@ import { useAuth } from "@/features/auth/auth-context";
 const navigation = [
   { label: "Buscar preços", href: "/app/produtos" },
   { label: "Ofertas", href: "/ofertas" },
-  { label: "Como funciona", href: "/#como-funciona" },
-  { label: "Planos", href: "/#preco" },
-  { label: "Dúvidas", href: "/#duvidas" },
+  { label: "Como funciona", href: "/como-funciona" },
+  { label: "Planos", href: "/planos" },
+  { label: "Dúvidas", href: "/duvidas" },
 ];
 
 export function PublicNavbar() {
