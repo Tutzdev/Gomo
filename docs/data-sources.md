@@ -2,7 +2,7 @@
 
 A expansão de 18/09/2026, com novas unidades, protocolos, limites e operação, está documentada em [volta-redonda-expansion.md](volta-redonda-expansion.md). O recorte de duas fontes abaixo é o registro do MVP anterior.
 
-O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3` (o Rio de Janeiro já estava nela e só passou a ser atendido em 24/12/2026), Barra do Piraí e Valença na `V64`, Quatis na `V68`, Piraí na `V69`, Porto Real e Itatiaia na `V70` e Duque de Caxias e Nova Iguaçu na `V72`. Porto Real e Itatiaia não têm mercado próprio: são atendidas por [lojas de cidades vizinhas que entregam nelas](#lojas-que-entregam-em-cidade-vizinha). Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
+O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3` (o Rio de Janeiro já estava nela e só passou a ser atendido em 24/12/2026), Barra do Piraí e Valença na `V64`, Quatis na `V68`, Piraí na `V69`, Porto Real e Itatiaia na `V70`, Duque de Caxias e Nova Iguaçu na `V72` e Niterói e São Gonçalo na `V73`. Porto Real e Itatiaia não têm mercado próprio: são atendidas por [lojas de cidades vizinhas que entregam nelas](#lojas-que-entregam-em-cidade-vizinha). Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
 
 Os coletores automáticos implementam `SupermarketCollector` e entregam um catálogo normalizado ao mesmo domínio de ingestão. A ausência de uma integração não é convertida em dados inventados.
 
@@ -22,6 +22,7 @@ Continuam fora: agregador de delivery (iFood, Rappi), que bloqueia coleta e cobr
 | Prezunic Botafogo (Rio de Janeiro) | Loja própria (VTEX) | Coletado desde 24/12/2026, com EAN. Ver [Rio de Janeiro](#mercados-pesquisados-no-rio-de-janeiro-em-24122026). |
 | Prezunic Caxias Centenário (Duque de Caxias) | Loja própria (VTEX) | Mesmo coletor do Botafogo, desde 01/01/2027. Ver [Baixada](#baixada-01012027). |
 | Atacadão Duque de Caxias, Nova Iguaçu Maria da Luz e Nova Iguaçu Comendador Soares | E-commerce Atacadão (VTEX) | Mesmo coletor e mesmos departamentos de Benfica, desde 01/01/2027. Ver [Baixada](#baixada-01012027). |
+| Prezunic Fonseca (Niterói) e Atacadão São Gonçalo | Lojas próprias (VTEX) | Mesmos coletores, desde 01/01/2027. Cada loja também entrega na outra cidade. Ver [Niterói e São Gonçalo](#niteroi-e-sao-goncalo-01012027). |
 | Sam's Club Linha Amarela (Rio de Janeiro) | Loja própria (VTEX) | Ligado em 24/12/2026 por decisão do responsável. Só sócio pagante compra, e a loja aparece como "só para sócios". **Desligado em produção em 25/12/2026** (`SAMS_CLUB_ENABLED=false`): o site respondeu 403 à VPS desde a primeira rodada e nenhum preço chegou a entrar. |
 | Hortifruti Aterrado | Site Hortifruti | Coletado, mas o `robots.txt` do site não permite a consulta usada. Ver [Hortifruti e o robots.txt](#hortifruti-e-o-robotstxt-24122026). |
 | Atacadão São Geraldo, Resende e Benfica (Rio de Janeiro) | E-commerce Atacadão (VTEX) | Coletados (Benfica desde 24/12/2026, sem eletrônicos, roupas, papelaria, automotivo, esporte e jardinagem). O campo `gtin` traz código interno, não EAN. As unidades são registradas na subida por `AtacadaoStoreDirectory`. Desde 19/12/2026 o site desvia parte das visitas (HTTP 302) para `new.atacadao.com.br`, que não traz o menu de departamentos. Nesse caso o coletor usa a cópia em `collectors/atacadao-departments.json`; a consulta de produtos continua no endereço antigo. Em 25/12/2026 o catálogo online de São Geraldo caiu de ~4.800 para ~1.270 itens, igual nos dois sites. |
@@ -355,7 +356,7 @@ O Atacadão também recusou a entrega em Porto Real (27570-000).
 
 #### <a id="lojas-que-entregam-em-cidade-vizinha"></a>Lojas que entregam em cidade vizinha
 
-Em cidade sem mercado próprio com preço online, o Gomo mostra a loja de uma cidade vizinha que entrega ali e sempre diz onde ela fica ("Fica em Quatis, entrega em Porto Real"). São só dois pares, aprovados em 24/12/2026.
+Em cidade sem mercado próprio com preço online, o Gomo mostra a loja de uma cidade vizinha que entrega ali e sempre diz onde ela fica ("Fica em Quatis, entrega em Porto Real"). Os dois pares abaixo foram aprovados em 24/12/2026. Desde 01/01/2027, [Niterói e São Gonçalo](#niteroi-e-sao-goncalo-01012027) também usam essa regra, mesmo tendo mercado próprio.
 
 | Cidade | Loja | Dias | Taxa e pedido mínimo |
 | --- | --- | --- | --- |
@@ -406,6 +407,19 @@ Entraram as duas cidades, com redes que já tinham coletor. Cada loja tem uma ch
 Nos três Atacadão ficaram fora itens por peso sem base de preço clara e itens sem preço válido, e a mercearia anuncia mais itens do que lista, como em Benfica.
 
 **Prezunic em Nova Iguaçu: fora.** A consulta de região devolve a loja de Caxias, mas a simulação de compra em três CEPs da cidade só oferece retirada nessa loja, e em um quarto recusa o pedido. Região devolvida não prova entrega. Belford Roxo e Nilópolis também só têm retirada; São João de Meriti tem entrega.
+
+### <a id="niteroi-e-sao-goncalo-01012027"></a>Niterói e São Gonçalo (01/01/2027)
+
+Cada cidade tem uma loja própria, e cada loja entrega na outra (`store_delivery_areas`, `V73`).
+
+| Loja | Coletor | Leitura completa de 01/01/2027 | Entrega na cidade vizinha |
+| --- | --- | --- | --- |
+| Prezunic Fonseca, Alameda São Boaventura, 1012, Niterói (`prezunicb722`) | `prezunic_fonseca` (`PREZUNIC_FONSECA_ENABLED`) | 5.958 ofertas em 217 s. Higiene e beleza falhou no meio com um erro HTTP e veio inteira (1.058 itens) ao ser lida de novo minutos depois. | São Gonçalo: a simulação devolveu entrega nos CEPs 24440-000 e 24710-000. |
+| Atacadão São Gonçalo, Rua Oliveira Botelho, 349 (`atacadaobr681`) | `atacadao_sao_goncalo_online` (`ATACADAO_SAO_GONCALO_ENABLED`) | 5.353 ofertas em 742 s, de 5.690 registros. | Niterói: a simulação devolveu entrega nos CEPs 24020-005 e 24220-000, e recusou Itaipu (24340-000). |
+
+- O site publica a loja 681 como "Loja - Manilha", na cidade "RIO DE JANEIRO". O CEP 24425-005 é de São Gonçalo, então o coletor confere a cidade como o site a escreve e grava a loja em São Gonçalo.
+- O Atacadão também recusou a entrega em Alcântara (24710-000), dentro de São Gonçalo.
+- A simulação usou poucos itens por CEP. Frete e pedido mínimo de uma compra completa não foram conferidos, e a entrega não cobre a cidade inteira.
 
 ### iFood em Volta Redonda (25/11/2026)
 
