@@ -19,6 +19,7 @@ record AtacadaoStoreDefinition(
         BigDecimal latitude,
         BigDecimal longitude,
         ServedCity city,
+        String publishedCity,
         Set<String> skippedDepartments) {
 
     static final String DIRECTORY_SOURCE_CODE = "atacadao_reviewed_flyers";
@@ -103,17 +104,57 @@ record AtacadaoStoreDefinition(
         ServedCity.NOVA_IGUACU,
         NON_GROCERY_DEPARTMENTS);
 
+    static final AtacadaoStoreDefinition SAO_GONCALO = new AtacadaoStoreDefinition(
+        "atacadao_sao_goncalo_online",
+        "Atacadão São Gonçalo",
+        681,
+        "manilha",
+        "24425-005",
+        "Rua Oliveira Botelho, 349 - Neves",
+        new BigDecimal("-22.852642"),
+        new BigDecimal("-43.100653"),
+        ServedCity.SAO_GONCALO,
+        "RIO DE JANEIRO",
+        NON_GROCERY_DEPARTMENTS);
+
     static final List<AtacadaoStoreDefinition> STORES = List.of(
         SAO_GERALDO,
         RESENDE,
         BENFICA,
         DUQUE_DE_CAXIAS,
         MARIA_DA_LUZ,
-        COMENDADOR_SOARES);
+        COMENDADOR_SOARES,
+        SAO_GONCALO);
 
     private static final String CHAIN_NAME = "Atacadão";
     private static final String CHAIN_REFERENCE = "atacadao:chain";
     private static final String WEBSITE = "https://www.atacadao.com.br";
+
+    AtacadaoStoreDefinition(
+        String code,
+        String name,
+        int storeNumber,
+        String slug,
+        String postalCode,
+        String streetAddress,
+        BigDecimal latitude,
+        BigDecimal longitude,
+        ServedCity city,
+        Set<String> skippedDepartments) {
+
+        this(
+            code,
+            name,
+            storeNumber,
+            slug,
+            postalCode,
+            streetAddress,
+            latitude,
+            longitude,
+            city,
+            city.name(),
+            skippedDepartments);
+    }
 
     String seller() {
         return "atacadaobr" + storeNumber;

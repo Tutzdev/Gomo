@@ -52,6 +52,12 @@ class AtacadaoCollectorTest {
              "latitude":-22.7369918,"longitude":-43.4801664}
             """;
 
+    private static final String SAO_GONCALO_STORE = """
+            {"accountName":"atacadaobr681","storeName":"Loja - Manilha","type":"loja","slug":"manilha",
+             "street":"Rua Oliveira Botelho, 349","neighborhood":"São Gonçalo","city":"RIO DE JANEIRO","uf":"RJ",
+             "postalCode":"24425-005","latitude":-22.85264227106165,"longitude":-43.10065268075509}
+            """;
+
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Test
@@ -154,6 +160,16 @@ class AtacadaoCollectorTest {
                 .doesNotThrowAnyException();
         assertThatThrownBy(() -> mariaDaLuz.requireStore(mapper.readTree(COMENDADOR_SOARES_STORE)))
                 .hasMessageContaining("divergente");
+    }
+
+    @Test
+    void acceptsSaoGoncaloWithTheCityTheSitePublishesButKeepsTheRealOne() {
+        AtacadaoStoreDefinition saoGoncalo = AtacadaoStoreDefinition.SAO_GONCALO;
+        AtacadaoCollector collector = new AtacadaoCollector(saoGoncalo, mapper, Clock.systemUTC());
+
+        assertThatCode(() -> collector.requireStore(mapper.readTree(SAO_GONCALO_STORE))).doesNotThrowAnyException();
+        assertThat(saoGoncalo.metadata().cityId()).isEqualTo(ServedCity.SAO_GONCALO.id());
+        assertThat(saoGoncalo.store().address()).endsWith("São Gonçalo/RJ");
     }
 
     @Test

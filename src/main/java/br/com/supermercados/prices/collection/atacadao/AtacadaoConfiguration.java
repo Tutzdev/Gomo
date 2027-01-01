@@ -46,4 +46,10 @@ public class AtacadaoConfiguration {
     SupermarketCollector atacadaoComendadorSoares(ObjectMapper mapper, Clock clock) {
         return new AtacadaoCollector(AtacadaoStoreDefinition.COMENDADOR_SOARES, mapper, clock);
     }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.collection.atacadao-sao-goncalo.enabled", havingValue = "true", matchIfMissing = true)
+    SupermarketCollector atacadaoSaoGoncalo(ObjectMapper mapper, Clock clock) {
+        return new AtacadaoCollector(AtacadaoStoreDefinition.SAO_GONCALO, mapper, clock);
+    }
 }

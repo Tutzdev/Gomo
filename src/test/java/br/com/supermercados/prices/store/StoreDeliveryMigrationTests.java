@@ -64,6 +64,15 @@ class StoreDeliveryMigrationTests {
         assertThat(deliveries()).containsExactly("Quatis > Porto Real");
     }
 
+    @Test
+    void niteroiAndSaoGoncaloDeliverToEachOther() {
+        migrate("73");
+        collect("prezunic_online", "prezunic:store:prezunicb722", "Niterói");
+        collect("atacadao_reviewed_flyers", "atacadao:store:681", "São Gonçalo");
+
+        assertThat(deliveries()).containsExactly("Niterói > São Gonçalo", "São Gonçalo > Niterói");
+    }
+
     private void migrate(String version) {
         Flyway.configure()
                 .dataSource(dataSource)

@@ -67,6 +67,22 @@ public class VtexConfiguration {
         ServedCity.DUQUE_DE_CAXIAS,
         PREZUNIC_DEPARTMENTS);
 
+    static final VtexStoreDefinition PREZUNIC_FONSECA = new VtexStoreDefinition(
+        "prezunic_fonseca",
+        "Prezunic",
+        "Prezunic Fonseca",
+        URI.create("https://www.prezunic.com.br"),
+        "prezunic",
+        "prezunicb722",
+        "prezunicb722_B722",
+        "24120-192",
+        "1012",
+        "Alameda São Boaventura, 1012 - Fonseca",
+        new BigDecimal("-22.881604"),
+        new BigDecimal("-43.084705"),
+        ServedCity.NITEROI,
+        PREZUNIC_DEPARTMENTS);
+
     static final VtexStoreDefinition SAMS_CLUB = new VtexStoreDefinition(
         "sams_club_linha_amarela",
         "Sam's Club",
@@ -106,6 +122,12 @@ public class VtexConfiguration {
     @ConditionalOnProperty(name = "app.collection.prezunic-caxias.enabled", havingValue = "true", matchIfMissing = true)
     SupermarketCollector prezunicDuqueDeCaxias(ObjectMapper mapper, Clock clock) {
         return new VtexCollector(PREZUNIC_CAXIAS, mapper, clock, DELAY);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.collection.prezunic-fonseca.enabled", havingValue = "true", matchIfMissing = true)
+    SupermarketCollector prezunicNiteroi(ObjectMapper mapper, Clock clock) {
+        return new VtexCollector(PREZUNIC_FONSECA, mapper, clock, DELAY);
     }
 
     @Bean

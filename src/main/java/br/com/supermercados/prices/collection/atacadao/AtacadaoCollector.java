@@ -116,7 +116,7 @@ final class AtacadaoCollector implements SupermarketCollector {
 
     void requireStore(JsonNode store) {
         if (!definition.seller().equals(store.path("accountName").asString())
-                || !definition.city().name().equals(store.path("city").asString())
+                || !definition.publishedCity().equals(store.path("city").asString())
                 || !definition.city().stateCode().equals(store.path("uf").asString())
                 || !definition.postalCode().equals(store.path("postalCode").asString())
                 || !definition.slug().equals(store.path("slug").asString())) {

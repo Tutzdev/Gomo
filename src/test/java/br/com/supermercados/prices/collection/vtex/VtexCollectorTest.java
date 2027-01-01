@@ -155,6 +155,15 @@ class VtexCollectorTest {
     }
 
     @Test
+    void fonsecaBelongsToNiteroi() {
+        CollectorMetadata fonseca = VtexConfiguration.PREZUNIC_FONSECA.metadata();
+
+        assertThat(fonseca.cityId()).isEqualTo(ServedCity.NITEROI.id());
+        assertThat(fonseca.storeSourceReference()).isEqualTo("prezunic:store:prezunicb722");
+        assertThat(fonseca.chainSourceReference()).isEqualTo(VtexConfiguration.PREZUNIC.metadata().chainSourceReference());
+    }
+
+    @Test
     void caxiasDoesNotAcceptTheBotafogoStore() {
         VtexCollector caxias = new VtexCollector(
             VtexConfiguration.PREZUNIC_CAXIAS,

@@ -68,6 +68,18 @@ public record ServedCity(
         "Rio de Janeiro",
         "RJ");
 
+    public static final ServedCity NITEROI = new ServedCity(
+        UUID.fromString("6e1c7b84-03af-4d59-b2c6-95f8ad107e43"),
+        "Niterói",
+        "Rio de Janeiro",
+        "RJ");
+
+    public static final ServedCity SAO_GONCALO = new ServedCity(
+        UUID.fromString("d27f4a90-61be-4c38-97d5-1ab3c8e6045f"),
+        "São Gonçalo",
+        "Rio de Janeiro",
+        "RJ");
+
     public String label() {
         return name + "/" + stateCode;
     }
