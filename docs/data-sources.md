@@ -2,7 +2,7 @@
 
 A expansão de 18/09/2026, com novas unidades, protocolos, limites e operação, está documentada em [volta-redonda-expansion.md](volta-redonda-expansion.md). O recorte de duas fontes abaixo é o registro do MVP anterior.
 
-O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3` (o Rio de Janeiro já estava nela e só passou a ser atendido em 24/12/2026), Barra do Piraí e Valença na `V64`, Quatis na `V68`, Piraí na `V69` e Porto Real e Itatiaia na `V70`. As duas últimas não têm mercado próprio: são atendidas por [lojas de cidades vizinhas que entregam nelas](#lojas-que-entregam-em-cidade-vizinha). Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
+O banco inicial contém somente o estado e as cidades autorizadas pelo escopo: quatro na `V3` (o Rio de Janeiro já estava nela e só passou a ser atendido em 24/12/2026), Barra do Piraí e Valença na `V64`, Quatis na `V68`, Piraí na `V69`, Porto Real e Itatiaia na `V70` e Duque de Caxias e Nova Iguaçu na `V72`. Porto Real e Itatiaia não têm mercado próprio: são atendidas por [lojas de cidades vizinhas que entregam nelas](#lojas-que-entregam-em-cidade-vizinha). Não há fontes comerciais, lojas, produtos, estoques ou preços pré-cadastrados. Uma fonte, rede e loja são criadas somente depois de uma coleta real bem-sucedida. Os registros sintéticos usados nos testes estão exclusivamente em `src/test`.
 
 Os coletores automáticos implementam `SupermarketCollector` e entregam um catálogo normalizado ao mesmo domínio de ingestão. A ausência de uma integração não é convertida em dados inventados.
 
@@ -20,6 +20,8 @@ Continuam fora: agregador de delivery (iFood, Rappi), que bloqueia coleta e cobr
 | Bramil, Pérola, Royal, Spani | VipCommerce | Coletados, inclusive itens vendidos por peso. O script de configuração é descoberto sozinho quando o site muda. |
 | Pame, Ville, Estrela (Quatis), Princesa Copacabana (Rio de Janeiro) | Mercafácil | Coletados (o Estrela desde 15/12/2026, o Princesa desde 24/12/2026). Não publicam EAN; o tamanho extra da Mercafácil às vezes contradiz a descrição, e esses itens ficam de fora. |
 | Prezunic Botafogo (Rio de Janeiro) | Loja própria (VTEX) | Coletado desde 24/12/2026, com EAN. Ver [Rio de Janeiro](#mercados-pesquisados-no-rio-de-janeiro-em-24122026). |
+| Prezunic Caxias Centenário (Duque de Caxias) | Loja própria (VTEX) | Mesmo coletor do Botafogo, desde 01/01/2027. Ver [Baixada](#baixada-01012027). |
+| Atacadão Duque de Caxias, Nova Iguaçu Maria da Luz e Nova Iguaçu Comendador Soares | E-commerce Atacadão (VTEX) | Mesmo coletor e mesmos departamentos de Benfica, desde 01/01/2027. Ver [Baixada](#baixada-01012027). |
 | Sam's Club Linha Amarela (Rio de Janeiro) | Loja própria (VTEX) | Ligado em 24/12/2026 por decisão do responsável. Só sócio pagante compra, e a loja aparece como "só para sócios". **Desligado em produção em 25/12/2026** (`SAMS_CLUB_ENABLED=false`): o site respondeu 403 à VPS desde a primeira rodada e nenhum preço chegou a entrar. |
 | Hortifruti Aterrado | Site Hortifruti | Coletado, mas o `robots.txt` do site não permite a consulta usada. Ver [Hortifruti e o robots.txt](#hortifruti-e-o-robotstxt-24122026). |
 | Atacadão São Geraldo, Resende e Benfica (Rio de Janeiro) | E-commerce Atacadão (VTEX) | Coletados (Benfica desde 24/12/2026, sem eletrônicos, roupas, papelaria, automotivo, esporte e jardinagem). O campo `gtin` traz código interno, não EAN. As unidades são registradas na subida por `AtacadaoStoreDirectory`. Desde 19/12/2026 o site desvia parte das visitas (HTTP 302) para `new.atacadao.com.br`, que não traz o menu de departamentos. Nesse caso o coletor usa a cópia em `collectors/atacadao-departments.json`; a consulta de produtos continua no endereço antigo. Em 25/12/2026 o catálogo online de São Geraldo caiu de ~4.800 para ~1.270 itens, igual nos dois sites. |
@@ -389,6 +391,21 @@ Em cidade sem mercado próprio com preço online, o Gomo mostra a loja de uma ci
 | OlaClick, Kyte e Goomer | Buscas na web por cidade e tipo de mercado | Nada encontrado. Não publicam lista por cidade, e a busca quase não mostra loja pequena. |
 
 VipCommerce, Instabuy, iFood, Pague Bem Menos, Solutudo e Apontador não foram consultados.
+
+### <a id="baixada-01012027"></a>Duque de Caxias e Nova Iguaçu (01/01/2027)
+
+Entraram as duas cidades, com redes que já tinham coletor. Cada loja tem uma chave para ser desligada sozinha. Nova Iguaçu tem duas unidades do Atacadão, exceção à regra de uma unidade por rede: sem a segunda, a cidade teria um mercado só, e o preço muda entre elas (Bombom Nestlé Especialidades 220g a R$ 15,49 em Maria da Luz e a R$ 10,99 em Comendador Soares). A leitura completa abaixo foi feita nos sites reais, a partir do computador local e sem gravar no banco.
+
+| Cidade | Loja | Coletor | Leitura completa de 01/01/2027 |
+| --- | --- | --- | --- |
+| Duque de Caxias | Prezunic Caxias Centenário, Avenida Doutor Manoel Reis, 175 (`prezunicb713`) | `prezunic_caxias_centenario` (`PREZUNIC_CAXIAS_ENABLED`) | 6.762 ofertas em 207 s; 6 itens sem preço positivo ficaram fora. |
+| Duque de Caxias | Atacadão, Rodovia Washington Luiz, 12139 (`atacadaobr174`) | `atacadao_duque_de_caxias_online` (`ATACADAO_DUQUE_DE_CAXIAS_ENABLED`) | 5.344 ofertas em 703 s, de 5.764 registros. |
+| Nova Iguaçu | Atacadão, Rua Alan Kardec, 464, Maria da Luz (`atacadaobr67`) | `atacadao_maria_da_luz_online` (`ATACADAO_MARIA_DA_LUZ_ENABLED`) | 7.680 ofertas em 951 s, de 8.247 registros. |
+| Nova Iguaçu | Atacadão, Rodovia Presidente Dutra, Km 185, Comendador Soares (`atacadaobr291`) | `atacadao_comendador_soares_online` (`ATACADAO_COMENDADOR_SOARES_ENABLED`) | 7.589 ofertas em 1090 s, de 8.206 registros. |
+
+Nos três Atacadão ficaram fora itens por peso sem base de preço clara e itens sem preço válido, e a mercearia anuncia mais itens do que lista, como em Benfica.
+
+**Prezunic em Nova Iguaçu: fora.** A consulta de região devolve a loja de Caxias, mas a simulação de compra em três CEPs da cidade só oferece retirada nessa loja, e em um quarto recusa o pedido. Região devolvida não prova entrega. Belford Roxo e Nilópolis também só têm retirada; São João de Meriti tem entrega.
 
 ### iFood em Volta Redonda (25/11/2026)
 
