@@ -23,6 +23,14 @@ record AtacadaoStoreDefinition(
 
     static final String DIRECTORY_SOURCE_CODE = "atacadao_reviewed_flyers";
 
+    private static final Set<String> NON_GROCERY_DEPARTMENTS = Set.of(
+        "/automotivo",
+        "/eletronicos-e-eletroportateis",
+        "/esporte-e-lazer",
+        "/jardinagem",
+        "/papelaria",
+        "/vestuario");
+
     static final AtacadaoStoreDefinition SAO_GERALDO = new AtacadaoStoreDefinition(
         "atacadao_sao_geraldo_online",
         "Atacadão São Geraldo",
@@ -57,15 +65,51 @@ record AtacadaoStoreDefinition(
         new BigDecimal("-22.880128"),
         new BigDecimal("-43.239041"),
         ServedCity.RIO_DE_JANEIRO,
-        Set.of(
-            "/automotivo",
-            "/eletronicos-e-eletroportateis",
-            "/esporte-e-lazer",
-            "/jardinagem",
-            "/papelaria",
-            "/vestuario"));
+        NON_GROCERY_DEPARTMENTS);
 
-    static final List<AtacadaoStoreDefinition> STORES = List.of(SAO_GERALDO, RESENDE, BENFICA);
+    static final AtacadaoStoreDefinition DUQUE_DE_CAXIAS = new AtacadaoStoreDefinition(
+        "atacadao_duque_de_caxias_online",
+        "Atacadão Duque de Caxias",
+        174,
+        "duque-de-caxias",
+        "25230-005",
+        "Rodovia Washington Luiz, 12139 - Vila Actura",
+        new BigDecimal("-22.697500"),
+        new BigDecimal("-43.290340"),
+        ServedCity.DUQUE_DE_CAXIAS,
+        NON_GROCERY_DEPARTMENTS);
+
+    static final AtacadaoStoreDefinition MARIA_DA_LUZ = new AtacadaoStoreDefinition(
+        "atacadao_maria_da_luz_online",
+        "Atacadão Nova Iguaçu Maria da Luz",
+        67,
+        "nova-iguacu-maria-luz",
+        "26220-110",
+        "Rua Alan Kardec, 464 - Maria da Luz",
+        new BigDecimal("-22.757560"),
+        new BigDecimal("-43.431411"),
+        ServedCity.NOVA_IGUACU,
+        NON_GROCERY_DEPARTMENTS);
+
+    static final AtacadaoStoreDefinition COMENDADOR_SOARES = new AtacadaoStoreDefinition(
+        "atacadao_comendador_soares_online",
+        "Atacadão Nova Iguaçu Comendador Soares",
+        291,
+        "nova-iguacu-comendador-soares",
+        "26030-003",
+        "Rodovia Presidente Dutra, Km 185 - Comendador Soares",
+        new BigDecimal("-22.736992"),
+        new BigDecimal("-43.480166"),
+        ServedCity.NOVA_IGUACU,
+        NON_GROCERY_DEPARTMENTS);
+
+    static final List<AtacadaoStoreDefinition> STORES = List.of(
+        SAO_GERALDO,
+        RESENDE,
+        BENFICA,
+        DUQUE_DE_CAXIAS,
+        MARIA_DA_LUZ,
+        COMENDADOR_SOARES);
 
     private static final String CHAIN_NAME = "Atacadão";
     private static final String CHAIN_REFERENCE = "atacadao:chain";

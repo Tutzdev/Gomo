@@ -28,4 +28,22 @@ public class AtacadaoConfiguration {
     SupermarketCollector atacadaoRioDeJaneiro(ObjectMapper mapper, Clock clock) {
         return new AtacadaoCollector(AtacadaoStoreDefinition.BENFICA, mapper, clock);
     }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.collection.atacadao-duque-de-caxias.enabled", havingValue = "true", matchIfMissing = true)
+    SupermarketCollector atacadaoDuqueDeCaxias(ObjectMapper mapper, Clock clock) {
+        return new AtacadaoCollector(AtacadaoStoreDefinition.DUQUE_DE_CAXIAS, mapper, clock);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.collection.atacadao-maria-da-luz.enabled", havingValue = "true", matchIfMissing = true)
+    SupermarketCollector atacadaoMariaDaLuz(ObjectMapper mapper, Clock clock) {
+        return new AtacadaoCollector(AtacadaoStoreDefinition.MARIA_DA_LUZ, mapper, clock);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.collection.atacadao-comendador-soares.enabled", havingValue = "true", matchIfMissing = true)
+    SupermarketCollector atacadaoComendadorSoares(ObjectMapper mapper, Clock clock) {
+        return new AtacadaoCollector(AtacadaoStoreDefinition.COMENDADOR_SOARES, mapper, clock);
+    }
 }

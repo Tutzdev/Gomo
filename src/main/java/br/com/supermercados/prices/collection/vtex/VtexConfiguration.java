@@ -20,6 +20,21 @@ public class VtexConfiguration {
 
     static final Duration DELAY = Duration.ofSeconds(1);
 
+    private static final List<String> PREZUNIC_DEPARTMENTS = List.of(
+        "mercearia",
+        "carnes-e-aves",
+        "peixaria",
+        "hortifruti",
+        "frios-e-laticinios",
+        "padaria",
+        "congelados",
+        "saudaveis",
+        "bebida-nao-alcoolica",
+        "bebida-alcoolica",
+        "limpeza",
+        "higiene-e-beleza",
+        "pet-shop");
+
     static final VtexStoreDefinition PREZUNIC = new VtexStoreDefinition(
         "prezunic_botafogo",
         "Prezunic",
@@ -34,20 +49,23 @@ public class VtexConfiguration {
         new BigDecimal("-22.956914"),
         new BigDecimal("-43.189114"),
         ServedCity.RIO_DE_JANEIRO,
-        List.of(
-            "mercearia",
-            "carnes-e-aves",
-            "peixaria",
-            "hortifruti",
-            "frios-e-laticinios",
-            "padaria",
-            "congelados",
-            "saudaveis",
-            "bebida-nao-alcoolica",
-            "bebida-alcoolica",
-            "limpeza",
-            "higiene-e-beleza",
-            "pet-shop"));
+        PREZUNIC_DEPARTMENTS);
+
+    static final VtexStoreDefinition PREZUNIC_CAXIAS = new VtexStoreDefinition(
+        "prezunic_caxias_centenario",
+        "Prezunic",
+        "Prezunic Caxias Centenário",
+        URI.create("https://www.prezunic.com.br"),
+        "prezunic",
+        "prezunicb713",
+        "prezunicb713_B713",
+        "25025-010",
+        "175",
+        "Avenida Doutor Manoel Reis, 175 - Vila Centenário",
+        new BigDecimal("-22.780257"),
+        new BigDecimal("-43.309771"),
+        ServedCity.DUQUE_DE_CAXIAS,
+        PREZUNIC_DEPARTMENTS);
 
     static final VtexStoreDefinition SAMS_CLUB = new VtexStoreDefinition(
         "sams_club_linha_amarela",
@@ -82,6 +100,12 @@ public class VtexConfiguration {
     @ConditionalOnProperty(name = "app.collection.prezunic.enabled", havingValue = "true", matchIfMissing = true)
     SupermarketCollector prezunicRioDeJaneiro(ObjectMapper mapper, Clock clock) {
         return new VtexCollector(PREZUNIC, mapper, clock, DELAY);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.collection.prezunic-caxias.enabled", havingValue = "true", matchIfMissing = true)
+    SupermarketCollector prezunicDuqueDeCaxias(ObjectMapper mapper, Clock clock) {
+        return new VtexCollector(PREZUNIC_CAXIAS, mapper, clock, DELAY);
     }
 
     @Bean

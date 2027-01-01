@@ -56,6 +56,18 @@ public record ServedCity(
         "Rio de Janeiro",
         "RJ");
 
+    public static final ServedCity DUQUE_DE_CAXIAS = new ServedCity(
+        UUID.fromString("3b0f6a52-7c1e-4d3a-9d58-61f2c4a7e910"),
+        "Duque de Caxias",
+        "Rio de Janeiro",
+        "RJ");
+
+    public static final ServedCity NOVA_IGUACU = new ServedCity(
+        UUID.fromString("a94d2e17-58b6-4f0c-8e23-7d15b09c36fa"),
+        "Nova Iguaçu",
+        "Rio de Janeiro",
+        "RJ");
+
     public String label() {
         return name + "/" + stateCode;
     }

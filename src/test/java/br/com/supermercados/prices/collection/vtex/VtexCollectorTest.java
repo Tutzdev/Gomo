@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 
 import br.com.supermercados.prices.collection.CollectedCatalog;
 import br.com.supermercados.prices.collection.CollectedProduct;
+import br.com.supermercados.prices.collection.CollectorMetadata;
 import br.com.supermercados.prices.collection.ServedCity;
 import br.com.supermercados.prices.price.StockAvailability;
 import tools.jackson.databind.json.JsonMapper;
@@ -139,6 +140,30 @@ class VtexCollectorTest {
         assertThat(VtexConfiguration.PREZUNIC.metadata().cityId()).isEqualTo(ServedCity.RIO_DE_JANEIRO.id());
         assertThat(VtexConfiguration.PREZUNIC.metadata().storeSourceReference()).isEqualTo("prezunic:store:prezunicb731");
         assertThat(VtexConfiguration.SAMS_CLUB.metadata().cityId()).isEqualTo(ServedCity.RIO_DE_JANEIRO.id());
+    }
+
+    @Test
+    void caxiasSharesTheChainWithBotafogoButHasItsOwnStore() {
+        CollectorMetadata caxias = VtexConfiguration.PREZUNIC_CAXIAS.metadata();
+        CollectorMetadata botafogo = VtexConfiguration.PREZUNIC.metadata();
+
+        assertThat(caxias.cityId()).isEqualTo(ServedCity.DUQUE_DE_CAXIAS.id());
+        assertThat(caxias.storeSourceReference()).isEqualTo("prezunic:store:prezunicb713");
+        assertThat(caxias.code()).isNotEqualTo(botafogo.code());
+        assertThat(caxias.sourceCode()).isEqualTo(botafogo.sourceCode());
+        assertThat(caxias.chainSourceReference()).isEqualTo(botafogo.chainSourceReference());
+    }
+
+    @Test
+    void caxiasDoesNotAcceptTheBotafogoStore() {
+        VtexCollector caxias = new VtexCollector(
+            VtexConfiguration.PREZUNIC_CAXIAS,
+            mapper,
+            Clock.fixed(NOW, ZoneOffset.UTC),
+            Duration.ZERO);
+
+        assertThatThrownBy(() -> caxias.collect(site(PICKUP_POINTS, REGIONS, fixture("prezunic-731-carnes"))))
+                .hasMessageContaining("identidade da unidade mudou");
     }
 
     private VtexCollector collector() {

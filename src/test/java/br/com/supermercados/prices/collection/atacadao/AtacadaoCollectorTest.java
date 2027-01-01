@@ -32,6 +32,26 @@ class AtacadaoCollectorTest {
              "postalCode":"20930-040","latitude":-22.88012767020989,"longitude":-43.23904053021533}
             """;
 
+    private static final String DUQUE_DE_CAXIAS_STORE = """
+            {"accountName":"atacadaobr174","storeName":"Loja - Duque de Caxias","type":"loja","slug":"duque-de-caxias",
+             "street":"Rodovia Washington Luiz, 12139","neighborhood":"Vila Actura","city":"Duque de Caxias","uf":"RJ",
+             "postalCode":"25230-005","latitude":-22.6975,"longitude":-43.29034}
+            """;
+
+    private static final String MARIA_DA_LUZ_STORE = """
+            {"accountName":"atacadaobr67","storeName":"Nova Iguaçu Maria da Luz","type":"loja",
+             "slug":"nova-iguacu-maria-luz","street":"Rua Alan Kardec, 464","neighborhood":"Maria da Luz",
+             "city":"Nova Iguaçu","uf":"RJ","postalCode":"26220-110",
+             "latitude":-22.75756012685768,"longitude":-43.43141050508768}
+            """;
+
+    private static final String COMENDADOR_SOARES_STORE = """
+            {"accountName":"atacadaobr291","storeName":"Loja - Nova Iguaçu Comendador Soares","type":"loja",
+             "slug":"nova-iguacu-comendador-soares","street":"Rod. Presidente Dutra, Km 185",
+             "neighborhood":"Comendador Soares","city":"Nova Iguaçu","uf":"RJ","postalCode":"26030-003",
+             "latitude":-22.7369918,"longitude":-43.4801664}
+            """;
+
     private final ObjectMapper mapper = new ObjectMapper();
 
     @Test
@@ -109,6 +129,38 @@ class AtacadaoCollectorTest {
         AtacadaoCollector benfica = new AtacadaoCollector(AtacadaoStoreDefinition.BENFICA, mapper, Clock.systemUTC());
 
         assertThatCode(() -> benfica.requireStore(mapper.readTree(BENFICA_STORE))).doesNotThrowAnyException();
+    }
+
+    @Test
+    void acceptsTheBaixadaStoresAsTheSitePublishesThem() {
+        AtacadaoCollector caxias = new AtacadaoCollector(
+            AtacadaoStoreDefinition.DUQUE_DE_CAXIAS,
+            mapper,
+            Clock.systemUTC());
+
+        AtacadaoCollector mariaDaLuz = new AtacadaoCollector(
+            AtacadaoStoreDefinition.MARIA_DA_LUZ,
+            mapper,
+            Clock.systemUTC());
+
+        AtacadaoCollector comendadorSoares = new AtacadaoCollector(
+            AtacadaoStoreDefinition.COMENDADOR_SOARES,
+            mapper,
+            Clock.systemUTC());
+
+        assertThatCode(() -> caxias.requireStore(mapper.readTree(DUQUE_DE_CAXIAS_STORE))).doesNotThrowAnyException();
+        assertThatCode(() -> mariaDaLuz.requireStore(mapper.readTree(MARIA_DA_LUZ_STORE))).doesNotThrowAnyException();
+        assertThatCode(() -> comendadorSoares.requireStore(mapper.readTree(COMENDADOR_SOARES_STORE)))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> mariaDaLuz.requireStore(mapper.readTree(COMENDADOR_SOARES_STORE)))
+                .hasMessageContaining("divergente");
+    }
+
+    @Test
+    void everyStoreHasItsOwnCodeAndReference() {
+        assertThat(AtacadaoStoreDefinition.STORES).extracting(AtacadaoStoreDefinition::code).doesNotHaveDuplicates();
+        assertThat(AtacadaoStoreDefinition.STORES).extracting(AtacadaoStoreDefinition::storeReference)
+                .doesNotHaveDuplicates();
     }
 
     @Test

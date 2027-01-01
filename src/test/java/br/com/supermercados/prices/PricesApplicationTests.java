@@ -35,9 +35,13 @@ class PricesApplicationTests {
 
 	@Test
 	void contextLoadsWithVerifiedStoreDirectoryAndNoInventedProductsOrPrices() {
-		assertThat(jdbc.queryForObject("select count(*) from cities", Integer.class)).isEqualTo(10);
+		assertThat(jdbc.queryForObject("select count(*) from cities", Integer.class)).isEqualTo(12);
 		assertThat(jdbc.queryForObject("select name from cities where id = ?", String.class, ServedCity.RIO_DE_JANEIRO.id()))
 				.isEqualTo(ServedCity.RIO_DE_JANEIRO.name());
+		assertThat(jdbc.queryForObject("select name from cities where id = ?", String.class, ServedCity.DUQUE_DE_CAXIAS.id()))
+				.isEqualTo(ServedCity.DUQUE_DE_CAXIAS.name());
+		assertThat(jdbc.queryForObject("select name from cities where id = ?", String.class, ServedCity.NOVA_IGUACU.id()))
+				.isEqualTo(ServedCity.NOVA_IGUACU.name());
 		assertThat(jdbc.queryForObject("select count(*) from stores", Integer.class)).isEqualTo(1);
 		assertThat(jdbc.queryForObject("select source_reference from stores", String.class))
 				.isEqualTo("https://redesupermarket.com.br/lojas/supermarket-aterrado/");
@@ -60,7 +64,7 @@ class PricesApplicationTests {
 			assertThat(response.headers().firstValue("content-type")).hasValueSatisfying(
 					value -> assertThat(value).contains("application/json"));
 			assertThat(response.body()).contains("Rio de Janeiro", "Volta Redonda", "Barra Mansa", "Resende",
-					"Porto Real", "Itatiaia");
+					"Porto Real", "Itatiaia", "Duque de Caxias", "Nova Iguaçu");
 		}
 	}
 
