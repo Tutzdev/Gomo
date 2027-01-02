@@ -8,8 +8,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -57,6 +59,52 @@ class CollectionCoordinatorTest {
         assertThat(coordinator.refreshExistingExcept(Set.of("refused"))).hasSize(1);
         assertThat(refused.collected).isFalse();
         assertThat(collected.collected).isTrue();
+    }
+
+    @Test
+    void aPausedSourceRestsInEveryRoundButStaysRegistered() {
+        TestCollector paused = new TestCollector("paused", false);
+
+        var coordinator = new CollectionCoordinator(
+            List.of(paused),
+            ingestion,
+            runs,
+            mock(CollectedCatalogArchive.class),
+            Duration.ZERO);
+
+        coordinator.setPause(new CollectionPause(
+            "paused",
+            "2027-01-09",
+            Clock.fixed(Instant.parse("2027-01-03T09:00:00Z"), ZoneOffset.UTC),
+            "America/Sao_Paulo"));
+
+        assertThat(coordinator.refreshExistingExcept(Set.of())).isEmpty();
+        assertThat(coordinator.collectAllExcept(Set.of())).isEmpty();
+        assertThat(coordinator.collectAll()).isEmpty();
+        assertThat(coordinator.refreshAtStartup(Set.of(), Set.of(), Set.of())).isEmpty();
+        assertThat(paused.collected).isFalse();
+        assertThat(coordinator.isScheduled("paused")).isTrue();
+        assertThat(coordinator.collectors()).hasSize(1);
+    }
+
+    @Test
+    void aCatalogMuchSmallerThanUsualReachesTheIngestionWithAWarning() {
+        TestCollector collector = new TestCollector("short", false);
+        when(runs.start(collector.metadata(), true)).thenReturn(response(collector.metadata(), CollectionStatus.RUNNING));
+        when(runs.usualFoundCount("short")).thenReturn(4873);
+        when(ingestion.ingest(any(), any())).thenReturn(new CollectionResult(
+                UUID.randomUUID(), UUID.randomUUID(), 0, 0, 0, 0, 1, "Catálogo curto"));
+        when(runs.finish(any(), any())).thenReturn(response(collector.metadata(), CollectionStatus.PARTIAL));
+
+        new CollectionCoordinator(
+            List.of(collector),
+            ingestion,
+            runs,
+            mock(CollectedCatalogArchive.class),
+            Duration.ZERO)
+                .collectAll();
+
+        verify(ingestion).ingest(collector.metadata(), ShortCatalog.flag(collector.catalog(), 4873));
     }
 
     @Test

@@ -89,6 +89,22 @@ class CollectionSchedulerTest {
     }
 
     @Test
+    void aMarketWithAShortCatalogGetsOneMoreTryAfterTheRound() {
+        when(coordinator.refreshExistingExcept(Set.of())).thenReturn(List.of(
+            run("atacadao_sao_geraldo_online", CollectionStatus.PARTIAL, "Catálogo curto: 947 itens, contra até 4873 nos últimos dias."),
+            run("atacadao_resende_online", CollectionStatus.PARTIAL, "Categoria /mercearia incompleta")));
+
+        CollectionScheduler scheduler = scheduler(true, true);
+
+        scheduler.collectDaily();
+        scheduler.retryFailed();
+        scheduler.retryFailed();
+
+        verify(coordinator, times(1)).refreshExisting("atacadao_sao_geraldo_online");
+        verify(coordinator, never()).refreshExisting("atacadao_resende_online");
+    }
+
+    @Test
     void noRetryWhenEveryMarketWasCollected() {
         when(coordinator.refreshExistingExcept(Set.of())).thenReturn(List.of(
             run("nagumo_ponte_alta", CollectionStatus.SUCCESS, null)));

@@ -125,6 +125,9 @@ public class CollectionScheduler {
     private void remember(CollectionRunResponse run, LocalDate today) {
         if (run.status() != CollectionStatus.FAILED) {
             refusedOn.remove(run.collectorCode());
+
+            if (ShortCatalog.isReportedIn(run)) {failedInLastRound.add(run.collectorCode());}
+
             return;
         }
 

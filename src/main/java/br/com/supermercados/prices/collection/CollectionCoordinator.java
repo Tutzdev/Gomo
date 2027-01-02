@@ -34,6 +34,7 @@ public class CollectionCoordinator {
     private final AtomicBoolean running = new AtomicBoolean();
     private final Object ingestionLock = new Object();
     private List<CollectionCompletedListener> listeners = List.of();
+    private CollectionPause pause = CollectionPause.none();
 
     public CollectionCoordinator(
         List<SupermarketCollector> collectors,
@@ -82,6 +83,11 @@ public class CollectionCoordinator {
         this.listeners = List.copyOf(listeners);
     }
 
+    @Autowired(required = false)
+    void setPause(CollectionPause pause) {
+        this.pause = pause;
+    }
+
     public List<CollectorMetadata> collectors() {
         return collectors.stream().map(SupermarketCollector::metadata).toList();
     }
@@ -124,7 +130,7 @@ public class CollectionCoordinator {
 
     private List<CollectionRunResponse> collectEvery(Set<String> skipped, boolean existingOnly) {
         List<SupermarketCollector> selected = collectors.stream()
-                .filter(SupermarketCollector::hasCurrentSource)
+                .filter(this::isActive)
                 .filter(collector -> !skipped.contains(code(collector)))
                 .toList();
 
@@ -137,7 +143,7 @@ public class CollectionCoordinator {
         Set<String> refused) {
 
         List<SupermarketCollector> due = collectors.stream()
-                .filter(SupermarketCollector::hasCurrentSource)
+                .filter(this::isActive)
                 .filter(collector -> !refused.contains(code(collector)))
                 .filter(collector -> !upToDate.contains(code(collector)) || !imported.contains(code(collector)))
                 .toList();
@@ -145,6 +151,16 @@ public class CollectionCoordinator {
         if (due.isEmpty()) {return List.of();}
 
         return run(due, CatalogOrigin.LIVE, collector -> imported.contains(code(collector)));
+    }
+
+    private boolean isActive(SupermarketCollector collector) {
+        if (!collector.hasCurrentSource()) {return false;}
+
+        if (!pause.covers(code(collector))) {return true;}
+
+        LOGGER.info("Coleta de {} pausada até {}", code(collector), pause.until());
+
+        return false;
     }
 
     private static String code(SupermarketCollector collector) {
@@ -189,7 +205,7 @@ public class CollectionCoordinator {
         boolean existingOnly) {
 
         Predicate<SupermarketCollector> wanted = collectorCode == null
-                ? SupermarketCollector::hasCurrentSource
+                ? this::isActive
                 : collector -> code(collector).equals(collectorCode);
 
         List<SupermarketCollector> selected = collectors.stream().filter(wanted).toList();
@@ -282,7 +298,7 @@ public class CollectionCoordinator {
 
         try {
             CollectedCatalog catalog = switch (origin) {
-                case LIVE -> collector.collect();
+                case LIVE -> collectLive(collector);
                 case ARCHIVE -> archive.read(metadata);
                 case SEED -> archive.readSeed(metadata);
             };
@@ -332,6 +348,10 @@ public class CollectionCoordinator {
 
             return failed;
         }
+    }
+
+    private CollectedCatalog collectLive(SupermarketCollector collector) {
+        return ShortCatalog.flag(collector.collect(), runs.usualFoundCount(code(collector)));
     }
 
     private void notifyListeners() {

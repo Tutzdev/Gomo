@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.supermercados.prices.collection.CollectionHealthService;
 import br.com.supermercados.prices.collection.CollectionHealthService.MarketStatus;
+import br.com.supermercados.prices.collection.CollectionRunService;
 import br.com.supermercados.prices.price.PriceObservation;
 import br.com.supermercados.prices.price.PriceService;
 import br.com.supermercados.prices.price.StockAvailability;
@@ -39,6 +40,7 @@ class CollectionHealthIntegrationTests {
     private static final String COLLECTOR = "bramil_santo_agostinho";
 
     @Autowired private CollectionHealthService health;
+    @Autowired private CollectionRunService runs;
     @Autowired private PriceService prices;
     @Autowired private JdbcTemplate jdbc;
 
@@ -82,6 +84,30 @@ class CollectionHealthIntegrationTests {
         run("SUCCESS", STORE_A, Instant.now().minus(Duration.ofMinutes(30)));
 
         assertThat(statusOf(STORE_B)).isEqualTo(MarketStatus.NO_SOURCE);
+    }
+
+    @Test
+    void theUsualCatalogSizeIsTheLargestUsableRunOfTheLastSevenDays() {
+        assertThat(runs.usualFoundCount(COLLECTOR)).isZero();
+
+        runWithItems("SUCCESS", 9000, Duration.ofDays(8));
+        runWithItems("PARTIAL", 4873, Duration.ofDays(6));
+        runWithItems("SUCCESS", 947, Duration.ofDays(1));
+        runWithItems("FAILED", 7000, Duration.ofHours(2));
+
+        assertThat(runs.usualFoundCount(COLLECTOR)).isEqualTo(4873);
+    }
+
+    private void runWithItems(String status, int found, Duration age) {
+        Instant startedAt = Instant.now().minus(age);
+
+        run(status, STORE_A, startedAt);
+
+        jdbc.update(
+            "UPDATE collection_runs SET found_count = ? WHERE collector_code = ? AND started_at = ?",
+            found,
+            COLLECTOR,
+            Timestamp.from(startedAt));
     }
 
     private MarketStatus statusOf(UUID storeId) {

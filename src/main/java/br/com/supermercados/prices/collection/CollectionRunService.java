@@ -1,6 +1,7 @@
 package br.com.supermercados.prices.collection;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
@@ -17,6 +18,8 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 @Service
 @RequiredArgsConstructor
 public class CollectionRunService {
+
+    private static final Duration USUAL_COUNT_WINDOW = Duration.ofDays(7);
 
     private final CollectionRunRepository repository;
     private final Clock clock;
@@ -50,6 +53,11 @@ public class CollectionRunService {
     @Transactional(readOnly = true)
     public CollectionRunResponse find(UUID runId) {
         return CollectionRunResponse.from(requireRun(runId));
+    }
+
+    @Transactional(readOnly = true)
+    public int usualFoundCount(String collectorCode) {
+        return repository.findLargestFoundCount(collectorCode, clock.instant().minus(USUAL_COUNT_WINDOW)).orElse(0);
     }
 
     private CollectionRun requireRun(UUID runId) {

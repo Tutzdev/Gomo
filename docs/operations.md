@@ -123,6 +123,10 @@ O mesmo relatório, com o último erro de cada coletor e quantos produtos cada m
 | Ao iniciar | Importa tudo nos mercados sem importação completa nos últimos 7 dias; atualiza quem está sem coleta há mais de 8 h | `PRICE_REFRESH_WHEN_OLDER_THAN` |
 | Todo dia, 10h | Recalcula as listas semanais e mensais de quem tem cidade preferida, para o Início comparar com a semana passada; apaga os dias com mais de 60 dias | `RECURRING_LISTS_CRON` (`-` desliga) |
 
+Coleta que traz menos da metade do maior catálogo dos últimos 7 dias do mesmo mercado fica como `PARTIAL`, com o aviso "Catálogo curto" em primeiro lugar, e ganha uma nova tentativa depois da rodada. Nasceu do Atacadão, que em feriados (25/12/2026 e 01/01/2027) publicou só uma parte dos itens e a coleta passava por completa. Os preços lidos são gravados e os que faltaram continuam valendo até o prazo normal (`PRICE_MAX_AGE`).
+
+Para dar um descanso a um coletor sem tirar nada do código, liste os códigos em `PRICE_COLLECTION_PAUSED` (separados por vírgula) e a data de volta em `PRICE_COLLECTION_PAUSED_UNTIL` (`AAAA-MM-DD`). Até lá nenhuma rodada, importação de domingo ou atualização ao iniciar consulta essas lojas; na data, elas voltam sozinhas na primeira rodada. Pausa sem data impede a aplicação de subir. O mercado pausado continua no monitor como `DOWN`. Só a coleta pedida por código em **Administração → Coletas** ignora a pausa.
+
 A importação ao iniciar existe porque um deploy pode ensinar um coletor a ler ofertas que ele descartava (o hortifrúti pesado dos mercados VIP, os ~4.500 produtos do Atacadão). As coletas do dia só atualizam produtos conhecidos, então sem ela esses produtos esperariam até domingo. Cada execução grava em `collection_runs.full_import` se foi completa.
 
 Fora as coletas, uma limpeza diária às 04h30 (`ACCOUNT_CLEANUP_CRON`, `-` desliga) apaga sessões e links de confirmação/redefinição vencidos e as contas que nunca confirmaram o e-mail e não entram há 30 dias (`UNVERIFIED_ACCOUNT_RETENTION`, padrão `P30D`). Conta com registro de auditoria ou pagamento nunca é apagada por essa rotina. O resultado vai para o log (`Account cleanup: ...`).
